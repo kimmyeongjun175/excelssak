@@ -444,9 +444,9 @@ def sc04(page):
     check("앞뒤 공백 제거(박지훈·무선마우스·윤서아 …)", [r[2] for r in rows] == ["김민수", "이서연", "박지훈", "최유진", "김민수", "정하윤", "강도윤", "윤서아"] and rows[0][6] == "무선마우스", ([r[2] for r in rows], rows[0][6]))
     check("빈 행 2개·중복 행 4개 삭제 → A-1001…A-1008 8행", [r[0] for r in rows] == ["A-1001", "A-1002", "A-1003", "A-1004", "A-1005", "A-1006", "A-1007", "A-1008"], [r[0] for r in rows])
     check("전화번호 전부 010-XXXX-XXXX로 통일", all(re.match(r"^0\d{2}-\d{3,4}-\d{4}$", r[3]) for r in rows) and rows[1][3] == "010-2345-6789" and rows[2][3] == "010-3456-7890" and rows[4][3] == "010-1234-5678", [r[3] for r in rows])
-    check("가로 평균·합계 채움 — 1행 19001 / 38002 · 금액 빈칸 행 1 / 1", rows[0][10] == "19001" and rows[0][11] == "38002" and rows[4][10] == "1" and rows[4][11] == "1", (rows[0][10:], rows[4][10:]))
+    check("가로 평균·합계 채움(v20 블랙리스트로 ‘수량’ 제외, ‘금액’만 계산) — 1행 38000 / 38000 · 금액 빈칸 행 빈칸", rows[0][10] == "38000" and rows[0][11] == "38000" and rows[4][10] == "" and rows[4][11] == "", (rows[0][10:], rows[4][10:]))
     ed = page.evaluate("""() => { const avg = [...document.querySelectorAll('#xlPreviewTable td.cell-edited[data-c="10"]')].length; const sum = [...document.querySelectorAll('#xlPreviewTable td.cell-edited[data-c="11"]')].length; return { avg, sum, all: document.querySelectorAll('#xlPreviewTable td.cell-edited').length, n: window.__docHelper.xl.edited.size }; }""")
-    check("가로 계산으로 채운 평균·합계 16칸 모두 노란 표시 · 기록과 화면 일치", ed["avg"] == 8 and ed["sum"] == 8 and ed["all"] == ed["n"] and ed["all"] > 16, ed)
+    check("가로 계산으로 채운 평균·합계 12칸(금액 있는 6행×2) 모두 노란 표시 · 기록과 화면 일치", ed["avg"] == 6 and ed["sum"] == 6 and ed["all"] == ed["n"] and ed["all"] > 12, ed)
 
     # 실행 취소 1번으로 전체 원복
     page.click("#xlUndoTopBtn")
@@ -910,7 +910,7 @@ def main():
                 # 문서·라이선스
                 readme = (BASE / "README.md").read_text(encoding="utf-8")
                 gcheck("README: 배지(QA·License·Live Demo·Version) + 3초 데모 GIF + 라이브 데모 버튼 + v18 킬러 기능 표",
-                       all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo", "assets/demo-excelssak.gif", "라이브 데모에서 바로 써보기", "내 작업 레시피", "표에서 바로 고치기", "엑셀에 바로 붙여넣기", "오류·누락만 보기"]) and ("version-v18" in readme or "version-v19" in readme), "")
+                       all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo", "assets/demo-excelssak.gif", "라이브 데모에서 바로 써보기", "내 작업 레시피", "표에서 바로 고치기", "엑셀에 바로 붙여넣기", "오류·누락만 보기"]) and ("version-v18" in readme or "version-v19" in readme or "version-v20" in readme), "")
                 gcheck("README 라이선스 섹션: All Rights Reserved · 무단 복제·재배포·상업적 이용 금지 · 향후 유료 기능 확장 권리 보호 문구",
                        "## 📄 라이선스 (License)" in readme and "All Rights Reserved" in readme and "무단 복제·재배포·상업적 이용은 금지" in readme and "향후 유료 기능 확장 시에도 권리를 보호합니다" in readme, "")
                 changelog = (BASE / "CHANGELOG.md").read_text(encoding="utf-8") if (BASE / "CHANGELOG.md").exists() else ""

@@ -910,8 +910,10 @@ def main():
 
                 # 문서·라이선스·워크플로
                 readme = (BASE / "README.md").read_text(encoding="utf-8")
-                gcheck("README: 배지(QA·QA suites 9·version v19·License·Live Demo) 갱신",
-                       all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "QA-9%20suites", "version-v19", "License-All%20Rights%20Reserved", "Live%20Demo"]), "")
+                gcheck("README: 배지(QA·QA suites·version·License·Live Demo) 갱신(v20 이후 버전 배지도 허용)",
+                       all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo"])
+                       and ("QA-9%20suites" in readme or "QA-11%20suites" in readme)
+                       and any(v in readme for v in ["version-v19", "version-v20"]), "")
                 gcheck("README v19 기능 — 정리_리포트 시트 · 업종별 원클릭 레시피 4개 · 다중 파일 병합 · ?tab= 공유 링크표",
                        all(t in readme for t in ["정리_리포트", "스마트스토어·주문 중복 정리", "송장번호 앞자리 0 복구", "고객 명단 깔끔 정리", "월별 표 가로 합계·평균", "원본 파일", "?tab=clean", "?tab=seller", "?tab=store", "?tab=dup", "?tab=text", "?tab=academy"]), "")
                 gcheck("README 라이선스 섹션: All Rights Reserved · 무단 복제·재배포·상업적 이용 금지 · 향후 유료 기능 확장 권리 보호 문구",
@@ -925,7 +927,9 @@ def main():
 
                 yml = (BASE / ".github" / "workflows" / "qa.yml").read_text(encoding="utf-8")
                 suites = ["test_qa_40.py", "test_ultra_15.py", "test_text2excel_20.py", "test_text2excel_v14.py", "test_text2excel_extreme.py", "test_v16_user_bugs.py", "test_v17_4060_ux.py", "test_v18_killer_features.py", "test_v19_growth_pack.py"]
-                gcheck("qa.yml — v19 스텝 포함 · 9개 테스트 스위트 모두 실행", "python test_v19_growth_pack.py" in yml and all(("python " + t) in yml for t in suites) and len(suites) == 9, "")
+                gcheck("qa.yml — v19 스텝 포함 · v19~v20 9개 이상 테스트 스위트 모두 실행",
+                       "python test_v19_growth_pack.py" in yml and all(("python " + t) in yml for t in suites) and len(suites) == 9
+                       and "python test_v20_ceo_pack.py" in yml and "python test_v19_evil_10.py" in yml, "")
 
                 html = (BASE / "index.html").read_text(encoding="utf-8")
                 gcheck("정적: v19 요소 — 정리_리포트 체크(checked) · multiple · 프리셋 4개 · TAB_ALIASES · trackEvent 4이벤트 · 정리_리포트 시트",

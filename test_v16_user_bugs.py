@@ -466,7 +466,12 @@ def sc07(page):
         ["감", 1, 500, ""],
     ]
     upload_xlsx(page, rows_in, "empty_sum_col.xlsx")
-    check("'합계' 헤더 열은 기본 미체크(수량·단가만 체크)", rc_checked(page) == [False, True, True, False], rc_checked(page))
+    # v20: ROWCALC_EXCLUDE_RE — 단가·수량처럼 평균에 섞이면 틀리는 열은 기본 체크에서 제외
+    check("v20 기본 체크: '수량'·'단가'·빈 '합계' 모두 기본 미체크", rc_checked(page) == [False, False, False, False], rc_checked(page))
+    page.check('#rowCalcCols input[data-rowcalc-col="1"]')
+    page.check('#rowCalcCols input[data-rowcalc-col="2"]')
+    page.wait_for_timeout(80)
+    check("'수량'·'단가'를 직접 체크하면 계산 대상에 포함", rc_checked(page) == [False, True, True, False], rc_checked(page))
     page.check("#rowCalcSumChk")
     page.wait_for_timeout(80)
     note = rc_note(page)

@@ -3,14 +3,22 @@
 **엑셀·CSV 파일을 브라우저 안에서만 정리·계산하는 무료 웹 도구** — 업로드한 파일은 서버로 전송되지 않습니다(서버 전송 0%).
 
 [![QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml/badge.svg)](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml)
-[![QA suites](https://img.shields.io/badge/QA-9%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
-[![Version](https://img.shields.io/badge/version-v19-0F766E.svg)](CHANGELOG.md)
+[![QA suites](https://img.shields.io/badge/QA-11%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
+[![Version](https://img.shields.io/badge/version-v20-0F766E.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-C81E1E.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-kimmyeongjun175.github.io%2Fexcelssak-0F766E.svg)](https://kimmyeongjun175.github.io/excelssak/)
 
 [![엑셀싹 3초 데모 — 샘플 불러오기 → 가로 합계·평균 → 표에서 바로 고치기 → 카톡 한 줄 3명 분리 → 엑셀에 바로 붙여넣기](assets/demo-excelssak.gif)](https://kimmyeongjun175.github.io/excelssak/)
 
 ### [▶ 라이브 데모에서 바로 써보기](https://kimmyeongjun175.github.io/excelssak/) — 설치·회원가입·결제 0원
+
+| 🚀 v20 사장님 TOP 5 · 함정 #11~#20 | 한 줄 설명 |
+|---|---|
+| ✖️ **열 계산기 — 단가×수량 · 비중(%) · 할인율** | 두 열을 골라 **행마다 ×·÷·+·−** 계산 → 빈 `단가×수량` 열 자동 매칭 · **비중(%) = 이 열 ÷ 열 합계 × 100** → 빈 `비중(%)` 열 · **할인율 적용 = 금액 × (1 − 할인율%)** (`10%`·`0.15` 모두 인식) · 0으로 나누기 방어 · 부동소수점 보정 |
+| 💰 **₩·￦·$ 통화기호 · 회계 음수 · 놓친 값 경고** | `₩12,500` · `(15,000)` · `△15,000` · `10,000원` 모두 숫자로 인식 · 숫자로 못 읽은 값은 **“숫자가 아닌 값 N칸 제외됨”** 경고 + `정리_리포트`에 ‘숫자 아님 · 끝까지 빈 열’ 목록 |
+| 🔤 **동의어 머리글 병합 · 전각·보이지 않는 공백 정리** | 여러 파일 병합 시 `이름↔고객명↔성함` · `연락처↔전화번호↔휴대폰` · `매출↔금액↔결제금액` · `배송지↔주소`를 한 열로 통합(단계 로그) · `Ａ－１００１`→`A-1001` · NBSP·제로폭 공백 자동 제거 · **17자리 송장번호 XML 원문 복원** |
+| 🧠 **가로 계산 기본 체크 블랙리스트 + 세로 합계·평균 행** | `단가·수량·할인율·비중·번호·연락처` 열은 자동 체크에서 제외 · **[📊 모든 숫자 열 합계·평균 행 추가]** 원클릭으로 표 맨 아래(다운로드·실행 취소 연동) · **원본 행 수·빈 행 제거 수 정확한 감사 기록** |
+| 🛡️ **추가 함정 #11~#20 방어** | 병합 셀 펼침 · 숨긴 행/열 안내 · 전각 문자 · NBSP/제로폭 · 회계 음수 · 부동소수점 · 0 나누기 · 시트명 31자/금지문자/중복 · 수식 결과 없는 셀 안내 · 15MB 초과 확인창 |
 
 | 🚀 v19 실전 신뢰·성장 패키지 | 한 줄 설명 |
 |---|---|
@@ -28,7 +36,7 @@
 
 [🌐 라이브 데모](https://kimmyeongjun175.github.io/excelssak/) · [📮 이슈·문의](https://github.com/kimmyeongjun175/excelssak/issues) · [📄 LICENSE](LICENSE) · [📝 CHANGELOG](CHANGELOG.md) · [🤝 CONTRIBUTING](CONTRIBUTING.md)
 
-![엑셀싹 v19 대표 화면](preview-v19-merge-report.png)
+![엑셀싹 v20 열 계산기 대표 화면](preview-v20-calc.png)
 
 ### 문제 → 해결 → 검증 (3줄 요약)
 
@@ -63,7 +71,7 @@
 - `README.md` · `LICENSE` · `CHANGELOG.md` · `CONTRIBUTING.md` · `assets/demo-excelssak.gif` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-v16-row-avg.png` · `preview-v16-multiline*.png` · `preview-v17-row-avg.png` · `preview-v17-multiline-mobile.png` · `preview-v18-recipe-inline.png` · `preview-v18-missing-filter.png` · `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png` · `preview-live-pages.png`
 - 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py`
 - 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md` · `qa-v16-user-bugs-report.md` · `qa-v17-4060-ux-report.md` · `qa-v18-killer-features-report.md`
-- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 9개 스위트)
+- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 11개 스위트)
 - 오픈소스 관리: `.github/ISSUE_TEMPLATE/bug_report.md` · `.github/ISSUE_TEMPLATE/feature_request.md` · `.github/PULL_REQUEST_TEMPLATE.md`
 
 > 임시/프롬프트/백업 파일(`_*.txt`, `_*.py`, `review-*.md`, `ideas-*.md`, `advice-*.md`, 구버전 `preview-v3~v10*.png`, 캡처 스크립트)은 저장소에 올리지 않습니다.
@@ -629,6 +637,25 @@ python3 -m http.server 8000
 - 테스트 후 서버 종료
 
 ---
+
+## 🆕 v20 변경점 (사장님 TOP 5 · 추가 함정 #11~#20, 2026-12-29)
+
+| # | 항목 | 내용 |
+|---|---|---|
+| 1 | 버그 5종 박멸 | `₩·￦·$·¥` 선두 통화기호 · 회계 음수 `(15,000)`·`△15,000` · `%` 파싱(`parsePercentLike`) · 동의어 머리글 병합(`HEADER_SYNONYMS`) · 17자리 송장번호 XML 원문 복원 · CSV `\n=EVIL()` 방어 · 원본 행 수/빈 행 제거 감사 기록 |
+| 2 | 직장인 킬러 업그레이드 | 열 계산기(× ÷ + −) · 비중(%) · 할인율 적용 · 가로 계산 블랙리스트(`ROWCALC_EXCLUDE_RE`) · 세로 합계·평균 행 원클릭 삽입 · `정리_리포트` 미처리 빈칸·비숫자 경고 |
+| 3 | 추가 함정 #11~#20 | 병합 셀(`!merges`) 전개 안내 · 숨긴 행/열(`!rows`/`!cols`) 안내 · 전각 영문·숫자 반각화 · NBSP/제로폭 공백 제거 · 회계 음수 · 부동소수점 정리 · 0 나누기 빈칸 · 시트명 sanitize·중복 회피 · `<f>`만 있고 `<v>` 없는 수식 안내 · 15MB 초과 확인창 |
+| 4 | 새 테스트 | `test_v20_ceo_pack.py` (**9/9 시나리오 · 43/43 체크 PASS**) · `test_v19_evil_10.py` 재실행 **10/10 PASS (120/120)** · `test_office_worker_ux.py` v20 **39/39 PASS** |
+| 5 | 문서·캡처 | `qa-v20-ceo-pack-report.md` · `office-worker-ux-report.md` · `preview-v20-calc.png` · `preview-v20-mobile.png` · `.github/workflows/qa.yml` 11개 스위트 |
+
+### ✅ v20 검증 (2026-12-29)
+
+- `test_v20_ceo_pack.py` **9/9 시나리오 · 43/43 체크 PASS** — 통화기호·회계 음수·% 파싱, 동의어 병합, 17자리 정밀도 복원, CSV `\n=EVIL()`, 감사 기록, 열 계산기(÷ 0 나누기·0.1+0.2=0.3), 세로 합계 행, 병합 셀·숨김·전각·NBSP·수식 결과 없음, 15MB 확인창
+- `test_v19_evil_10.py` **10/10 PASS · 세부 120/120** (v19에서 PARTIAL 4건이 모두 PASS)
+- `test_office_worker_ux.py` **39/39 PASS** — 원본 30행 감사 기록, 가로 계산 블랙리스트, 단가×수량·비중(%)·할인적용금액, 합계·평균 행
+- 기존 회귀 10종(v16·v17·v18·v19 growth·QA40·Ultra15·Text2Excel 3종·SEO) 전부 PASS
+- 결과 상세: `qa-v20-ceo-pack-report.md` · `office-worker-ux-report.md` · 스크린샷 `preview-v20-calc.png` · `preview-v20-mobile.png`
+- `LICENSE`는 **All Rights Reserved** 그대로 유지.
 
 ## 🆕 v19 변경점 (실전 신뢰 · 다중 파일 병합 · 바이럴 준비 패키지, 2026-12-29)
 
