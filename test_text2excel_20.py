@@ -38,7 +38,7 @@ TEXT_COLS = ["이름", "전화번호", "이메일", "날짜", "금액", "수량"
 IDX = {"이름": 0, "전화번호": 1, "이메일": 2, "날짜": 3, "금액": 4, "수량": 5, "주소": 6, "메모": 7}
 HONEST_NOTE = "※ 사진·자유로운 줄글 AI 변환이 아니라, 명단·주문 목록처럼 패턴 있는 텍스트를 칸별로 자동 정리합니다."
 STORE_HINT = "↓ 아래로 내리면 판매·재고·출퇴근 파일 올리는 칸이 있어요."
-FOOTER_GA4 = "업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 통계용 익명 GA4만 사용)"
+FOOTER_GA4 = "업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 수만 익명으로 셉니다)"
 
 SCENARIOS = {}
 CUR = {"no": None, "checks": [], "c0": 0, "p0": 0, "d0": 0}
@@ -670,17 +670,20 @@ def main():
                 vis2 = page.evaluate("() => Array.from(document.querySelectorAll('.tabpanel')).filter(p => !p.hidden).map(p => p.getAttribute('data-panel'))")
                 gcheck("다른 탭(엑셀 정리)으로 되돌아가기 정상", vis2 == ["general"], vis2)
 
-                # 2) 정직 안내 · 자물쇠 · 구분자 안내
+                # 2) 정직 안내 · 자물쇠 · 구분자 안내 (v17: 카드 안 중복 자물쇠 배지 #textLockBadge 제거 — 맨 위 초록 배지 1개만 유지)
                 go_text_tab(page)
                 honest = page.inner_text("#textHonestNote").strip()
                 gcheck("정직 안내 한 줄 문구 정확히 일치", honest == HONEST_NOTE, honest)
                 lock = page.evaluate("""() => {
-                    const el = document.getElementById('textLockBadge');
-                    const ref = document.getElementById('xlLockBadge');
-                    return { text: el.textContent.trim(), shown: el.getClientRects().length > 0, bg: getComputedStyle(el).backgroundColor, refBg: getComputedStyle(ref).backgroundColor, ic: !!el.querySelector('.lock-ic') };
+                    const removed = document.getElementById('textLockBadge') === null;
+                    const top = document.querySelector('.trust-badge');
+                    const topText = top ? top.textContent.replace(/\\s+/g, ' ').trim() : '';
+                    const topShown = top ? top.getClientRects().length > 0 : false;
+                    const cardDesc = document.querySelector('.tabpanel[data-panel="text"] .card-desc');
+                    return { removed, topShown, topText, topBg: top ? getComputedStyle(top).backgroundColor : '', dzNote: (document.querySelector('#textDropzone .dz-note') || {}).textContent || '' };
                 }""")
-                gcheck("초록 자물쇠 안심 배지 #textLockBadge · 문구 · 다른 탭과 같은 초록 배경",
-                       lock["shown"] and "외부로 전송되지 않고" in lock["text"] and lock["ic"] and lock["bg"] == lock["refBg"], lock)
+                gcheck("v17: 카드 안 중복 자물쇠 배지 #textLockBadge 제거 · 맨 위 초록 안심 배지·드롭존 안내 유지",
+                       lock["removed"] and lock["topShown"] and "전송되지 않고" in lock["topText"] and "외부로 전송되지 않습니다" in lock["dzNote"], lock)
                 note = page.inner_text("#textInputNote")
                 gcheck("구분자 안내(공백·쉼표·탭·슬래시·파이프) 포함", all(k in note for k in ["쉼표", "탭", "슬래시", "파이프"]), note)
 
@@ -720,7 +723,7 @@ def main():
 
                 # 5) 푸터 · GA4 스니펫 유지
                 foot = page.inner_text("footer.site-footer")
-                gcheck("푸터 GA4 정직 문구 반영", FOOTER_GA4 in foot and "익명 GA4만 사용" in foot, foot[:200])
+                gcheck("푸터 방문자 집계 안내(쉬운 한글) 반영", FOOTER_GA4 in foot and "익명으로 셉니다" in foot and "GA4" not in foot, foot[:200])
                 head_html = page.evaluate("() => document.documentElement.outerHTML")
                 cnt = head_html.count("G-91T2HVEFFX")
                 gcheck("GA4 스니펫(G-91T2HVEFFX) 유지 · 3곳 이상",
@@ -730,8 +733,8 @@ def main():
 
                 # 6) README 정적 확인
                 readme = (BASE / "README.md").read_text(encoding="utf-8")
-                gcheck("README: GA4 정직 문구 + '📝 글 → 엑셀' 탭 소개 + SheetJS 1곳뿐 문구 정정",
-                       "익명 GA4" in readme and "글 → 엑셀" in readme and "외부 의존성은 SheetJS CDN 1곳뿐" not in readme, "")
+                gcheck("README: 방문자 집계·쉬운 한글 안내 + '📝 글 → 엑셀' 탭 소개 + SheetJS 1곳뿐 문구 정정",
+                       ("방문자 수만 익명으로" in readme or "익명 GA4" in readme) and "글 → 엑셀" in readme and "외부 의존성은 SheetJS CDN 1곳뿐" not in readme, "")
 
                 # 7) 다크 모드 · 큰 글씨 모드
                 go_text_tab(page)

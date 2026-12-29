@@ -223,13 +223,20 @@ def preview_cells(page):
     )
 
 
+def accept_reset(page):
+    # v17: 작업 내용이 있으면 ‘다른 파일’ 클릭 시 confirm이 뜬다 — 테스트에서는 확인을 자동 수락
+    page.evaluate("() => { window.__origConfirm = window.confirm; window.confirm = () => true; }")
+    page.click("#xlResetBtn")
+    page.evaluate("() => { if (window.__origConfirm) window.confirm = window.__origConfirm; }")
+    page.wait_for_timeout(80)
+
+
 def reset_general(page):
     page.click('.tab[data-tab="general"]')
     if page.is_visible("#workView"):
         if page.is_checked("#xlExactChk"):
             page.uncheck("#xlExactChk")
-        page.click("#xlResetBtn")
-        page.wait_for_timeout(80)
+        accept_reset(page)
     page.wait_for_timeout(40)
 
 
@@ -531,8 +538,8 @@ def sc08(page):
           {"toast": toast, "rows_after": rows_after})
 
     # 비교 파일 B 경로(readTableFile)에서는 머리글 자동 감지가 동작하는지 교차 확인
-    page.click("#xlResetBtn")
-    page.wait_for_timeout(100)
+    accept_reset(page)
+    page.wait_for_timeout(20)
     page.evaluate("document.getElementById('cmpFold').open = true")
     page.set_input_files("#cmpFileInput", str(f))
     wait_note(page, "cmpFileNote", "title3_rows.xlsx")

@@ -101,6 +101,7 @@
   --row-hover:#F1FAF8;
   --text:#142220;
   --muted:#4B5A5F;         /* v11: 라이트 모드 보조 텍스트 대비 강화(#607176 → #4B5A5F, 다크 #8FA5A1은 그대로) */
+  --hint-text:#374151;     /* v17: 보조 안내 13.5px 진한 회색 (라이트 #374151 · 다크 #C9D8D5) */
   --border:#E6EBEC;
   --border-strong:#D1DBDD;
   --primary:#0F766E;
@@ -149,6 +150,7 @@ html[data-theme="dark"]{
   --row-hover:#152A27;
   --text:#E6F0EE;
   --muted:#8FA5A1;
+  --hint-text:#C9D8D5;
   --border:#223130;
   --border-strong:#2F4240;
   --primary:#3FB8A8;
@@ -237,7 +239,7 @@ section.view{display:flex;flex-direction:column;gap:16px;margin-top:18px}
 .dz-icon{width:58px;height:58px;margin:0 auto;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1}
 .dz-title{margin:14px auto 0;max-width:620px;font-size:16px;font-weight:700;line-height:1.6}
 .dz-or{margin:12px 0 10px;font-size:12.5px;color:var(--muted)}
-.dz-note{margin:14px auto 0;max-width:620px;font-size:12.5px;color:var(--muted);line-height:1.65}
+.dz-note{margin:14px auto 0;max-width:620px;font-size:13.5px;color:var(--hint-text);line-height:1.65}
 .sample-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px dashed var(--border);color:var(--muted);font-size:13.5px}
 .feature-chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0;padding:0;justify-content:center}
 .feature-chips li{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:6px 13px;border-radius:999px}
@@ -263,10 +265,10 @@ section.view{display:flex;flex-direction:column;gap:16px;margin-top:18px}
 .select{cursor:pointer}
 .input::placeholder{color:var(--muted);opacity:.75}
 .input:focus,.select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--focus-ring)}
-.field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted);min-width:0}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--hint-text);min-width:0}
 .field-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
 .field-row > .field,.field-row > .input{flex:1 1 130px;min-width:0}
-.inline-field{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.inline-field{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--hint-text);white-space:nowrap}
 .inline-field .select{width:auto;min-width:110px}
 .check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer;user-select:none}
 .check input{width:16px;height:16px;accent-color:var(--primary);margin:0}
@@ -283,17 +285,20 @@ section.view{display:flex;flex-direction:column;gap:16px;margin-top:18px}
 /* stats — 토스풍 KPI 타일 */
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:none;display:flex;flex-direction:column;gap:3px;min-width:0}
-.stat-label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.stat-label{font-size:13px;font-weight:600;color:var(--hint-text)}
 .stat-value{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
-.stat-sub{font-size:11.5px;color:var(--muted)}
+.stat-sub{font-size:12px;color:var(--hint-text)}
 .stat-accent{border-color:var(--primary-border);background:var(--primary-soft)}
 .stat-accent .stat-value{color:var(--primary-strong)}
 
 /* cards */
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .card-head h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
-.hint{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55}
-.card-desc{margin:-4px 0 14px;font-size:13.5px;color:var(--muted);line-height:1.6}
+.hint{margin:0;font-size:13.5px;color:var(--hint-text);line-height:1.55}
+/* v17: 한 줄 분리 안내 — 13.5px 진한 청록(라이트 #0F766E · 다크 #5EEAD4) */
+#textDetectNote{font-size:13.5px;color:#0F766E;font-weight:600;line-height:1.6}
+html[data-theme="dark"] #textDetectNote{color:#5EEAD4}
+.card-desc{margin:-4px 0 14px;font-size:13.5px;color:var(--hint-text);line-height:1.6}
 
 /* table */
 .table-wrap{overflow:auto;border:1px solid var(--border);border-radius:14px;max-height:620px;background:var(--surface);max-width:100%}
@@ -308,7 +313,7 @@ section.view{display:flex;flex-direction:column;gap:16px;margin-top:18px}
 .data-table tr.dup-row td{background:var(--dup-bg)}
 .data-table tr.dup-row td.row-num{background:var(--dup-bg);color:var(--dup-text);font-weight:800}
 .empty-cell{text-align:center;color:var(--muted);padding:28px 12px !important}
-.legend{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--hint-text)}
 .legend-swatch{width:14px;height:14px;border-radius:4px;background:var(--dup-bg);border:1px solid var(--dup-border);display:inline-block;flex:none}
 
 /* tools */
@@ -318,19 +323,34 @@ section.view{display:flex;flex-direction:column;gap:16px;margin-top:18px}
 .tool-wide{grid-column:1/-1}
 .calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .calc-item{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.calc-item span{font-size:12px;font-weight:700;color:var(--muted)}
+.calc-item span{font-size:13px;font-weight:700;color:var(--hint-text)}
 .calc-item strong{font-size:18px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
 /* v16: 가로(행별) 합계·평균 열 추가 */
 .rowcalc{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border-strong)}
 .rowcalc-head h3{font-size:14px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 .rowcalc-cols{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);font-weight:600;max-height:150px;overflow:auto}
-.rowcalc-cols .check{font-size:13px}
-.rowcalc-cols .empty{font-size:12.5px;color:var(--muted)}
-.rowcalc .field-row{align-items:center;gap:10px 14px;margin-top:10px}
+.rowcalc-cols .check{font-size:13.5px}
+.rowcalc-cols .empty{font-size:13px;color:var(--hint-text)}
+.rowcalc .field-row{align-items:center;gap:10px 20px;margin-top:10px}
 .rowcalc .field-row > .field{flex:0 1 170px}
 .rowcalc > .field{margin-top:10px}
 .rowcalc > .check{margin-top:10px}
 .rowcalc .btn-row{margin-top:10px}
+/* v17: 고급 옵션은 ‘자세히 설정’ 안으로 접기 · 결과 열 표시 · 소수점 드롭다운 폭 확보 */
+.rc-result-tag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--primary-soft);border:1px solid var(--primary-border);color:var(--primary-strong);font-size:11.5px;font-weight:800;vertical-align:1px}
+.rowcalc-more{margin-top:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);padding:0 12px}
+.rowcalc-more > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 2px;font-size:13.5px;font-weight:800;color:var(--primary-strong);user-select:none}
+.rowcalc-more > summary::-webkit-details-marker{display:none}
+.rowcalc-more > summary::after{content:"▾ 펼치기";flex:none;font-size:12.5px;font-weight:800;color:var(--primary-strong)}
+.rowcalc-more[open] > summary::after{content:"▴ 접기"}
+.rowcalc-more > summary:hover{color:var(--primary)}
+.rowcalc-more-sub{font-size:12.5px;font-weight:600;color:var(--hint-text);margin-left:2px}
+.rowcalc-more-body{padding-top:10px;border-top:1px dashed var(--border)}
+.rowcalc-more-body > .field{margin-top:0}
+.rowcalc-more-body > .field > .select{min-width:190px}
+.rowcalc-more-body > .check{margin-top:12px;align-items:flex-start;line-height:1.45;font-size:13.5px}
+.rowcalc-more-body > .field + .field{margin-top:12px}
+.rowcalc-easy{margin-top:4px;font-weight:600}
 .dup-result{margin:12px 0;padding:14px 16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);font-size:13px}
 .dup-summary{margin-bottom:6px;font-weight:800;font-size:14px}
 .dup-summary.bad{color:var(--warn-strong)}
@@ -343,7 +363,7 @@ section.view{display:flex;flex-direction:column;gap:16px;margin-top:18px}
 .op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));gap:14px}
 .op{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .op h3{font-size:13.5px;font-weight:800}
-.op p{font-size:12.5px;color:var(--muted);line-height:1.5}
+.op p{font-size:13.5px;color:var(--hint-text);line-height:1.5}
 .op .btn{align-self:flex-start}
 .op .field-row .input{flex:1 1 90px}
 .download-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
@@ -411,7 +431,7 @@ details.fold .fold-body{padding:14px 22px 22px;border-top:1px solid var(--border
 .table-wrap::-webkit-scrollbar-thumb{background:#A9C3BE;border-radius:999px;border:2px solid var(--surface-2)}
 .table-wrap.is-scrollable{box-shadow:inset -16px 0 14px -16px rgba(15,23,42,.30)}
 /* v11: 힌트를 표 위(beforebegin)에 배치 — 스크롤 전에 바로 보이도록 위쪽 여백을 아래로 이동 */
-.table-scroll-hint{margin:0 2px 6px;padding:7px 12px;border-radius:10px;border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--primary-strong);font-size:12.5px;font-weight:800;line-height:1.45;display:inline-flex;align-items:center;gap:6px}
+.table-scroll-hint{margin:0 2px 6px;padding:7px 12px;border-radius:10px;border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--primary-strong);font-size:13px;font-weight:800;line-height:1.45;display:inline-flex;align-items:center;gap:6px}
 .data-table tr.row-pending td{background:var(--warn-bg)}
 .data-table tr.row-pending td.row-num{background:var(--warn-bg);color:var(--warn-text);font-weight:800}
 .acad-pending-line{display:block;margin-top:4px;font-size:11.5px;color:var(--muted);font-weight:600;white-space:normal}
@@ -445,7 +465,7 @@ html.large-ui .acad-pending-line{font-size:13.5px}
 .sum-list .sum-val{flex:none;font-weight:800;font-variant-numeric:tabular-nums}
 
 /* inline empty state */
-.empty-note{padding:16px;border:1px dashed var(--border-strong);border-radius:12px;color:var(--muted);font-size:12.5px;text-align:center;background:var(--surface-2)}
+.empty-note{padding:16px;border:1px dashed var(--border-strong);border-radius:12px;color:var(--hint-text);font-size:13.5px;text-align:center;background:var(--surface-2)}
 
 /* notice */
 .notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.55;margin-top:14px}
@@ -460,8 +480,8 @@ html.large-ui .acad-pending-line{font-size:13.5px}
 
 /* footer */
 .site-footer{margin-top:44px;padding:24px 0 36px;border-top:1px solid var(--border);background:transparent}
-.site-footer p{text-align:center;font-size:12.5px;color:var(--muted)}
-.site-footer .footer-sub{margin-top:5px;font-size:11.5px;opacity:.85}
+.site-footer p{text-align:center;font-size:13px;color:var(--hint-text)}
+.site-footer .footer-sub{margin-top:5px;font-size:12.5px;opacity:.95}
 .site-footer a{color:var(--primary-strong);font-weight:700;text-decoration:none}
 .site-footer a:hover{text-decoration:underline}
 
@@ -615,7 +635,7 @@ html.large-ui .text-area{min-height:210px;font-size:17px}
 .txt-dz-icon{width:42px;height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;flex:0 0 auto}
 .txt-dz-body{flex:1 1 220px;min-width:0}
 .txt-dropzone .dz-title{margin:0;font-size:14.5px}
-.txt-dropzone .dz-note{margin:3px 0 0;font-size:12px}
+.txt-dropzone .dz-note{margin:3px 0 0;font-size:13.5px;color:var(--hint-text)}
 .txt-dropzone .btn{flex:0 0 auto}
 html.large-ui .txt-dropzone .dz-title{font-size:17px}
 html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
@@ -789,31 +809,37 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           </div>
           <div class="field" style="margin-top:10px"><span>계산할 숫자 열 (여러 개 선택)</span>
             <div class="rowcalc-cols" id="rowCalcCols"></div>
+            <p class="hint" id="rowCalcResultHint" hidden style="margin-top:4px">이미 채운 ‘평균’·‘합계’ 결과 열은 자동으로 체크하지 않습니다. 다시 계산할 때만 직접 체크하세요.</p>
           </div>
           <div class="field-row">
             <label class="check"><input type="checkbox" id="rowCalcAvgChk" checked> 평균</label>
             <label class="check"><input type="checkbox" id="rowCalcSumChk"> 합계</label>
-            <label class="field"><span>소수점 자리</span>
-              <select id="rowCalcDecSel" class="select">
-                <option value="auto" selected>자동 (정수면 정수, 아니면 소수)</option>
-                <option value="0">정수 (0자리)</option>
-                <option value="1">1자리</option>
-                <option value="2">2자리</option>
-              </select>
-            </label>
           </div>
-          <label class="check"><input type="checkbox" id="rowCalcZeroChk" checked> 0도 실제 값 0으로 계산 (끄면 0을 빈칸처럼 제외)</label>
-          <label class="field"><span>결과 넣을 위치</span>
-            <select id="rowCalcTargetSel" class="select">
-              <option value="auto" selected>자동 — 비어 있는 ‘평균’·‘합계’ 열이 있으면 그곳에 채우기</option>
-              <option value="new">항상 새 열로 추가</option>
-            </select>
-          </label>
+          <details class="rowcalc-more" id="rowCalcMore">
+            <summary>자세히 설정 <span class="rowcalc-more-sub">(소수점 자리 · 0 처리 · 결과 위치)</span></summary>
+            <div class="rowcalc-more-body">
+              <label class="field"><span>소수점 자리</span>
+                <select id="rowCalcDecSel" class="select">
+                  <option value="auto" selected>자동 (정수면 정수)</option>
+                  <option value="0">정수 (0자리)</option>
+                  <option value="1">소수 1자리</option>
+                  <option value="2">소수 2자리</option>
+                </select>
+              </label>
+              <label class="check"><input type="checkbox" id="rowCalcZeroChk" checked> 0도 실제 값 0으로 계산 (끄면 0을 빈칸처럼 제외)</label>
+              <label class="field"><span>결과 넣을 위치</span>
+                <select id="rowCalcTargetSel" class="select">
+                  <option value="auto" selected>자동 — 비어 있는 ‘평균’·‘합계’ 열에 채우기</option>
+                  <option value="new">항상 새 열로 추가</option>
+                </select>
+              </label>
+            </div>
+          </details>
           <div class="btn-row">
             <button class="btn primary" id="rowCalcApplyBtn" type="button">📐 가로 합계·평균 열 추가</button>
           </div>
           <p class="hint" id="rowCalcNote" style="margin-top:8px"></p>
-          <p class="hint" style="margin-top:4px">빈칸은 평균 분모에서 빠지고, 0은 실제 값 0으로 계산합니다. 실행 취소(Ctrl+Z)로 되돌릴 수 있어요.</p>
+          <p class="hint rowcalc-easy" id="rowCalcEasyNote" style="margin-top:4px">빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.</p>
         </div>
       </div>
 
@@ -971,10 +997,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       <!-- 저장 & 실행 취소 -->
       <div class="card tool-wide">
         <div class="card-head">
-          <h2>💾 저장 &amp; 실행 취소</h2>
-          <button class="btn ghost js-undo" id="xlUndoBtn" type="button" disabled>↩ 실행 취소</button>
+          <h2>💾 저장하기</h2>
         </div>
-        <p class="hint" id="xlUndoNote">편집하기 전 상태로 한 단계씩 되돌릴 수 있습니다. (편집 기록 없음)</p>
+        <p class="hint" id="xlUndoNote">편집하기 전 상태로 한 단계씩 되돌릴 수 있습니다. (위의 ↩ 실행 취소 버튼 · 편집 기록 없음)</p>
         <div class="download-row" style="margin-top:14px">
           <div class="dl-box">
             <strong>.xlsx (엑셀)로 저장</strong>
@@ -983,14 +1008,14 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           </div>
           <div class="dl-box">
             <strong>.csv로 저장</strong>
-            <span class="hint">엑셀에서 한글이 깨지지 않도록 UTF-8 BOM을 붙여 저장합니다.</span>
+            <span class="hint">엑셀에서 한글이 안 깨지게 저장합니다.</span>
             <button class="btn primary" id="xlDlCsvBtn" type="button">엑셀표(.csv) 다운로드</button>
           </div>
           <div class="dl-box">
             <strong>🖼️ 업무 리포트 카드</strong>
-            <span class="hint">현재 표 요약(행×열 · 중복 건수 · 계산 열 합계·평균)을 고해상도 PNG 카드로 저장합니다. (현재 테마 반영)</span>
+            <span class="hint">현재 표 요약(행·열 수, 중복 건수, 합계·평균)을 보고용 그림 파일로 저장합니다.</span>
             <div class="btn-row">
-              <button class="btn primary" id="xlReportPng" type="button">🖼️ 리포트 카드 저장</button>
+              <button class="btn primary" id="xlReportPng" type="button">🖼️ 보고용 그림 파일 저장</button>
               <button class="btn soft" id="xlReportPrint" type="button">🖨️ 인쇄용 PDF</button>
             </div>
           </div>
@@ -1133,9 +1158,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           </div>
           <div class="dl-box">
             <strong>🖼️ 업무 리포트 카드</strong>
-            <span class="hint">주문 건수 · 합배송 묶음 · 절약 배송비 · 매출 · 예상 순이익(마진율) · 마진 TOP 5 상품을 고해상도 PNG 카드로 저장합니다.</span>
+            <span class="hint">주문 건수 · 합배송 묶음 · 절약 배송비 · 매출 · 예상 순이익(마진율) · 마진 TOP 5 상품을 보고용 그림 파일로 저장합니다.</span>
             <div class="btn-row">
-              <button class="btn primary" id="sellerReportPng" type="button">🖼️ 리포트 카드 저장</button>
+              <button class="btn primary" id="sellerReportPng" type="button">🖼️ 보고용 그림 파일 저장</button>
               <button class="btn soft" id="sellerReportPrint" type="button">🖨️ 인쇄용 PDF</button>
             </div>
           </div>
@@ -1273,9 +1298,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           </div>
           <div class="dl-box">
             <strong>🖼️ 업무 리포트 카드</strong>
-            <span class="hint">전체 수강생 · 청구 총액 · 입금 완료 · 미수금 총액 · 미납자 명단 요약을 고해상도 PNG 카드로 저장합니다.</span>
+            <span class="hint">전체 수강생 · 청구 총액 · 입금 완료 · 미수금 총액 · 미납자 명단 요약을 보고용 그림 파일로 저장합니다.</span>
             <div class="btn-row">
-              <button class="btn primary" id="acadReportPng" type="button">🖼️ 리포트 카드 저장</button>
+              <button class="btn primary" id="acadReportPng" type="button">🖼️ 보고용 그림 파일 저장</button>
               <button class="btn soft" id="acadReportPrint" type="button">🖨️ 인쇄용 PDF</button>
             </div>
           </div>
@@ -1407,7 +1432,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     <div class="card">
       <div class="card-head"><h2>🖼️ 업무 리포트 카드</h2><span class="hint" id="storeReportNote">상품·옵션 · 품절임박·악성 재고 · 추천 발주 · 알바 급여 총액·실지급 합계</span></div>
       <div class="btn-row">
-        <button class="btn primary" id="storeReportPng" type="button">🖼️ 리포트 카드 저장</button>
+        <button class="btn primary" id="storeReportPng" type="button">🖼️ 보고용 그림 파일 저장</button>
         <button class="btn soft" id="storeReportPrint" type="button">🖨️ 인쇄용 PDF</button>
       </div>
     </div>
@@ -1428,7 +1453,6 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         </div>
         <span class="app-badge">0원 · 규칙형 자동 정리</span>
       </div>
-      <div class="lock-badge" id="textLockBadge" style="margin-top:12px"><span class="lock-ic" aria-hidden="true">🔒</span><span>붙여넣은 글은 외부로 전송되지 않고, 이 컴퓨터 안에서만 처리됩니다.</span></div>
       <label class="field" style="margin-top:12px">
         <span>여기에 글을 붙여넣으세요 (한 줄에 한 명 · 키-값 여러 줄도 가능)</span>
         <textarea id="textInput" class="input text-area" rows="8" placeholder="예) 김철수 010-1234-5678 서울 강남구 30000&#10;이름: 이영희 / 전화: 010-9876-5432 / 주소: 경기 시흥시 / 금액: 5만원&#10;박지민 010-5555-1234 부산 해운대구 3만5천원 2개" aria-label="엑셀로 바꿀 글 입력"></textarea>
@@ -1491,8 +1515,8 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 통계용 익명 GA4만 사용) · 법적/세무 참고용(최종 신고·급여 지급 전 재확인 권장) · 문의/오류 제보: <a href="mailto:mydb75@gmail.com">mydb75@gmail.com</a> · <a href="https://github.com/kimmyeongjun175/excelssak/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a></p>
-    <p class="footer-sub">무료 · 회원가입 없음 · 모든 계산은 이 기기 안에서 · 설정은 이 브라우저(localStorage)에만 저장됩니다</p>
+    <p>업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 수만 익명으로 셉니다) · 법적/세무 참고용(최종 신고·급여 지급 전 재확인 권장) · 문의: <a href="mailto:mydb75@gmail.com">mydb75@gmail.com</a> · <a href="https://github.com/kimmyeongjun175/excelssak/issues" target="_blank" rel="noopener noreferrer">오류 신고</a></p>
+    <p class="footer-sub">무료 · 회원가입 없음 · 모든 계산은 이 기기 안에서 · 설정은 이 기기 안에만 저장됩니다</p>
   </div>
 </footer>
 
@@ -2206,8 +2230,18 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     return nonZero && num >= nonBlank * 0.6;
   }
 
+  // v17: 헤더가 ‘평균’·‘합계’류인 열은 계산 결과 열 — 자동 체크하지 않는다(직접 수동 체크만 가능)
+  function rowCalcIsResultCol(i) {
+    return rowCalcHeaderKind(i) !== null;
+  }
+
+  function rowCalcIsFilledResultCol(i) {
+    return rowCalcHeaderKind(i) !== null && !rowCalcColEmpty(i);
+  }
+
   function rowCalcDefaultChecked(i) {
-    return rowCalcHeaderKind(i) === null && rowCalcIsRowNumericCol(i);
+    if (rowCalcIsResultCol(i)) return false;
+    return rowCalcIsRowNumericCol(i);
   }
 
   function rowCalcColEmpty(i) {
@@ -2221,7 +2255,13 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     const out = [];
     for (let i = 0; i < cols; i++) {
       const st = rowCalc.sel[i];
-      if (st === undefined ? rowCalcDefaultChecked(i) : !!st) out.push(i);
+      if (st === undefined) {
+        // v17: 결과 열(평균/합계 헤더)은 값이 채워져도 자동 체크 금지 — 명시적으로 체크한 경우에만 포함
+        if (rowCalcIsResultCol(i)) continue;
+        if (rowCalcDefaultChecked(i)) out.push(i);
+      } else if (!!st) {
+        out.push(i);
+      }
     }
     return out;
   }
@@ -2267,27 +2307,38 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       if (plan.sum >= 0) parts.push('‘합계’ → 시트에 비어 있는 ‘' + (String(xl.headers[plan.sum] || '').trim() || '합계') + '’ 열(' + colLetter(plan.sum) + '열)에 바로 채웁니다.');
       else parts.push('‘합계’ → 새 열(' + colLetter(nextIdx++) + '열)로 추가합니다.');
     }
-    if (plan.wantAvg) parts.push(zero ? '빈칸만 평균 분모에서 빼고, 0은 실제 값 0으로 계산합니다.' : '빈칸과 0은 평균 분모에서 뺍니다.');
+    if (plan.wantAvg) parts.push(zero ? '빈칸은 빼고, 0은 숫자 0으로 계산합니다.' : '빈칸과 0은 빼고 계산합니다.');
     note.textContent = parts.join(' ');
+    const easy = $('rowCalcEasyNote');
+    if (easy) easy.textContent = zero ? '빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.' : '빈칸은 빼고 계산합니다. 0은 빼고 셉니다.';
   }
 
   function renderRowCalcCols() {
     const box = $('rowCalcCols');
     if (!box) return;
     const cols = xl.headers.length;
+    const resultHint = $('rowCalcResultHint');
     if (!cols) {
       box.innerHTML = '<span class="empty">파일을 불러오면 계산할 숫자 열이 여기에 표시됩니다.</span>';
+      if (resultHint) resultHint.hidden = true;
       renderRowCalcNote();
       return;
     }
     let html = '';
+    let hasFilledResult = false;
     for (let i = 0; i < cols; i++) {
-      const checked = rowCalc.sel[i] === undefined ? rowCalcDefaultChecked(i) : !!rowCalc.sel[i];
+      // v17: 이미 채운 ‘평균’·‘합계’ 결과 열은 자동 체크하지 않고 표시를 붙인다(직접 체크는 가능)
+      const isResult = rowCalcIsResultCol(i);
+      const filledResult = isResult && !rowCalcColEmpty(i);
+      if (filledResult) hasFilledResult = true;
+      const checked = rowCalc.sel[i] === undefined ? (isResult ? false : rowCalcDefaultChecked(i)) : !!rowCalc.sel[i];
       const h = String(xl.headers[i] == null ? '' : xl.headers[i]).trim();
       const label = (h || colLetter(i) + '열') + ' (' + colLetter(i) + '열)';
-      html += '<label class="check" title="' + escapeHtml(label) + '"><input type="checkbox" data-rowcalc-col="' + i + '"' + (checked ? ' checked' : '') + '> <span>' + escapeHtml(label) + '</span></label>';
+      const title = filledResult ? label + ' — 이미 계산해 채운 결과 열입니다. 자동으로 체크되지 않으며, 다시 계산할 때만 직접 체크하세요.' : label;
+      html += '<label class="check" title="' + escapeHtml(title) + '"><input type="checkbox" data-rowcalc-col="' + i + '"' + (isResult ? ' data-rowcalc-result="1"' : '') + (checked ? ' checked' : '') + '> <span>' + escapeHtml(label) + (filledResult ? ' <span class="rc-result-tag">계산 결과</span>' : '') + '</span></label>';
     }
     box.innerHTML = html;
+    if (resultHint) resultHint.hidden = !hasFilledResult;
     renderRowCalcNote();
   }
 
@@ -2393,7 +2444,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       const last = xl.history[xl.history.length - 1].label;
       note.textContent = '마지막 작업: ‘' + last + '’ — 실행 취소하면 그 이전 상태로 돌아갑니다. (되돌릴 수 있는 단계 ' + xl.history.length + '개)';
     } else {
-      note.textContent = '편집하기 전 상태로 한 단계씩 되돌릴 수 있습니다. (편집 기록 없음)';
+      note.textContent = '편집하기 전 상태로 한 단계씩 되돌릴 수 있습니다. (위의 ↩ 실행 취소 버튼 · 편집 기록 없음)';
     }
   }
 
@@ -2832,6 +2883,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
   }
 
   function resetToUpload() {
+    // v17: 작업한 내용이 있으면 실수로 지우지 않도록 확인
+    const hasWork = xl.headers.length > 0 && (xl.data.length > 0 || xl.history.length > 0);
+    if (hasWork && !window.confirm('현재 작업 중인 내용을 지우고 다른 파일을 올릴까요?')) return;
     xl.book = null;
     xl.sheetNames = [];
     xl.fileName = '';
@@ -4138,7 +4192,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     if (dateCnt) detected.push('날짜 ' + dateCnt);
     if (qtyCnt) detected.push('수량 ' + qtyCnt);
     if (addrCnt) detected.push('주소 ' + addrCnt);
-    $('textDetectNote').textContent = (textSplitMeta.lines > 0 ? '한 줄에 여러 명을 붙여 쓴 곳을 자동으로 ' + textSplitMeta.segments + '건으로 나눴어요. ' : '') + (cancelCnt ? '취소 ' + cancelCnt + '건은 합계에서 뺐습니다. ' : '') + (detected.length ? '자동 인식: ' + detected.join(' · ') + '. 비어 있는 칸은 원문에 없던 정보입니다.' : '이름·메모만 인식됐습니다. 전화번호·금액·주소가 있으면 그것도 칸으로 나뉩니다.');
+    $('textDetectNote').textContent = (textSplitMeta.lines > 0 ? '한 줄에 붙은 명단을 ' + textSplitMeta.segments + '명으로 자동 분리했습니다. 아래 표를 확인하세요. ' : '') + (cancelCnt ? '취소 ' + cancelCnt + '건은 합계에서 뺐습니다. ' : '') + (detected.length ? '자동 인식: ' + detected.join(' · ') + '. 비어 있는 칸은 원문에 없던 정보입니다.' : '이름·메모만 인식됐습니다. 전화번호·금액·주소가 있으면 그것도 칸으로 나뉩니다.');
     updateSteps();
     scheduleTableHints();
   }

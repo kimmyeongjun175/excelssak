@@ -150,13 +150,20 @@ def preview_cells(page):
     )
 
 
+def accept_reset(page):
+    # v17: 작업 내용이 있으면 ‘다른 파일’ 클릭 시 confirm이 뜬다 — 테스트에서는 확인을 자동 수락
+    page.evaluate("() => { window.__origConfirm = window.confirm; window.confirm = () => true; }")
+    page.click("#xlResetBtn")
+    page.evaluate("() => { if (window.__origConfirm) window.confirm = window.__origConfirm; }")
+    page.wait_for_timeout(80)
+
+
 def reset_general(page):
     page.click('.tab[data-tab="general"]')
     if page.is_visible("#workView"):
         if page.is_checked("#xlExactChk"):
             page.uncheck("#xlExactChk")
-        page.click("#xlResetBtn")
-        page.wait_for_timeout(80)
+        accept_reset(page)
     page.wait_for_timeout(40)
 
 
@@ -785,8 +792,8 @@ def main():
             # ==========================================================
             page.click('.tab[data-tab="general"]')
             if page.is_visible("#workView"):
-                page.click("#xlResetBtn")
-                page.wait_for_timeout(100)
+                accept_reset(page)
+                page.wait_for_timeout(20)
             light_muted = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()")
             gcheck("라이트 모드 --muted #4B5A5F 강화", light_muted.lower() == "#4b5a5f", light_muted)
             btn_danger = page.evaluate("""() => {

@@ -125,11 +125,24 @@ def go_general(page):
     page.wait_for_timeout(60)
 
 
+def accept_reset(page):
+    # v17: 작업 내용이 있으면 ‘다른 파일’ 클릭 시 confirm이 뜬다 — 테스트에서는 확인을 자동 수락
+    page.evaluate("() => { window.__origConfirm = window.confirm; window.confirm = () => true; }")
+    page.click("#xlResetBtn")
+    page.evaluate("() => { if (window.__origConfirm) window.confirm = window.__origConfirm; }")
+    page.wait_for_timeout(80)
+
+
 def reset_general(page):
     go_general(page)
     if page.is_visible("#workView"):
-        page.click("#xlResetBtn")
-        page.wait_for_timeout(80)
+        accept_reset(page)
+    page.wait_for_timeout(40)
+
+
+def open_rc_more(page):
+    # v17: 소수점·0 처리·결과 위치는 ‘자세히 설정’ 접이식 안에 있다
+    page.evaluate("() => { const d = document.getElementById('rowCalcMore'); if (d && !d.open) d.open = true; }")
     page.wait_for_timeout(40)
 
 
@@ -226,7 +239,7 @@ def sc01(page):
         expect_row("4행", rows[3], name="최수연", email="csy@example.com", date="2026-12-29", addr="서울 마포구 홍익로 12 3층", amount="", memo="")
         check("50000박지민 → 50000은 2행에 남고 박지민부터 3행으로 깨끗이 분리", "50000" not in json.dumps(rows[2], ensure_ascii=False) and "박지민" not in json.dumps(rows[1], ensure_ascii=False), (rows[1], rows[2]))
     note = page.inner_text("#textDetectNote")
-    check("안내 문구: 한 줄에 여러 명을 붙여 쓴 곳을 자동으로 3건으로 나눴어요.", "한 줄에 여러 명을 붙여 쓴 곳을 자동으로 3건으로 나눴어요." in note, note)
+    check("안내 문구: 한 줄에 붙은 명단을 3명으로 자동 분리했습니다. 아래 표를 확인하세요.", "한 줄에 붙은 명단을 3명으로 자동 분리했습니다. 아래 표를 확인하세요." in note, note)
     check("정리된 건수 4 · 금액 합계 115,000", stat(page, "#textStatCount") == "4" and stat(page, "#textStatSum") == "115,000", (stat(page, "#textStatCount"), stat(page, "#textStatSum")))
     check("전화번호 인식 3건 · 주소 인식 4건", stat(page, "#textStatPhone") == "3" and stat(page, "#textStatAddr") == "4", (stat(page, "#textStatPhone"), stat(page, "#textStatAddr")))
 
@@ -248,13 +261,13 @@ def sc02(page):
     check("카톡 [이름] [시간] 형식 2줄 → 2건 그대로", len(rows) == 2, (len(rows), rows))
     if len(rows) == 2:
         check("카톡 1행 김철수 · 2행 이영희 그대로", rows[0][0] == "김철수" and rows[0][1] == "010-1234-5678" and rows[0][4] == 30000 and rows[1][0] == "이영희" and rows[1][1] == "010-9876-5432" and rows[1][4] == 50000, rows)
-    check("카톡 형식에는 분리 안내가 없음", "나눴어요" not in page.inner_text("#textDetectNote"), page.inner_text("#textDetectNote"))
+    check("카톡 형식에는 분리 안내가 없음", "자동 분리했습니다" not in page.inner_text("#textDetectNote"), page.inner_text("#textDetectNote"))
 
     # 휴대폰 카톡 내보내기 형식 (1줄 1건)
     set_text(page, "2026년 12월 29일 오전 9:12, 김철수 : 이영희 010-9876-5432 서울 강남구 30000")
     rows = get_rows(page)
     check("휴대폰 카톡 내보내기 1줄(연락처 1개) → 1건 · 이름 이영희", len(rows) == 1 and rows[0][0] == "이영희" and rows[0][1] == "010-9876-5432", rows)
-    check("연락처 1개 줄은 분리 안내 없음", "나눴어요" not in page.inner_text("#textDetectNote"), page.inner_text("#textDetectNote"))
+    check("연락처 1개 줄은 분리 안내 없음", "자동 분리했습니다" not in page.inner_text("#textDetectNote"), page.inner_text("#textDetectNote"))
 
     # 같은 사람 전화번호 2개 (이름 없이 연락처만 2개)
     set_text(page, "김철수 010-1111-2222 010-3333-4444 서울 강남구 30000")
@@ -287,7 +300,7 @@ def sc03(page):
     check("한 줄 4명 → 4건", len(rows) == 4, (len(rows), rows))
     if len(rows) == 4:
         check("4건 이름·전화·주소·금액 순서대로", [r[0] for r in rows] == ["김철수", "이영희", "박지민", "최수연"] and [r[1] for r in rows] == ["010-1111-1111", "010-2222-2222", "010-3333-3333", "010-4444-4444"] and [r[4] for r in rows] == [10000, 20000, 30000, 40000] and [r[6] for r in rows] == ["서울 강남구", "경기 시흥시", "부산 해운대구", "대구 수성구"], rows)
-    check("안내 문구 4건", "자동으로 4건으로 나눴어요" in page.inner_text("#textDetectNote"), page.inner_text("#textDetectNote"))
+    check("안내 문구 4명", "한 줄에 붙은 명단을 4명으로 자동 분리했습니다." in page.inner_text("#textDetectNote"), page.inner_text("#textDetectNote"))
 
     # 금액+원 뒤에 공백 없이 이름이 붙은 경우
     set_text(page, "김철수 010-1111-1111 서울 10000원이영희 010-2222-2222 경기 20000원")
@@ -335,7 +348,7 @@ def sc04(page):
     check("원본 열(어제 입장·오늘 입장객·D열) 값 유지", [r[1] for r in rows] == ["32", "22", "11", "33", "44"] and [r[2] for r in rows] == ["50", "43", "32", "22", "32"] and [r[3] for r in rows] == ["0", "0", "0", "0", "0"], rows)
     check("열 수 통계 5열 그대로", stat(page, "#xlStatCols") == "5", stat(page, "#xlStatCols"))
     check("토스트: 평균 → E열 5행", "평균 → E열" in toast_text(page) and "5행" in toast_text(page), toast_text(page))
-    check("실행 취소 버튼 활성화", not page.is_disabled("#xlUndoBtn") and not page.is_disabled("#xlUndoTopBtn"), (page.is_disabled("#xlUndoBtn"), page.is_disabled("#xlUndoTopBtn")))
+    check("실행 취소 버튼 활성화(상단 1곳으로 통일 · 하단 xlUndoBtn 없음)", not page.is_disabled("#xlUndoTopBtn") and page.query_selector("#xlUndoBtn") is None, (page.is_disabled("#xlUndoTopBtn"), page.query_selector("#xlUndoBtn") is not None))
 
     # 다운로드 반영
     _, xp = download(page, "#xlDlXlsxBtn", "v16avgxlsx")
@@ -368,7 +381,7 @@ def sc05(page):
     check("XLSX에 합계 열까지 6열 저장", xr[0] == PHOTO_SHEET[0] + ["합계"] and [xr[i][5] for i in range(1, 6)] == [82, 65, 43, 55, 76], xr)
 
     # 실행 취소 후 소수점 옵션별 평균
-    page.click("#xlUndoBtn")
+    page.click("#xlUndoTopBtn")
     page.wait_for_timeout(200)
     check("실행 취소 → 5열·평균 빈칸 원복", preview_headers(page) == PHOTO_SHEET[0] and all(r[4] == "" for r in preview_rows(page)), preview_headers(page))
     page.uncheck("#rowCalcSumChk")
@@ -383,21 +396,22 @@ def sc05(page):
     page.click("#rowCalcApplyBtn")
     page.wait_for_timeout(220)
     check("자동 → (10+10+11)/3 = 10.33", preview_rows(page)[0][4] == "10.33", preview_rows(page)[0])
-    page.click("#xlUndoBtn")
+    page.click("#xlUndoTopBtn")
     page.wait_for_timeout(180)
 
+    open_rc_more(page)
     page.select_option("#rowCalcDecSel", "1")
     page.click("#rowCalcApplyBtn")
     page.wait_for_timeout(220)
     check("1자리 → 10.3", preview_rows(page)[0][4] == "10.3", preview_rows(page)[0])
-    page.click("#xlUndoBtn")
+    page.click("#xlUndoTopBtn")
     page.wait_for_timeout(180)
 
     page.select_option("#rowCalcDecSel", "0")
     page.click("#rowCalcApplyBtn")
     page.wait_for_timeout(220)
     check("정수(0자리) → 10", preview_rows(page)[0][4] == "10", preview_rows(page)[0])
-    page.click("#xlUndoBtn")
+    page.click("#xlUndoTopBtn")
     page.wait_for_timeout(180)
 
     page.select_option("#rowCalcDecSel", "2")
@@ -419,7 +433,7 @@ def sc06(page):
     chk = rc_checked(page)
     check("0만 섞인 열 A·B는 숫자 열로 체크(빈 평균 열은 미체크)", chk == [False, True, True, False], chk)
     check("0 포함 체크 기본 ON", page.is_checked("#rowCalcZeroChk"), page.is_checked("#rowCalcZeroChk"))
-    check("기본 안내: 빈칸만 평균 분모에서 빼고 0은 실제 값 0으로", "빈칸만" in rc_note(page) and "0은 실제 값 0" in rc_note(page), rc_note(page))
+    check("기본 안내: 빈칸은 빼고 0은 숫자 0으로", "빈칸은 빼고" in rc_note(page) and "0은 숫자 0" in rc_note(page), rc_note(page))
 
     page.click("#rowCalcApplyBtn")
     page.wait_for_timeout(220)
@@ -428,9 +442,10 @@ def sc06(page):
     check("빈칸 제외: r2=(빈칸+50) → 50 · r4=(20+빈칸) → 20", rows[1][3] == "50" and rows[3][3] == "20", (rows[1], rows[3]))
     check("숫자가 하나도 없는 r3는 빈칸", rows[2][3] == "", rows[2])
     check("토스트에 숫자 없는 1행 안내", "숫자가 없는 1행" in toast_text(page), toast_text(page))
-    page.click("#xlUndoBtn")
+    page.click("#xlUndoTopBtn")
     page.wait_for_timeout(180)
 
+    open_rc_more(page)
     page.uncheck("#rowCalcZeroChk")
     page.wait_for_timeout(80)
     check("0 제외 안내로 바뀜", "빈칸과 0은" in rc_note(page), rc_note(page))
@@ -464,10 +479,11 @@ def sc07(page):
     check("D열 합계 = 1002 · 2003 · 501 (2+1000 등 체크한 숫자 열 가로합)", [r[3] for r in rows] == ["1002", "2003", "501"], rows)
     check("E열 평균 = 501 · 1001.5 · 250.5", [r[4] for r in rows] == ["501", "1001.5", "250.5"], rows)
 
-    page.click("#xlUndoBtn")
+    page.click("#xlUndoTopBtn")
     page.wait_for_timeout(180)
     check("실행 취소 → 4열 · 합계 빈칸 원복", preview_headers(page) == ["품목", "수량", "단가", "합계"] and all(r[3] == "" for r in preview_rows(page)), preview_headers(page))
 
+    open_rc_more(page)
     page.select_option("#rowCalcTargetSel", "new")
     page.wait_for_timeout(80)
     note2 = rc_note(page)
@@ -478,7 +494,7 @@ def sc07(page):
     rows2 = preview_rows(page)
     check("새 열로 추가: 헤더 6열 ['품목','수량','단가','합계','평균','합계']", hdr2 == ["품목", "수량", "단가", "합계", "평균", "합계"], hdr2)
     check("기존 빈 합계(D)는 그대로 두고 E=평균 · F=합계", all(r[3] == "" for r in rows2) and [r[4] for r in rows2] == ["501", "1001.5", "250.5"] and [r[5] for r in rows2] == ["1002", "2003", "501"], rows2)
-    page.click("#xlUndoBtn")
+    page.click("#xlUndoTopBtn")
     page.wait_for_timeout(180)
     page.select_option("#rowCalcTargetSel", "auto")
 
@@ -540,8 +556,9 @@ def sc09(page):
     mail = [l for l in info["links"] if l["href"] == "mailto:mydb75@gmail.com"]
     check("푸터 mailto:mydb75@gmail.com 링크 + 표시 글자", bool(mail) and mail[0]["text"] == "mydb75@gmail.com", info["links"])
     gh = [l for l in info["links"] if l["href"] == "https://github.com/kimmyeongjun175/excelssak/issues"]
-    check("푸터 GitHub Issues 링크(새 창 · noopener)", bool(gh) and gh[0]["text"] == "GitHub Issues" and gh[0]["target"] == "_blank" and "noopener" in gh[0]["rel"], info["links"])
-    check("푸터 문의 문구에 두 연락처가 나란히", "문의/오류 제보: mydb75@gmail.com · GitHub Issues" in info["footer"], info["footer"])
+    check("푸터 오류 신고 링크(라벨만 순화 · 새 창 · noopener)", bool(gh) and gh[0]["text"] == "오류 신고" and gh[0]["target"] == "_blank" and "noopener" in gh[0]["rel"], info["links"])
+    check("푸터 문의 문구에 두 연락처가 나란히", "문의: mydb75@gmail.com · 오류 신고" in info["footer"], info["footer"])
+    check("푸터에 개발자 용어(GA4·GitHub Issues·localStorage) 없음", all(t not in info["footer"] for t in ["GA4", "GitHub Issues", "localStorage"]), info["footer"])
     expected_faq = "빈 행·중복 주소 제거, 전화번호·날짜 통일, 셀러 마진 정산, 학원 출석부 청구서, 알바 급여·발주 계산, 카톡·메모 글 엑셀 변환(.txt 포함)을 지원합니다."
     check("화면 FAQ 3번에 '카톡·메모 글 엑셀 변환(.txt 포함)' 추가", info["faq3"] == expected_faq, info["faq3"])
     check("JSON-LD FAQPage 3번(answer)이 화면 FAQ와 똑같음", len(info["ldTexts"]) == 3 and info["ldTexts"][2] == expected_faq, info["ldTexts"])
@@ -628,9 +645,9 @@ def write_report(path, outcomes, globals_, meta):
     L.append("")
     L.append("- **가로(행별) 평균·합계**: 체크한 숫자 열만 가로로 계산합니다. 기본 체크는 ‘숫자로 읽히는 칸이 비어 있지 않은 칸의 60% 이상 + 0이 아닌 값 존재 + 헤더가 평균/합계류가 아닌 열’입니다. 텍스트 열·0만 있는 열은 기본 미체크(클릭으로 토글 가능).")
     L.append("- **타깃 열**: ‘자동’이면 헤더가 `평균`(평균값·행평균·가로평균·평균(원)) 또는 `합계`(총합·총계·합·합계액·행합계·가로합계·합계(원))이고 모든 데이터 칸이 비어 있는 첫 열(체크한 원본 열 제외)에 채웁니다. 없으면 `평균`·`합계` 새 열을 오른쪽 끝에 추가합니다. ‘항상 새 열로 추가’로 바꿀 수 있습니다.")
-    L.append("- **빈칸·0**: 빈칸은 평균 분모에서 제외, 0은 기본적으로 실제 값 0으로 포함(‘0도 실제 값 0으로 계산’ 체크 해제 시 0을 빈칸처럼 제외). 숫자가 하나도 없는 행은 빈칸으로 두고 토스트에 행 수를 알립니다.")
+    L.append("- **빈칸·0**: 빈칸은 평균에서 제외, 0은 기본적으로 숫자 0으로 포함(‘0도 실제 값 0으로 계산’ 체크 해제 시 0을 빈칸처럼 제외). 숫자가 하나도 없는 행은 빈칸으로 두고 토스트에 행 수를 알립니다.")
     L.append("- **소수점**: 자동 = 소수 둘째 자리에서 반올림(정수면 정수), 정수 = 반올림, 1자리·2자리 = 해당 자리 반올림. 결과는 숫자로 저장됩니다.")
-    L.append("- **되돌리기**: 기존 실행 취소 스택에 1단계로 쌓입니다(버튼 2곳 + 엑셀 정리 화면에서 Ctrl+Z/Cmd+Z). 글 입력칸에 타이핑 중일 때는 브라우저 기본 되돌리기에 맡기고 앱 되돌리기를 실행하지 않습니다.")
+    L.append("- **되돌리기**: 기존 실행 취소 스택에 1단계로 쌓입니다(v17부터 상단 실행 취소 버튼 1곳 + 엑셀 정리 화면에서 Ctrl+Z/Cmd+Z). 글 입력칸에 타이핑 중일 때는 브라우저 기본 되돌리기에 맡기고 앱 되돌리기를 실행하지 않습니다.")
     L.append("- **한 줄 다중 분리**: 줄 안에 휴대폰·이메일이 2개 이상일 때만 동작하며, 두 번째 이후 연락처 바로 앞의 이름 토큰(‘이영희’, ‘50000박지민’, ‘10000원이영희’, 쉼표 구분 포함) 앞에서 자릅니다. 카톡 형식(`[이름] [시간]`, `날짜, 이름 : 내용`)과 키-값 줄은 기존 흐름 그대로입니다. 이름 토큰을 못 찾거나 주소·단위로 끝나는 말(강남구·시흥시 등)이면 자르지 않고 원본 1건으로 둡니다.")
     L.append("- **한계**: 한 줄에 연락처가 아닌 기준(예: 이메일도 전화도 없는 이름 여러 명)으로만 여러 명이 적힌 줄은 분리하지 않습니다. `3만5천원박지민`처럼 한글 단위 뒤에 공백 없이 이름이 붙은 형태는 이름 앞에서 자르지 못합니다(공백이 있거나 `50000박지민`·`50000원박지민`은 분리).")
     L.append("")
