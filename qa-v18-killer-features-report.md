@@ -1,6 +1,6 @@
 # 🧹 엑셀싹 v18 — 킬러 기능 4종 + 중복 안내 수정 + GitHub 상위권 패키지 검증 결과 (QA-v18)
 
-- 실행 시각: 2026-12-29 21:39:09 (KST)
+- 실행 시각: 2026-12-29 21:54:43 (KST)
 - 대상: `work/doc-helper-web/index.html` (418,960 bytes)
 - 실행 방법: `python3 test_v18_killer_features.py` (Playwright + Chromium headless — 실제 클릭·입력·더블클릭·탭, `.xlsx` 업로드·다운로드, 클립보드 읽기)
 - **결과: 시나리오 9/9 PASS · 세부 체크 85/85 · 전체 점검 17/17 통과**

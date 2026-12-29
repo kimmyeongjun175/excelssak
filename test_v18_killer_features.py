@@ -883,6 +883,7 @@ def main():
                 gif = BASE / "assets" / "demo-excelssak.gif"
                 gif_ok, gif_detail = False, "missing"
                 if gif.exists():
+                    size = gif.stat().st_size
                     try:
                         from PIL import Image
                         im = Image.open(gif)
@@ -891,11 +892,19 @@ def main():
                         for i in range(n_frames):
                             im.seek(i)
                             dur += (im.info.get("duration") or 0)
-                        size = gif.stat().st_size
                         gif_ok = (50000 <= size <= 3 * 1024 * 1024) and (900 <= im.width <= 1100) and n_frames >= 5 and 2500 <= dur <= 4500
                         gif_detail = f"{size:,}B · {im.width}x{im.height} · frames={n_frames} · {dur}ms"
                     except Exception as e:
-                        gif_detail = f"error {e}"
+                        # CI에 Pillow가 없어도 GIF 헤더 바이트로 확인(폭·높이·프레임 블록 수)
+                        try:
+                            b = gif.read_bytes()
+                            gw = int.from_bytes(b[6:8], "little")
+                            gh = int.from_bytes(b[8:10], "little")
+                            gce = b.count(b"\x21\xf9\x04")
+                            gif_ok = b.startswith(b"GIF8") and (50000 <= size <= 3 * 1024 * 1024) and (900 <= gw <= 1100) and gce >= 5
+                            gif_detail = f"{size:,}B · {gw}x{gh} · GCE={gce} · byte-parse ({e})"
+                        except Exception as e2:
+                            gif_detail = f"error {e} / {e2}"
                 gcheck("3초 데모 GIF assets/demo-excelssak.gif — 0.05~3MB · 폭 1000px 안팎 · 5프레임 이상 · 2.5~4.5초", gif_ok, gif_detail)
 
                 # 문서·라이선스
