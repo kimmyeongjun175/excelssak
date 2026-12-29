@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   qa:
-    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화 + v18 킬러 기능 + v19 성장 패키지 + v19 사악한 함정 10 + v20 사장님 TOP5·함정20 + v21 수식보존·요약행차단·함정30)
+    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화 + v18 킬러 기능 + v19 성장 패키지 + v19 사악한 함정 10 + v20 사장님 TOP5·함정20 + v21 수식보존·요약행차단·함정30 + v22 음수한글·피벗차단·가로수식·공유카드)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -65,3 +65,6 @@ jobs:
 
       - name: v21 Formula Pack — isSummaryRow 요약 행 차단 + 진짜 엑셀 수식 =SUM/=AVERAGE + parseIntLike 혼종 + 복합어 보호 + CSV 앞자리 0 + XML 15MB 가드
         run: python test_v21_formula_pack.py
+
+      - name: v22 Boss Pack — 음수 한글·유럽식 파싱 + 피벗·찾아바꾸기 요약 행 차단 + 가로 계산 진짜 수식 + XML 재경고·1904 보정 + 공유 카드
+        run: python test_v22_boss_pack.py
