@@ -536,17 +536,23 @@ def sc08(page):
       const dz = document.querySelector('#textDropzone .dz-note');
       const ta = document.getElementById('textInput');
       const desc = panel.querySelector('.card-desc');
+      const label = ta.closest('label');
+      const prev = label ? label.previousElementSibling : null;
+      const head = panel.querySelector('.app-head');
       return {
         badgeExists: !!document.getElementById('textLockBadge'), locks,
         topShown: top.getClientRects().length > 0 && top.textContent.includes('전송되지 않고'),
         dzText: dz ? dz.textContent : '',
+        prevIsHead: prev === head,
+        prevClass: prev ? String(prev.className || prev.tagName) : '',
         taGap: Math.round(ta.getBoundingClientRect().top - desc.getBoundingClientRect().bottom)
       };
     }""")
     check("#textLockBadge 제거 · 글 탭 카드 안 자물쇠 배지 0개", (not t["badgeExists"]) and t["locks"] == 0, t)
     check("맨 위 초록 안심 배지 · 드롭존 ‘외부로 전송되지 않습니다’ 문구 유지",
           t["topShown"] and "외부로 전송되지 않습니다" in t["dzText"], t)
-    check("입력칸이 안내문 바로 아래(간격 ≤ 70px)에서 시작 — 중복 배지 60px 차단", t["taGap"] <= 70, t["taGap"])
+    check("입력칸 라벨 바로 앞이 .app-head(배지 블록 없음) · 간격이 비정상적으로 크지 않음(≤ 120px)",
+          t["prevIsHead"] and t["taGap"] <= 120, {"prevIsHead": t["prevIsHead"], "prevClass": t["prevClass"], "taGap": t["taGap"]})
 
 
 @scenario(9, "가독성 상향 — 주요 보조 안내 13.5px 진한 회색(라이트 #374151 / 다크 대비 ≥ 7:1) · --muted 유지", "가독성")
