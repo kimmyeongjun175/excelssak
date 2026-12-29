@@ -535,18 +535,18 @@ def sc08(page):
       const top = document.querySelector('.trust-badge');
       const dz = document.querySelector('#textDropzone .dz-note');
       const ta = document.getElementById('textInput');
-      const card = panel.querySelector('.card');
+      const desc = panel.querySelector('.card-desc');
       return {
         badgeExists: !!document.getElementById('textLockBadge'), locks,
         topShown: top.getClientRects().length > 0 && top.textContent.includes('전송되지 않고'),
         dzText: dz ? dz.textContent : '',
-        taTop: Math.round(ta.getBoundingClientRect().top - card.getBoundingClientRect().top)
+        taGap: Math.round(ta.getBoundingClientRect().top - desc.getBoundingClientRect().bottom)
       };
     }""")
     check("#textLockBadge 제거 · 글 탭 카드 안 자물쇠 배지 0개", (not t["badgeExists"]) and t["locks"] == 0, t)
     check("맨 위 초록 안심 배지 · 드롭존 ‘외부로 전송되지 않습니다’ 문구 유지",
           t["topShown"] and "외부로 전송되지 않습니다" in t["dzText"], t)
-    check("입력칸이 카드 맨 위에서 150px 안에 시작(배지 제거로 결과 표를 더 빨리 봄)", t["taTop"] <= 150, t["taTop"])
+    check("입력칸이 안내문 바로 아래(간격 ≤ 70px)에서 시작 — 중복 배지 60px 차단", t["taGap"] <= 70, t["taGap"])
 
 
 @scenario(9, "가독성 상향 — 주요 보조 안내 13.5px 진한 회색(라이트 #374151 / 다크 대비 ≥ 7:1) · --muted 유지", "가독성")

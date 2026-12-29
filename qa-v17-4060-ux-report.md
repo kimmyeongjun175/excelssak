@@ -1,6 +1,6 @@
 # 🧹 엑셀싹 v17 — 40~60대 간편화 패치 6가지 검증 결과 (QA-v17)
 
-- 실행 시각: 2026-12-29 20:36:19 (KST)
+- 실행 시각: 2026-12-29 20:49:10 (KST)
 - 대상: `work/doc-helper-web/index.html` (390,202 bytes)
 - 실행 방법: `python3 test_v17_4060_ux.py` (Playwright + Chromium headless, 실제 탭 클릭·입력·.xlsx 업로드·다운로드 파일 재검증)
 - **결과: 시나리오 12/12 PASS · 세부 체크 85/85 · 전체 점검 11/11 통과**
@@ -105,9 +105,9 @@
 - ✅ 실행 취소 버튼은 상단 #xlUndoTopBtn 1곳뿐(#xlUndoBtn 없음 · 초기 비활성) — `{'undoEls': ['xlUndoTopBtn'], 'hasLow': False, 'topDisabled': True}`
 - ✅ 작업 후 상단 실행 취소 버튼 활성화 · 하단 버튼 없음 — `(False, False)`
 - ✅ 상단 실행 취소 → 원복 · 다시 비활성 — `(['기린', '32', '50', '0', ''], True)`
-- ✅ #textLockBadge 제거 · 글 탭 카드 안 자물쇠 배지 0개 — `{'badgeExists': False, 'locks': 0, 'topShown': True, 'dzText': '카톡 “대화 내용 내보내기” .txt · 메모장 목록 .txt를 여기로 끌어다 놓거나 눌러서 고르세요. 한글(EUC-KR) 파일도 자동으로 읽고, 최대 5MB까지 올릴 수 있어요. 파일은 외부로 전송되지 않습니다.', 'taTop': 117}`
-- ✅ 맨 위 초록 안심 배지 · 드롭존 ‘외부로 전송되지 않습니다’ 문구 유지 — `{'badgeExists': False, 'locks': 0, 'topShown': True, 'dzText': '카톡 “대화 내용 내보내기” .txt · 메모장 목록 .txt를 여기로 끌어다 놓거나 눌러서 고르세요. 한글(EUC-KR) 파일도 자동으로 읽고, 최대 5MB까지 올릴 수 있어요. 파일은 외부로 전송되지 않습니다.', 'taTop': 117}`
-- ✅ 입력칸이 카드 맨 위에서 150px 안에 시작(배지 제거로 결과 표를 더 빨리 봄) — `117`
+- ✅ #textLockBadge 제거 · 글 탭 카드 안 자물쇠 배지 0개 — `{'badgeExists': False, 'locks': 0, 'topShown': True, 'dzText': '카톡 “대화 내용 내보내기” .txt · 메모장 목록 .txt를 여기로 끌어다 놓거나 눌러서 고르세요. 한글(EUC-KR) 파일도 자동으로 읽고, 최대 5MB까지 올릴 수 있어요. 파일은 외부로 전송되지 않습니다.', 'taGap': 37}`
+- ✅ 맨 위 초록 안심 배지 · 드롭존 ‘외부로 전송되지 않습니다’ 문구 유지 — `{'badgeExists': False, 'locks': 0, 'topShown': True, 'dzText': '카톡 “대화 내용 내보내기” .txt · 메모장 목록 .txt를 여기로 끌어다 놓거나 눌러서 고르세요. 한글(EUC-KR) 파일도 자동으로 읽고, 최대 5MB까지 올릴 수 있어요. 파일은 외부로 전송되지 않습니다.', 'taGap': 37}`
+- ✅ 입력칸이 안내문 바로 아래(간격 ≤ 70px)에서 시작 — 중복 배지 60px 차단 — `37`
 
 ### #09 [가독성] 가독성 상향 — 주요 보조 안내 13.5px 진한 회색(라이트 #374151 / 다크 대비 ≥ 7:1) · --muted 유지 — ✅ PASS
 - ✅ 라이트 --muted #4B5A5F 유지 — `#4B5A5F`
