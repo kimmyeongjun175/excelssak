@@ -1,9 +1,9 @@
 # 🧹 엑셀싹 v17 — 40~60대 간편화 패치 6가지 검증 결과 (QA-v17)
 
-- 실행 시각: 2026-12-29 20:53:58 (KST)
-- 대상: `work/doc-helper-web/index.html` (390,202 bytes)
+- 실행 시각: 2026-12-29 21:38:17 (KST)
+- 대상: `work/doc-helper-web/index.html` (418,960 bytes)
 - 실행 방법: `python3 test_v17_4060_ux.py` (Playwright + Chromium headless, 실제 탭 클릭·입력·.xlsx 업로드·다운로드 파일 재검증)
-- **결과: 시나리오 12/12 PASS · 세부 체크 85/85 · 전체 점검 11/11 통과**
+- **결과: 시나리오 12/12 PASS · 세부 체크 86/86 · 전체 점검 11/11 통과**
 
 ## 📊 한눈에 보기
 
@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|
 | #01 | 자세히 설정 접기 | 간편화 — 가로 합계·평균 카드 고급 옵션을 ‘자세히 설정’ details로 접기(기본 닫힘) | ✅ PASS | 5/5 | 콘솔 0 · pageerror 0 · dialog 0 |
 | #02 | 드롭다운 폭 | 소수점 자리 드롭다운 폭 — min-width 190px · 옵션 ‘자동 (정수면 정수)’ 글자 잘림 0 | ✅ PASS | 6/6 | 콘솔 0 · pageerror 0 · dialog 0 |
-| #03 | 안내 문구·가독성 | 쉬운 안내 문구 — ‘빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.’ 13.5px · 라이트 #374151 / 다크 대비 | ✅ PASS | 8/8 | 콘솔 0 · pageerror 0 · dialog 0 |
+| #03 | 안내 문구·가독성 | 쉬운 안내 문구 — ‘빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.’ 13.5px · 라이트 #374151 / 다크 대비 | ✅ PASS | 9/9 | 콘솔 0 · pageerror 0 · dialog 0 |
 | #04 | 결과 열 보호 | 실수 방지① — 이미 채운 ‘평균’·‘합계’ 결과 열은 자동 재체크 차단(수동 체크는 가능) + ‘계산 결과’ 표시 | ✅ PASS | 9/9 | 콘솔 0 · pageerror 0 · dialog 0 |
 | #05 | 다른 파일 확인창 | 실수 방지② — ‘다른 파일’ 클릭 시 작업 내용 있으면 confirm · 취소하면 유지 · 확인하면 초기화 | ✅ PASS | 4/4 | 콘솔 0 · pageerror 0 · dialog 0 |
 | #06 | 용어 순화 | 개발자 용어 순화 — UTF-8 BOM·PNG·localStorage·GA4·GitHub Issues → 쉬운 한글(버튼 라벨 포함) | ✅ PASS | 5/5 | 콘솔 0 · pageerror 0 · dialog 0 |
@@ -55,12 +55,13 @@
 - ✅ 펼친 상태에서 소수점 옵션 선택 동작(1자리) — `1`
 
 ### #03 [안내 문구·가독성] 쉬운 안내 문구 — ‘빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.’ 13.5px · 라이트 #374151 / 다크 대비 — ✅ PASS
-- ✅ 안내 문구 정확히 ‘빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.’ — `빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.`
+- ✅ 안내 문구가 ‘빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.’로 끝남 — `‘평균’ → 시트에 비어 있는 ‘평균’ 열(E열)에 바로 채웁니다. 빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.`
+- ✅ v18 통합: 카드 안에 ‘빈칸은 빼고’ 문구는 딱 1번 · #rowCalcEasyNote 제거 — `{'text': '‘평균’ → 시트에 비어 있는 ‘평균’ 열(E열)에 바로 채웁니다. 빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.', 'fs': 13.5, 'color': 'rgb(55, 65, 81)', 'bg': 'rgb(255, 255, 255)', 'dupCount': 1, 'easyGone': True}`
 - ✅ 글씨 13.5px — `13.5`
 - ✅ 라이트 색 #374151 (rgb(55, 65, 81)) — `rgb(55, 65, 81)`
 - ✅ 라이트 대비 ≥ 7:1 — `10.31`
-- ✅ 0 제외 체크를 끄면 문구도 ‘0은 빼고 셉니다.’로 바뀜 — `빈칸은 빼고 계산합니다. 0은 빼고 셉니다.`
-- ✅ 다시 켜면 원래 문구 복귀 — `빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.`
+- ✅ 0 제외 체크를 끄면 문구도 ‘0은 빼고 셉니다.’로 바뀜 — `‘평균’ → 시트에 비어 있는 ‘평균’ 열(E열)에 바로 채웁니다. 빈칸은 빼고 계산합니다. 0은 빼고 셉니다.`
+- ✅ 다시 켜면 원래 문구 복귀 — `‘평균’ → 시트에 비어 있는 ‘평균’ 열(E열)에 바로 채웁니다. 빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.`
 - ✅ 다크 모드: 밝은 회색 #C9D8D5 · 13.5px 유지 — `{'theme': 'dark', 'color': 'rgb(201, 216, 213)', 'bg': 'rgb(19, 29, 29)', 'fs': 13.5}`
 - ✅ 다크 대비 ≥ 7:1 — `11.68`
 
@@ -113,8 +114,8 @@
 - ✅ 라이트 --muted #4B5A5F 유지 — `#4B5A5F`
 - ✅ 검사 대상 안내 요소 모두 존재 — `[]`
 - ✅ 보조 안내 최소 12px 이상(주요 hint는 13.5px) — `[]`
-- ✅ 주요 hint 글씨 13.5px — `[('#rowCalcSection .hint', 13.5), ('#rowCalcEasyNote', 13.5), ('#rowCalcNote', 13.5), ('#rowCalcResultHint', 13.5), ('#xlUndoNote', 13.5), ('#textInputNote', 13.5), ('#textHonestNote', 13.5), ('.tabpanel[data-panel="general"] .card-desc', 13.5), ('#rowCalcSection .field > span', 13), ('.site-footer p', 13), ('.stat-label', 13), ('.stat-sub', 12)]`
-- ✅ 라이트 안내 색 #374151 (rgb(55, 65, 81)) — `[('#rowCalcSection .hint', 'rgb(55, 65, 81)'), ('#rowCalcEasyNote', 'rgb(55, 65, 81)'), ('#rowCalcNote', 'rgb(55, 65, 81)'), ('#rowCalcResultHint', 'rgb(55, 65, 81)'), ('#xlUndoNote', 'rgb(55, 65, 81)'), ('#textInputNote', 'rgb(55, 65, 81)'), ('#textHonestNote', 'rgb(55, 65, 81)'), ('.tabpanel[data-panel="general"] .card-desc', 'rgb(55, 65, 81)'), ('#rowCalcSection .field > span', 'rgb(55, 65, 81)'), ('.site-footer p', 'rgb(55, 65, 81)'), ('.stat-label', 'rgb(55, 65, 81)'), ('.stat-sub', 'rgb(55, 65, 81)')]`
+- ✅ 주요 hint 글씨 13.5px — `[('#rowCalcSection .hint', 13.5), ('#rowCalcNote', 13.5), ('#rowCalcResultHint', 13.5), ('#xlUndoNote', 13.5), ('#textInputNote', 13.5), ('#textHonestNote', 13.5), ('.tabpanel[data-panel="general"] .card-desc', 13.5), ('#rowCalcSection .field > span', 13), ('.site-footer p', 13), ('.stat-label', 13), ('.stat-sub', 13)]`
+- ✅ 라이트 안내 색 #374151 (rgb(55, 65, 81)) — `[('#rowCalcSection .hint', 'rgb(55, 65, 81)'), ('#rowCalcNote', 'rgb(55, 65, 81)'), ('#rowCalcResultHint', 'rgb(55, 65, 81)'), ('#xlUndoNote', 'rgb(55, 65, 81)'), ('#textInputNote', 'rgb(55, 65, 81)'), ('#textHonestNote', 'rgb(55, 65, 81)'), ('.tabpanel[data-panel="general"] .card-desc', 'rgb(55, 65, 81)'), ('#rowCalcSection .field > span', 'rgb(55, 65, 81)'), ('.site-footer p', 'rgb(55, 65, 81)'), ('.stat-label', 'rgb(55, 65, 81)'), ('.stat-sub', 'rgb(55, 65, 81)')]`
 - ✅ 라이트 대비 전부 ≥ 7:1 — `[]`
 - ✅ 다크 --muted #8FA5A1 유지 — `#8FA5A1`
 - ✅ 다크 모드 보조 안내 글씨 크기 유지 — `[]`
@@ -150,8 +151,8 @@
 
 ## 🧭 전체 점검 (전체 실행 시)
 - ✅ SheetJS CDN 로드 성공 · 앱 초기화 완료 — `True`
-- ✅ 스크린샷 preview-v17-row-avg.png 저장 — `401770`
-- ✅ 스크린샷 preview-v17-multiline-mobile.png 저장 — `529882`
+- ✅ 스크린샷 preview-v17-row-avg.png 저장 — `465490`
+- ✅ 스크린샷 preview-v17-multiline-mobile.png 저장 — `546844`
 - ✅ 전체 콘솔 오류 0건 — `[]`
 - ✅ 전체 pageerror 0건 — `[]`
 - ✅ alert/confirm 네이티브 다이얼로그 0건 — `[]`

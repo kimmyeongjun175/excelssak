@@ -433,7 +433,7 @@ def sc06(page):
     chk = rc_checked(page)
     check("0만 섞인 열 A·B는 숫자 열로 체크(빈 평균 열은 미체크)", chk == [False, True, True, False], chk)
     check("0 포함 체크 기본 ON", page.is_checked("#rowCalcZeroChk"), page.is_checked("#rowCalcZeroChk"))
-    check("기본 안내: 빈칸은 빼고 0은 숫자 0으로", "빈칸은 빼고" in rc_note(page) and "0은 숫자 0" in rc_note(page), rc_note(page))
+    check("기본 안내: 빈칸은 빼고 0도 숫자로(v18 통합 문구)", "빈칸은 빼고" in rc_note(page) and "0도 숫자로" in rc_note(page), rc_note(page))
 
     page.click("#rowCalcApplyBtn")
     page.wait_for_timeout(220)
@@ -448,7 +448,7 @@ def sc06(page):
     open_rc_more(page)
     page.uncheck("#rowCalcZeroChk")
     page.wait_for_timeout(80)
-    check("0 제외 안내로 바뀜", "빈칸과 0은" in rc_note(page), rc_note(page))
+    check("0 제외 안내로 바뀜", "0은 빼고" in rc_note(page), rc_note(page))
     page.click("#rowCalcApplyBtn")
     page.wait_for_timeout(220)
     rows = preview_rows(page)

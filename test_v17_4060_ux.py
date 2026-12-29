@@ -309,15 +309,18 @@ def sc02(page):
 
 @scenario(3, "쉬운 안내 문구 — ‘빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.’ 13.5px · 라이트 #374151 / 다크 대비", "안내 문구·가독성")
 def sc03(page):
+    # v18: #rowCalcNote 한 줄로 통합 — 같은 말을 두 번 쓰던 #rowCalcEasyNote는 제거되고 문구는 #rowCalcNote 끝에 붙는다
     upload_xlsx(page, PHOTO_SHEET, "ux_easy.xlsx")
     light = page.evaluate("""() => {
-      const e = document.getElementById('rowCalcEasyNote');
+      const e = document.getElementById('rowCalcNote');
       const cs = getComputedStyle(e);
       const bg = getComputedStyle(e.closest('.card')).backgroundColor;
-      return { text: e.textContent.trim(), fs: parseFloat(cs.fontSize), color: cs.color, bg };
+      const sec = document.getElementById('rowCalcSection').innerText;
+      return { text: e.textContent.trim(), fs: parseFloat(cs.fontSize), color: cs.color, bg, dupCount: (sec.match(/빈칸은 빼고/g) || []).length, easyGone: !document.getElementById('rowCalcEasyNote') };
     }""")
-    check("안내 문구 정확히 ‘빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.’",
-          light["text"] == "빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.", light["text"])
+    check("안내 문구가 ‘빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.’로 끝남",
+          light["text"].endswith("빈칸은 빼고 계산합니다. 0도 숫자로 셉니다."), light["text"])
+    check("v18 통합: 카드 안에 ‘빈칸은 빼고’ 문구는 딱 1번 · #rowCalcEasyNote 제거", light["dupCount"] == 1 and light["easyGone"], light)
     check("글씨 13.5px", light["fs"] == 13.5, light["fs"])
     check("라이트 색 #374151 (rgb(55, 65, 81))", light["color"] == "rgb(55, 65, 81)", light["color"])
     cr = contrast_ratio(light["color"], light["bg"])
@@ -327,17 +330,17 @@ def sc03(page):
     open_rc_more(page)
     page.uncheck("#rowCalcZeroChk")
     page.wait_for_timeout(90)
-    easy2 = page.inner_text("#rowCalcEasyNote").strip()
-    check("0 제외 체크를 끄면 문구도 ‘0은 빼고 셉니다.’로 바뀜", easy2 == "빈칸은 빼고 계산합니다. 0은 빼고 셉니다.", easy2)
+    easy2 = page.inner_text("#rowCalcNote").strip()
+    check("0 제외 체크를 끄면 문구도 ‘0은 빼고 셉니다.’로 바뀜", easy2.endswith("빈칸은 빼고 계산합니다. 0은 빼고 셉니다."), easy2)
     page.check("#rowCalcZeroChk")
     page.wait_for_timeout(80)
-    check("다시 켜면 원래 문구 복귀", page.inner_text("#rowCalcEasyNote").strip() == "빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.", page.inner_text("#rowCalcEasyNote").strip())
+    check("다시 켜면 원래 문구 복귀", page.inner_text("#rowCalcNote").strip().endswith("빈칸은 빼고 계산합니다. 0도 숫자로 셉니다."), page.inner_text("#rowCalcNote").strip())
 
     # 다크 모드
     page.click("#themeToggle")
     page.wait_for_timeout(160)
     dark = page.evaluate("""() => {
-      const e = document.getElementById('rowCalcEasyNote');
+      const e = document.getElementById('rowCalcNote');
       const cs = getComputedStyle(e);
       return { theme: document.documentElement.getAttribute('data-theme'), color: cs.color, bg: getComputedStyle(e.closest('.card')).backgroundColor, fs: parseFloat(cs.fontSize) };
     }""")
@@ -562,7 +565,7 @@ def sc09(page):
     go_general(page)
     page.wait_for_timeout(120)
 
-    pick_js = "() => { const lum = (rgb) => { const v = (rgb.match(/[\\d.]+/g) || []).map(Number); const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126*f(v[0]) + 0.7152*f(v[1]) + 0.0722*f(v[2]); }; const cr = (a, b) => { const l1 = Math.max(a, b), l2 = Math.min(a, b); return (l1 + 0.05) / (l2 + 0.05); }; const bgOf = (el) => { let n = el; while (n && n !== document.documentElement) { const c = getComputedStyle(n).backgroundColor; const m = (c.match(/[\\d.]+/g) || []).map(Number); if (m.length >= 3 && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; n = n.parentElement; } return getComputedStyle(document.body).backgroundColor; }; const pick = (sel) => { const el = document.querySelector(sel); if (!el) return null; const cs = getComputedStyle(el); const fg = cs.color, bg = bgOf(el); return { sel, fs: parseFloat(cs.fontSize), fg, bg, cr: Math.round(cr(lum(fg), lum(bg)) * 100) / 100 }; }; const sels = [['#rowCalcSection .hint', 7], ['#rowCalcEasyNote', 7], ['#rowCalcNote', 7], ['#rowCalcResultHint', 7], ['#xlUndoNote', 7], ['#textInputNote', 7], ['#textHonestNote', 7], ['.tabpanel[data-panel=\\\"general\\\"] .card-desc', 7], ['#rowCalcSection .field > span', 7], ['.site-footer p', 7], ['.stat-label', 7], ['.stat-sub', 7]]; return { theme: document.documentElement.getAttribute('data-theme'), muted: getComputedStyle(document.documentElement).getPropertyValue('--muted').trim(), items: sels.map(([s, min]) => { const r = pick(s); return r ? Object.assign(r, { min }) : { sel: s, missing: true, min }; }) }; }"
+    pick_js = "() => { const lum = (rgb) => { const v = (rgb.match(/[\\d.]+/g) || []).map(Number); const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126*f(v[0]) + 0.7152*f(v[1]) + 0.0722*f(v[2]); }; const cr = (a, b) => { const l1 = Math.max(a, b), l2 = Math.min(a, b); return (l1 + 0.05) / (l2 + 0.05); }; const bgOf = (el) => { let n = el; while (n && n !== document.documentElement) { const c = getComputedStyle(n).backgroundColor; const m = (c.match(/[\\d.]+/g) || []).map(Number); if (m.length >= 3 && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; n = n.parentElement; } return getComputedStyle(document.body).backgroundColor; }; const pick = (sel) => { const el = document.querySelector(sel); if (!el) return null; const cs = getComputedStyle(el); const fg = cs.color, bg = bgOf(el); return { sel, fs: parseFloat(cs.fontSize), fg, bg, cr: Math.round(cr(lum(fg), lum(bg)) * 100) / 100 }; }; const sels = [['#rowCalcSection .hint', 7], ['#rowCalcNote', 7], ['#rowCalcResultHint', 7], ['#xlUndoNote', 7], ['#textInputNote', 7], ['#textHonestNote', 7], ['.tabpanel[data-panel=\\\"general\\\"] .card-desc', 7], ['#rowCalcSection .field > span', 7], ['.site-footer p', 7], ['.stat-label', 7], ['.stat-sub', 7]]; return { theme: document.documentElement.getAttribute('data-theme'), muted: getComputedStyle(document.documentElement).getPropertyValue('--muted').trim(), items: sels.map(([s, min]) => { const r = pick(s); return r ? Object.assign(r, { min }) : { sel: s, missing: true, min }; }) }; }"
 
     light = page.evaluate(pick_js)
     check("라이트 --muted #4B5A5F 유지", light["muted"].lower() == "#4b5a5f", light["muted"])
@@ -570,7 +573,7 @@ def sc09(page):
     check("검사 대상 안내 요소 모두 존재", not missing, missing)
     low_fs = [(i["sel"], i["fs"]) for i in light["items"] if not i.get("missing") and i["fs"] < 12.0]
     check("보조 안내 최소 12px 이상(주요 hint는 13.5px)", not low_fs, low_fs)
-    check("주요 hint 글씨 13.5px", all(abs(i["fs"] - 13.5) < 0.01 for i in light["items"] if i["sel"] in ("#rowCalcSection .hint", "#rowCalcEasyNote", "#rowCalcNote", "#rowCalcResultHint", "#xlUndoNote", "#textInputNote", "#textHonestNote")), [(i["sel"], i["fs"]) for i in light["items"]])
+    check("주요 hint 글씨 13.5px", all(abs(i["fs"] - 13.5) < 0.01 for i in light["items"] if i["sel"] in ("#rowCalcSection .hint", "#rowCalcNote", "#rowCalcResultHint", "#xlUndoNote", "#textInputNote", "#textHonestNote")), [(i["sel"], i["fs"]) for i in light["items"]])
     check("라이트 안내 색 #374151 (rgb(55, 65, 81))", all(i["fg"] == "rgb(55, 65, 81)" for i in light["items"] if not i.get("missing")), [(i["sel"], i["fg"]) for i in light["items"]])
     bad_cr = [(i["sel"], i["cr"]) for i in light["items"] if not i.get("missing") and i["cr"] < i["min"]]
     check("라이트 대비 전부 ≥ 7:1", not bad_cr, bad_cr)
