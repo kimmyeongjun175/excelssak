@@ -882,9 +882,11 @@ def sc06(page):
 def sc07(page):
     page.goto(URL, wait_until="domcontentloaded")
     page.wait_for_function("window.__docHelperReady !== undefined", timeout=15000)
+    page.wait_for_function("typeof XLSX !== 'undefined'", timeout=30000)
     page.evaluate("() => localStorage.clear()")
     page.reload(wait_until="domcontentloaded")
     page.wait_for_function("window.__docHelperReady !== undefined", timeout=15000)
+    page.wait_for_function("typeof XLSX !== 'undefined'", timeout=30000)
 
     HEAD = ["주문번호", "고객명", "전화번호", "가입일", "금액", "수량"]
     f = write_xlsx("v19_evil_preset.xlsx", [HEAD,
@@ -1141,6 +1143,7 @@ def sc09(page):
         d0, p0, c0 = len(DIALOGS), len(PAGE_ERRORS), len(CONSOLE_ERRORS)
         page.goto(url, wait_until="domcontentloaded")
         page.wait_for_function("window.__docHelperReady !== undefined", timeout=20000)
+        page.wait_for_function("typeof XLSX !== 'undefined'", timeout=30000)
         page.wait_for_timeout(180)
         got = page.evaluate("""() => {
           const act = document.querySelector('.tab.active');
@@ -1172,6 +1175,7 @@ def sc09(page):
     # ?tab=dup — 업로드 전 업로드 화면 · 샘플 불러오면 중복 카드로 스크롤
     page.goto(f"{URL}?tab=dup", wait_until="domcontentloaded")
     page.wait_for_function("window.__docHelperReady !== undefined", timeout=15000)
+    page.wait_for_function("typeof XLSX !== 'undefined'", timeout=30000)
     page.wait_for_timeout(200)
     before = page.evaluate("() => ({ upload: !document.getElementById('uploadView').hidden, work: !document.getElementById('workView').hidden, tab: document.querySelector('.tab.active').getAttribute('data-tab') })")
     page.click("#xlSampleBtn")
@@ -1184,6 +1188,7 @@ def sc09(page):
     # 악성 파라미터 페이지에서 작업(샘플·다운로드)을 해도 GA 이벤트에 파라미터/파일명/스크립트가 안 실려야
     page.goto(f"{URL}?tab=clean&foo=%3Cscript%3Ealert(1)%3C%2Fscript%3E", wait_until="domcontentloaded")
     page.wait_for_function("window.__docHelperReady !== undefined", timeout=15000)
+    page.wait_for_function("typeof XLSX !== 'undefined'", timeout=30000)
     page.wait_for_timeout(150)
     page.click("#xlSampleBtn"); page.wait_for_timeout(500)
     download(page, "#xlDlXlsxBtn", "t9")
@@ -1248,6 +1253,7 @@ def sc10(page):
     reset_general(page)
     page.goto(URL, wait_until="domcontentloaded")
     page.wait_for_function("window.__docHelperReady !== undefined", timeout=15000)
+    page.wait_for_function("typeof XLSX !== 'undefined'", timeout=30000)
     page.evaluate("() => localStorage.clear()")
     page.wait_for_timeout(150)
     mem0 = heap_mb(page)
@@ -1494,9 +1500,11 @@ def main():
 
             page.goto(URL, wait_until="domcontentloaded")
             page.wait_for_function("window.__docHelperReady !== undefined", timeout=20000)
+            page.wait_for_function("typeof XLSX !== 'undefined'", timeout=30000)
             page.evaluate("() => localStorage.clear()")
             page.reload(wait_until="domcontentloaded")
             page.wait_for_function("window.__docHelperReady !== undefined", timeout=20000)
+            page.wait_for_function("typeof XLSX !== 'undefined'", timeout=30000)
 
             for no in nos:
                 sc = SCENARIOS[no]
