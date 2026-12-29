@@ -3,6 +3,24 @@
 > 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/) 스타일 · 버전은 최신이 위.
 > 라이선스: **All Rights Reserved** — 무단 복제·수정·재배포·상업적 이용 금지 ([`LICENSE`](LICENSE) · [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
+## v21 — 수식 보존 · 요약 행 차단 · 함정 #21~#30 (2026-12-30)
+
+### Fixed
+- **요약 행(`📊 합계`·`📊 평균`) 이중 계산 차단** — `isSummaryRow(row)` 헬퍼 신설. 비중(%) 분모·단순 계산(`numericStats`)·가로/열 계산·할인율 적용·중복 판정·정렬에서 요약 행을 제외해 **비중 합이 정확히 100%**(반토막 50% 버그 차단)가 되고 합계가 2배가 되지 않습니다. `colTotalsInsert`는 이미 요약 행이 있으면 새로 넣지 않고 지금 값으로 다시 계산하며, `xlRefreshSummaryRows()`가 행 삭제·수정 뒤 요약 값을 갱신합니다.
+- **`parseIntLike` 부호·통화·한글 단위 혼종** — `₩ -12,500` · `- ₩12,500` · `△₩15,000` · `(₩10,000)` · `￦-3,000` · `3만5천원` · `2억3,000만원`까지 정확 파싱.
+- **인라인 편집 중 DOM 충돌 가드(#29)** — `xlChanged`·`xlSort`·`xlDeleteDups`·`switchTab`·다운로드 진입 시 `xlFinishCellEdit(true)`.
+- **`HEADER_SYNONYMS` 복합어 보호(#25)** — `주문자 전화번호` ≠ `수취인 전화번호` ≠ `전화번호` 오병합 방지(`HEADER_MODIFIER_RE`) · 정확히 일치하는 이름만 동의어 병합.
+- **`patchLongDigitsFromXlsx` XML 15MB 상한 가드(#28)** — `isXmlTooLargeForPatch`로 15MB 초과 시트 XML은 정규식 스캔 없이 건너뛰고 안내 배너 표시(ReDoS·OOM 방지).
+
+### Added
+- **진짜 엑셀 수식(`=SUM`/`=AVERAGE`) 내보내기(#30)** — `.xlsx` 다운로드 시 `📊 합계`·`📊 평균` 행 숫자 셀에 `<f>SUM(B2:B4)</f>` + 캐시 `<v>` 동시 기록(엑셀·구글 시트에서 값 수정 시 자동 재계산 · `#xlKeepFormulaChk` 기본 ON · CSV/TSV는 평문 숫자만).
+- **CSV 앞자리 0 유지 옵션(#24)** — `00123`·`010-1234-5678`을 `="00123"` 형태로 저장하는 `#xlKeepZeroChk` 체크박스(기본 OFF · 수식 인젝션 방어 유지).
+- **Mac(1904) 날짜 시스템 안내 배너(#26)** — `WBProps.date1904` 감지 시 안내 · **`정리_리포트` 공유 문구 1줄** — `엑셀싹(excelssak)으로 정리됨 — 무료·무가입·서버 전송 0 · https://kimmyeongjun175.github.io/excelssak/`.
+- 새 테스트 `test_v21_formula_pack.py`(8 시나리오 · 47 체크 PASS) · `qa-v21-formula-pack-report.md` · `preview-v21-formula.png` · `preview-v21-mobile.png` · `.github/workflows/qa.yml` 12개 스위트.
+
+### License
+- `LICENSE`는 **All Rights Reserved** 그대로 유지(무단 복제·수정·재배포·상업적 이용 금지).
+
 ## v20 — 사장님 TOP 5 · 추가 함정 #11~#20 (2026-12-29)
 
 ### Fixed

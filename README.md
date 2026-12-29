@@ -3,14 +3,22 @@
 **엑셀·CSV 파일을 브라우저 안에서만 정리·계산하는 무료 웹 도구** — 업로드한 파일은 서버로 전송되지 않습니다(서버 전송 0%).
 
 [![QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml/badge.svg)](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml)
-[![QA suites](https://img.shields.io/badge/QA-11%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
-[![Version](https://img.shields.io/badge/version-v20-0F766E.svg)](CHANGELOG.md)
+[![QA suites](https://img.shields.io/badge/QA-12%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
+[![Version](https://img.shields.io/badge/version-v21-0F766E.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-C81E1E.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-kimmyeongjun175.github.io%2Fexcelssak-0F766E.svg)](https://kimmyeongjun175.github.io/excelssak/)
 
 [![엑셀싹 3초 데모 — 샘플 불러오기 → 가로 합계·평균 → 표에서 바로 고치기 → 카톡 한 줄 3명 분리 → 엑셀에 바로 붙여넣기](assets/demo-excelssak.gif)](https://kimmyeongjun175.github.io/excelssak/)
 
 ### [▶ 라이브 데모에서 바로 써보기](https://kimmyeongjun175.github.io/excelssak/) — 설치·회원가입·결제 0원
+
+| 🚀 v21 수식 보존 · 요약 행 차단 · 함정 #21~#30 | 한 줄 설명 |
+|---|---|
+| 🧮 **진짜 엑셀 수식(=SUM·=AVERAGE) 저장** | 📊 합계·📊 평균 행을 `.xlsx`에서 **실제 엑셀 수식 + 캐시 값**으로 저장 — 엑셀에서 단가·수량을 고치면 자동 재계산 (체크박스 기본 ON · CSV/TSV는 평문 숫자) |
+| 🛡️ **요약 행 이중 계산 차단(`isSummaryRow`)** | 📊 합계·📊 평균 행이 비중(%) 분모·합계·할인율·중복·정렬에 섞이지 않게 — **비중 합 정확히 100% · 합계 2배 방지** · 정렬 뒤에도 맨 아래 유지 |
+| 💱 **부호·통화 혼종 파싱** | `₩ -12,500` · `△₩15,000` · `(₩10,000)` · `￦-3,000` · `3만5천원` · `2억3,000만원`까지 정확 파싱 |
+| 🔢 **CSV 앞자리 0 유지 옵션 + 동의어 복합어 보호** | `00123`·`010-1234-5678`을 `="00123"`로 감싸 엑셀에서 0 보존(기본 OFF) · `주문자 전화번호` ≠ `수취인 전화번호` 오병합 금지 |
+| ⚙️ **함정 #21~#30 방어** | 편집 중 정렬·삭제·탑 이동 가드 · 시트 XML 15MB 상한 가드(ReDoS·OOM) · Mac 1904 날짜 안내 · `정리_리포트` 공유 문구 1줄 |
 
 | 🚀 v20 사장님 TOP 5 · 함정 #11~#20 | 한 줄 설명 |
 |---|---|
@@ -36,7 +44,7 @@
 
 [🌐 라이브 데모](https://kimmyeongjun175.github.io/excelssak/) · [📮 이슈·문의](https://github.com/kimmyeongjun175/excelssak/issues) · [📄 LICENSE](LICENSE) · [📝 CHANGELOG](CHANGELOG.md) · [🤝 CONTRIBUTING](CONTRIBUTING.md)
 
-![엑셀싹 v20 열 계산기 대표 화면](preview-v20-calc.png)
+![엑셀싹 v21 수식 보존 대표 화면](preview-v21-formula.png)
 
 ### 문제 → 해결 → 검증 (3줄 요약)
 
@@ -71,7 +79,7 @@
 - `README.md` · `LICENSE` · `CHANGELOG.md` · `CONTRIBUTING.md` · `assets/demo-excelssak.gif` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-v16-row-avg.png` · `preview-v16-multiline*.png` · `preview-v17-row-avg.png` · `preview-v17-multiline-mobile.png` · `preview-v18-recipe-inline.png` · `preview-v18-missing-filter.png` · `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png` · `preview-live-pages.png`
 - 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py`
 - 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md` · `qa-v16-user-bugs-report.md` · `qa-v17-4060-ux-report.md` · `qa-v18-killer-features-report.md`
-- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 11개 스위트)
+- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 12개 스위트)
 - 오픈소스 관리: `.github/ISSUE_TEMPLATE/bug_report.md` · `.github/ISSUE_TEMPLATE/feature_request.md` · `.github/PULL_REQUEST_TEMPLATE.md`
 
 > 임시/프롬프트/백업 파일(`_*.txt`, `_*.py`, `review-*.md`, `ideas-*.md`, `advice-*.md`, 구버전 `preview-v3~v10*.png`, 캡처 스크립트)은 저장소에 올리지 않습니다.
@@ -637,6 +645,23 @@ python3 -m http.server 8000
 - 테스트 후 서버 종료
 
 ---
+
+## 🆕 v21 변경점 (수식 보존 · 요약 행 차단 · 함정 #21~#30, 2026-12-30)
+
+| # | 항목 | 내용 |
+|---|---|---|
+| 1 | 요약 행 차단 | `isSummaryRow(row)` 신설 — `📊 합계`·`📊 평균` 행을 단순 계산(`numericStats`) · 가로 계산 · 비중(%) 분모 · 할인율 · 열 계산 · 중복 판정 · 정렬에서 제외(정렬·재삽입 시 요약 행은 항상 맨 아래) · `xlRefreshSummaryRows()`로 행 삭제·수정 뒤 재계산 |
+| 2 | 진짜 엑셀 수식 | `xlApplySummaryFormulas(ws)` — `.xlsx`에서 `📊 합계` 행 `=SUM(B2:B4)`, `📊 평균` 행 `=AVERAGE(B2:B4)` + 캐시 값(`<v>`) 동시 기록 · `#xlKeepFormulaChk`(기본 ON) · CSV/TSV는 평문 숫자만 |
+| 3 | 통화·부호 혼종 | `parseIntLike` — `₩ -12,500` · `- ₩12,500` · `△₩15,000` · `(₩10,000)` · `￦-3,000` · `3만5천원` · `2억3,000만원` 파싱 |
+| 4 | 편집 가드·복합어 보호 | `xlChanged`·`xlSort`·`xlDeleteDups`·`switchTab`·다운로드 진입 시 `xlFinishCellEdit(true)` · `HEADER_MODIFIER_RE`로 `주문자 전화번호` vs `수취인 전화번호` 오병합 금지(#25) |
+| 5 | 함정 #24~#30 | `patchLongDigitsFromXlsx` 시트 XML 15MB 상한 가드(`isXmlTooLargeForPatch`, #28) · CSV 앞자리 0 유지 `#xlKeepZeroChk`(`="00123"`, 기본 OFF, #24) · Mac 1904 안내 배너(#26) · `정리_리포트` 공유 문구 1줄 |
+
+### ✅ v21 검증 (2026-12-30)
+
+- `test_v21_formula_pack.py` **8/8 시나리오 · 47/47 체크 PASS** — 요약 행 차단(비중 합 100%·합계 11,000/3개), 수식 `=SUM(B2:B4)`·`=AVERAGE(B2:B4)` + 캐시 값(openpyxl `data_only=False/True` 양쪽), parseIntLike 혼종, 복합어 보호, 편집 가드, XML 15MB 경계, CSV 앞자리 0 ON/OFF, 공유 문구, 1904 안내
+- 기존 회귀 11종(v20·evil10·growth·v18·v17·v16·Text2Excel 3종·QA40·Ultra15) + SEO(`check_seo_v12.py`) 전부 PASS
+- 결과 상세: `qa-v21-formula-pack-report.md` · 스크린샷 `preview-v21-formula.png` · `preview-v21-mobile.png`
+- `LICENSE`는 **All Rights Reserved** 그대로 유지.
 
 ## 🆕 v20 변경점 (사장님 TOP 5 · 추가 함정 #11~#20, 2026-12-29)
 

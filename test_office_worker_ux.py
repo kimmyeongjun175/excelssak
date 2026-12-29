@@ -503,6 +503,8 @@ def main():
             wb = openpyxl.load_workbook(xout)
             ws0 = wb[wb.sheetnames[0]]
             rows0 = [[c.value for c in r] for r in ws0.iter_rows()]
+            # v21: 합계·평균 행은 진짜 엑셀 수식(=SUM/AVERAGE)로 저장되므로 캐시 값은 data_only=True로 확인합니다
+            rows0_cache = [[c.value for c in r] for r in openpyxl.load_workbook(xout, data_only=True)[wb.sheetnames[0]].iter_rows()]
             _, rep = report_sheet_rows(xout)
             rp_map = {str(r[0]).strip(): r[1] for r in rep if len(r) > 1 and str(r[0]).strip()}
             rp_examples = [str(r[1]) for r in rep if len(r) > 1 and str(r[0]).strip() == "· 확인 예시"]
@@ -513,8 +515,8 @@ def main():
                   (xname, wb.sheetnames, len(rows0), len(rows0[0])))
             check("xlsx에 계산 결과 반영 — 2행 단가×수량 480000 · 비중(%) 3.36 · 할인적용금액 432000 · 마지막 두 행 합계·평균",
                   rows0[1][12] == 480000 and abs(float(rows0[1][11]) - 3.36) < 0.02 and rows0[1][13] == 432000
-                  and rows0[25][0] == "📊 합계" and rows0[26][0] == "📊 평균" and rows0[25][9] == 45195000,
-                  {"mul": rows0[1][12], "share": rows0[1][11], "disc": rows0[1][13], "sum_row0": rows0[25][0], "sum_total": rows0[25][9]})
+                  and rows0[25][0] == "📊 합계" and rows0[26][0] == "📊 평균" and rows0_cache[25][9] == 45195000,
+                  {"mul": rows0[1][12], "share": rows0[1][11], "disc": rows0[1][13], "sum_row0": rows0[25][0], "sum_total": rows0_cache[25][9]})
             check("정리_리포트 — 원본 행 수 30 · 결과 행 수 26 · 제거된 중복 4 · 빈 행 제거 수 2",
                   rp_map.get("원본 행 수") == 30 and rp_map.get("결과 행 수") == 26 and rp_map.get("제거된 중복 행 수") == 4 and rp_map.get("빈 행 제거 수") == 2,
                   {k: rp_map.get(k) for k in ["원본 행 수", "결과 행 수", "제거된 중복 행 수", "빈 행 제거 수"]})

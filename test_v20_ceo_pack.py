@@ -432,9 +432,12 @@ def sc07(page):
     wb = openpyxl.load_workbook(out)
     ws = wb.worksheets[0]
     vals = [[c.value for c in r] for r in ws.iter_rows()]
+    # v21: 합계·평균 행은 진짜 엑셀 수식(=SUM/AVERAGE)로 저장되므로 캐시 값은 data_only=True로 확인합니다
+    wb_cache = openpyxl.load_workbook(out, data_only=True)
+    vals_cache = [[c.value for c in r] for r in wb_cache.worksheets[0].iter_rows()]
     check("다운로드 — 시트 [정리결과, 정리_리포트] (데이터 시트명 충돌 회피) · 5줄(머리글+2행+합계·평균)에 합계·평균 행 반영",
           wb.sheetnames == ["정리결과", "정리_리포트"] and len(vals) == 5 and vals[3][0] == "📊 합계" and vals[4][0] == "📊 평균"
-          and vals[3][3] == 8000, {"sheets": wb.sheetnames, "last": vals[2:]})
+          and vals_cache[3][3] == 8000, {"sheets": wb.sheetnames, "last": vals[2:], "cache": vals_cache[3:5]})
     sn = page.evaluate("""() => { const s = window.__docHelper.safeSheetName; const out = s('매출/정산:2026*?[x]\\\\y' + '가'.repeat(40)); return { out, len: out.length, bad: /[\\\\\\/\\[\\]:*?]/.test(out) }; }""")
     check("시트명 sanitize — 금지 문자(:*?/\\[]) 제거·공백 정리 · 31자 이하로 자름",
           sn["len"] <= 31 and sn["len"] > 0 and not sn["bad"], sn)
