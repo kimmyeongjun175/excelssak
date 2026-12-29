@@ -69,5 +69,5 @@ jobs:
       - name: v22 Boss Pack — 음수 한글·유럽식 파싱 + 피벗·찾아바꾸기 요약 행 차단 + 가로 계산 진짜 수식 + XML 재경고·1904 보정 + 공유 카드
         run: python test_v22_boss_pack.py
 
-      - name: v23 Final Audit — 합동 극악 감사(B1~B9) 수정: 수식 정확도 가드·비중 SUM 분모·CSV 음수·소수 3자리·일반 합계 행·비중 캐시 갱신·1904 글자 날짜 보호·깨진 .txt 차단
+      - name: v23 Final Audit — 합동 극악 감사(B1~B9) 수정 최종본 — 수식 정확도 가드·비중 SUM 분모·CSV 음수·소수 3자리·일반 합계 행·비중 캐시 갱신·1904 글자 날짜 보호·깨진 .txt 차단
         run: python test_v23_final_audit.py
