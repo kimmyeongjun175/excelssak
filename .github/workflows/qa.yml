@@ -12,9 +12,9 @@ permissions:
 
 jobs:
   qa:
-    name: 엑셀싹 QA (함정 40 + 극악 15)
+    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,3 +35,12 @@ jobs:
 
       - name: Ultra 15 — 초고난도 극악 함정 15개 + 전체 점검 20
         run: python test_ultra_15.py
+
+      - name: Text2Excel 20 — 글 → 엑셀 탭 함정 20개 + 전체 점검 25
+        run: python test_text2excel_20.py
+
+      - name: Text2Excel v14 — 통합패치 P1~P7 + .txt 업로드 + 외부 전송 0
+        run: python test_text2excel_v14.py
+
+      - name: Text2Excel v15 Extreme — 극악 함정 15 (P1~P6 · 디바운스 · 바이너리 .txt · 3.8MB · 모바일 390px)
+        run: python test_text2excel_extreme.py
