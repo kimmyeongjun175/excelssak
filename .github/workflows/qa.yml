@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   qa:
-    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화 + v18 킬러 기능)
+    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화 + v18 킬러 기능 + v19 성장 패키지)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -53,3 +53,6 @@ jobs:
 
       - name: v18 Killer Features — 레시피 저장/실행 + 인라인 수정·노란 표시 + TSV 복사 + 오류·누락 필터 + 데모 GIF·문서
         run: python test_v18_killer_features.py
+
+      - name: v19 Growth Pack — 정리_리포트 시트 + 업종별 원클릭 프리셋 4개 + 다중 파일 병합 + ?tab=·GA4 이벤트
+        run: python test_v19_growth_pack.py
