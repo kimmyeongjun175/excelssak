@@ -24,10 +24,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies (Playwright + Chromium + openpyxl)
+      - name: Install dependencies (Playwright + Chromium + openpyxl + pillow)
         run: |
           python -m pip install --upgrade pip
-          pip install playwright openpyxl
+          pip install playwright openpyxl pillow
           python -m playwright install --with-deps chromium
 
       - name: QA 40 — 4개 탭 × 10개 함정·예외 시나리오
