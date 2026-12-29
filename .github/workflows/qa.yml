@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   qa:
-    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그)
+    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -47,3 +47,6 @@ jobs:
 
       - name: v16 User Bugs — 가로(행별) 평균·합계 열 추가 + 한 줄 다중 인원 자동 분리 + 푸터·FAQ
         run: python test_v16_user_bugs.py
+
+      - name: v17 4060 UX — 자세히 설정 접기 + 결과 열 자동 체크 차단 + 다른 파일 확인창 + 용어 순화 + 가독성 + 중복 제거
+        run: python test_v17_4060_ux.py
