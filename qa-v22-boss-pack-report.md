@@ -1,6 +1,6 @@
 # 🧾 엑셀싹 v22 — 음수 한글·피벗 차단·가로 수식·1904 보정·공유 카드 실측 리포트 (qa-v22-boss-pack)
 
-- 실행 시각: 2026-12-30 01:37:07 (KST) · 대상: `work/doc-helper-web/index.html` (522,528 bytes, v22)
+- 실행 시각: 2026-12-30 01:54:47 (KST) · 대상: `work/doc-helper-web/index.html` (522,528 bytes, v22)
 - 실행 방법: `python3 test_v22_boss_pack.py` — Playwright Chromium으로 실제 업로드·클릭·다운로드, openpyxl(data_only=False/True)로 .xlsx 재검증.
 - **결과: 시나리오 6/6 PASS · 세부 체크 60/60**
 

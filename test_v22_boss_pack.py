@@ -607,6 +607,8 @@ def main():
             page.evaluate("() => localStorage.clear()")
             page.reload(wait_until="domcontentloaded")
             page.wait_for_function("window.__docHelperReady !== undefined", timeout=20000)
+            # CI에서는 CDN(SheetJS) 로딩이 느릴 수 있어, 첫 업로드 전에 라이브러리가 준비될 때까지 기다립니다
+            page.wait_for_function("typeof XLSX !== 'undefined'", timeout=30000)
             for no in nos:
                 sc = SCENARIOS[no]
                 begin(no)
