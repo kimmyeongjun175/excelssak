@@ -11,7 +11,7 @@
 
 - **문제** — 소규모 셀러·학원(PT)·매장 사장님은 주문서·출결·출퇴근 파일을 매달 엑셀로 다시 정리하고, 입금 매칭·급여 계산에서 실수하기 쉽습니다. 사내 자동화 도구는 설치·계정·서버 비용과 개인정보(주소·전화·급여) 업로드 부담이 커서 소상공인이 쓰기 어렵습니다.
 - **해결** — 단일 `index.html` 하나로 **5개 탭(🧹 엑셀 정리 · 📦 셀러 주문통합·마진 · 🏫 학원·PT 청구·미납 · 🏪 매장 재고·발주·급여 · 📝 글 → 엑셀)**을 제공합니다. 회원가입·설치·서버 없이 파일이 이 기기 안에서만 처리되고(클라이언트 사이드), GitHub Pages 무료 주소에서 바로 열립니다.
-- **검증** — **회귀 675 + 극악 53 + 전체 점검 20 = 748** 체크 통과 + **v13 `📝 글 → 엑셀` 함정 20/20 시나리오 · 세부 231/231 · 전체 점검 25/25** (`qa-text2excel-20-report.md`). GitHub Actions(`.github/workflows/qa.yml`)에서 push/PR마다 `test_qa_40.py`(함정 40시나리오)와 `test_ultra_15.py`(극악 15시나리오 53체크 + 전체 점검 20)를 자동 실행합니다.
+- **검증** — **회귀 675 + 극악 53 + 전체 점검 20 = 748** 체크 통과 + **v13 `📝 글 → 엑셀` 함정 20/20 시나리오 · 세부 231/231 · 전체 점검 25/25** (`qa-text2excel-20-report.md`) + **v14 통합패치·`.txt` 업로드 19/19 시나리오 · 세부 249/249 · 전체 점검 10/10** (`qa-text2excel-v14-report.md`) + **v15 극악 함정 15/15 시나리오 · 세부 142/142 · 전체 점검 9/9** (`qa-text2excel-extreme-report.md`). GitHub Actions(`.github/workflows/qa.yml`)에서 push/PR마다 `test_qa_40.py`·`test_ultra_15.py`·`test_text2excel_20.py`·`test_text2excel_v14.py`·`test_text2excel_extreme.py`를 자동 실행합니다.
 
 | 항목 | 값 |
 |---|---|
@@ -33,9 +33,9 @@
 ### 저장소 파일 구성
 
 - `index.html` — 앱 전체(단일 파일, 모든 기능 포함)
-- `README.md` · `LICENSE` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-live-pages.png`
-- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py`
-- 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md`
+- `README.md` · `LICENSE` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-live-pages.png`
+- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py`
+- 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md`
 - 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`)
 
 > 임시/프롬프트/백업 파일(`_*.txt`, `_*.py`, `review-*.md`, `ideas-*.md`, `advice-*.md`, 구버전 `preview-v3~v10*.png`, 캡처 스크립트)은 저장소에 올리지 않습니다.
@@ -50,7 +50,7 @@
 | 📦 **셀러 주문통합·마진** | 스마트스토어·쿠팡·11번가 셀러 | 여러 양식 주문서 → 택배 대량발송 단일 양식 + 합배송/중복 감지 + **예상 순이익 (세무 정산 아님)** |
 | 🏫 **학원·PT 청구·미납** | 소규모 학원·공부방·PT샵 | 수강료 자동 정산(결석 이월·형제 할인) + 문자 발송용 목록 + 입금자명 미납 매칭 |
 | 🏪 **매장 재고·발주·급여** | 소매점·프랜차이즈 점주 | 옵션별 판매 순위·품절 예상일·적정 발주 + 주휴/야간/4대보험 반영 급여대장(2027년 기준) |
-| 📝 **글 → 엑셀** (v13) | 카톡 주문·명단 받은 누구나 | 카톡·메모 글을 붙여넣으면 이름·전화번호·이메일·날짜·금액·수량·주소를 자동으로 칸 분리 → **.xlsx/.csv** (0원 규칙형 파서, 서버 전송 0) |
+| 📝 **글 → 엑셀** (v13~v15) | 카톡 주문·명단 받은 누구나 | 카톡·메모 글을 붙여넣으면 이름·전화번호·이메일·날짜·금액·수량·주소를 자동으로 칸 분리 → **.xlsx/.csv** (0원 규칙형 파서, 서버 전송 0) |
 
 모든 탭에 **`✨ 샘플 데이터로 체험`** 버튼이 있어, 파일 없이 클릭 한 번으로 전체 기능을 확인할 수 있습니다.
 
@@ -442,8 +442,34 @@ python3 -m http.server 8000
 | **`preview-v11-landing.png`** | **v11 업로드 첫 화면** |
 | **`preview-v13-text2excel.png`** | **v13 📝 글 → 엑셀 탭** — 카톡 주문 예시 4줄 → 8칸 표·KPI·정직 안내 (데스크톱 1440px) |
 | **`preview-v13-text2excel-mobile.png`** | **v13 모바일 390px** — 글 → 엑셀 탭 입력칸·미리보기·가로 스크롤 0 |
+| **`preview-v14-text2excel.png`** | **v14 📝 글 → 엑셀 탭** — `.txt` 파일 올리기 드롭존 + 카톡 대화 내보내기 `.txt` 샘플 업로드 결과(4건) (데스크톱 1440px) |
+| **`preview-v14-text2excel-mobile.png`** | **v14 모바일 390px** — `.txt` 드롭존·파일 안내 줄·범용 스크롤 힌트(‘표를 옆으로 밀면 나머지 칸이 보여요.’) |
+| **`preview-v15-text2excel.png`** | **v15 📝 글 → 엑셀 탭** — 카톡 휴대폰 내보내기 `.txt`(답장 제외·우편번호·1/2팩·×5=총액·취소 표시·+1개) 정리 결과 4건 (데스크톱 1440px) |
+| **`preview-v15-text2excel-mobile.png`** | **v15 모바일 390px** — 같은 v15 샘플 `.txt` 결과·가로 스크롤 0 |
 
 > ※ v3~v6 검증 기록은 당시 기본값(시급 10,320원·3.3%·유사매칭 자동 완납) 기준입니다. v8에서 2027년 기준(시급 10,700원·4대보험 9.99% 기본)과 ‘확인 대기 → [승인→완납]’ 방식으로 바뀌었고, 테스트 기대값도 v8 동작에 맞춰 갱신했습니다.
+
+### 검증 기록 (v15 · 2026-12-29)
+
+- 실행: `cd work/doc-helper-web && python3 test_text2excel_extreme.py` (임시 `http.server` 8799 → Playwright + Chromium headless → 종료 시 포트 닫힘 확인)
+- **시나리오 15/15 PASS · 세부 체크 142/142 · 전체 점검 9/9** — 상세 결과는 `qa-text2excel-extreme-report.md`
+- 클로드 2차 P1~P6: 카톡 **휴대폰 내보내기 형식**(`2026년 12월 29일 오전 9:12, 김철수 : …`, 본문 이름 우선) · **단순 답장 제외**(`네`·`감사합니다`) · **5자리 우편번호 `06236`** 금액 오탐 차단 · **`+1개`** 뒤 주소·금액 유지 · **`.txt` 덮어쓰기 `confirm()`** · **단위 분수 `1/2팩`·`1/2병`·`1/2장`** 날짜 오탐 차단
+- 제미나이 2차 통과 3개: **`onTextInput()` 180ms 디바운스 + 다운로드 즉시 flush** · **바이너리 위장 `.txt` 거부**(제어문자 2% 초과, UTF-16 BOM 예외) · **글→엑셀 탭 `.xlsx/.csv` 드롭 안내**(오분기 0)
+- 보너스: **`3000원 × 5 = 15000원`** 총액 인식 · **취소 주문 `[취소]` 표기 + 합계 제외**(원본 행 보존) · **뒷번호 `5678`** 금액 제외 · **초대용량 `.txt`(150,000자 초과)는 textarea에 싣지 않고 메모리에서 파싱**(3.8MB·80,000줄 0.91초, Chromium textarea 레이아웃 멈춤 회피)
+- 3.8MB `.txt` 80,000줄 → 0.91초 정리 · XSS·CSV·XLSX 보안 회귀 0건 · 모바일 390px 가로 스크롤 0 · 콘솔 오류 0 · pageerror 0
+- 회귀: `test_text2excel_v14.py` **19/19** · `test_text2excel_20.py` **20/20** · `test_qa_40.py` **40/40** · `test_ultra_15.py` **15/15 + 전체 점검 20/20** · `check_seo_v12.py` PASS
+- 스크린샷: `preview-v15-text2excel.png` · `preview-v15-text2excel-mobile.png`
+
+### 검증 기록 (v14 · 2026-12-29)
+
+- 실행: `cd work/doc-helper-web && python3 test_text2excel_v14.py` (임시 `http.server` 8798 → Playwright + Chromium headless → 종료 시 포트 닫힘 확인)
+- **시나리오 19/19 PASS · 세부 체크 262/262 · 전체 점검 10/10** — 상세 결과는 `qa-text2excel-v14-report.md`
+- 클로드 v13 새 함정 9개(#1 주소 뒤 이름 · #2 계좌번호 · #3 분수 1/2박스 · #4 `+포장` 뒤 주소·금액 · #5 1.5근 · #6 14:30 · #7 키-값 금액 원문 · #8 6자리 날짜 261229 · #9 없는 ‘상태’ 열 안내) 전부 수정 확인
+- 제미나이 패치 부작용 케이스(`15,000,000원` · `1.5kg` · `-서울 강남구` · `12.5` · `2.5%`) · 4자 복성 주소 뒤 인명(남궁민수·황보지민·제갈영수) · 대표번호(1588·1544·1600·1800·1899) · 카톡 잡음(`[사진]`·사진 3장·`[동영상]`·입장/퇴장 알림) · `\u0000` 제거 · 수식 꼬리 보존/CSV·XLSX 방어
+- `.txt` 파일 올리기: UTF-8(＋BOM 제거) · EUC-KR 자동 인식 · 카톡 ‘대화 내용 내보내기’ `.txt` 샘플 · 드래그&드롭 · `.csv`/빈 파일/공백만/5MB 초과 거부 · 모바일 390px·다크·큰 글씨 모드
+- 네트워크 감시(`page.on('request')`): 업로드·파싱·`.xlsx`/`.csv` 다운로드 구간 허용 목록(GA4·SheetJS CDN) 밖 외부 요청 **0건**, 요청 URL·본문에 업로드 내용 0건
+- 회귀: `test_text2excel_20.py` **20/20** · `test_qa_40.py` **40/40** · `test_ultra_15.py` **15/15 + 전체 점검 20/20** · `check_seo_v12.py` PASS · 콘솔 오류 0 · pageerror 0
+- 스크린샷: `preview-v14-text2excel.png` · `preview-v14-text2excel-mobile.png`
 
 ### 검증 기록 (v13 · 2026-12-29)
 
@@ -533,6 +559,38 @@ python3 -m http.server 8000
 
 <details>
 <summary>📜 변경 이력 (v12 → v3) — 펼쳐 보기</summary>
+
+## 🆕 v15 변경점 (`📝 글 → 엑셀` 최종수리 — 클로드 P1~P6 + 제미나이 통과 3 + 극악 보강, 2026-12-29)
+
+| # | 종류 | 수정 내용 |
+|---|---|---|
+| 1 | 파싱 정확도 | **P1** 카톡 휴대폰 내보내기 형식(`2026년 12월 29일 오전 9:12, 김철수 : 이영희 …`) 지원 + 머리말 줄(`…님과 카카오톡 대화`·날짜시간만 있는 줄) 제외 · **P2** 주문 정보 없는 답장(`네`·`감사합니다`) 줄 제외(직접 적은 명단은 유지) · **P3** 5자리 우편번호(`06236`) 금액 오탐 차단 · **P6** 단위 붙은 분수(`1/2팩`·`1/2병`·`1/2장` 등) 날짜 오탐 차단 · 뒷번호/뒷자리/끝자리 숫자 금액 제외 · `3000원 × 5 = 15000원` 총액 인식 |
+| 2 | 보안·안정 | **P4** `+1개` 뒤 주소·금액 삼킴 수정(수식 꼬리 `=`,`@`,`+cmd`,`-…|…` 방어는 유지) · **P5** `.txt` 덮어쓰기 전 `confirm()` · 제어문자 2% 초과 바이너리 위장 `.txt` 거부(UTF-16 BOM 예외) · 글→엑셀 탭 `.xlsx/.csv` 드롭 시 오분기 없이 안내 |
+| 3 | 성능·UX | `onTextInput()` **180ms 디바운스** + `textDownload()` 첫 줄 즉시 flush · 150,000자 초과 `.txt`는 textarea에 싣지 않고 메모리에서 파싱 · 취소 줄 메모에 `[취소]` 표시 + KPI 금액 합계에서 제외(원본 행 보존) |
+| 4 | 검증 | `test_text2excel_extreme.py` 신규(극악 15 시나리오 · 142 체크 · 3.8MB 성능 · 모바일 390px) · `qa-text2excel-extreme-report.md` · `preview-v15-text2excel*.png` · `.github/workflows/qa.yml`에 extreme 스텝 추가 · `test_text2excel_20.py`/`test_text2excel_v14.py`의 `set_text` 대기를 디바운스에 맞춤(40→240ms) |
+
+### ✅ v15 검증 (2026-12-29)
+
+- `test_text2excel_extreme.py` **15/15 시나리오 · 세부 142/142 · 전체 점검 9/9 PASS** · `test_text2excel_v14.py` **19/19** · `test_text2excel_20.py` **20/20** · `test_qa_40.py` **40/40** · `test_ultra_15.py` **15/15 + 전체 점검 20/20** · `check_seo_v12.py` PASS · 콘솔 오류 0 · pageerror 0 · 모바일 390px 가로 스크롤 0
+- 결과 상세: `qa-text2excel-extreme-report.md` · 스크린샷 `preview-v15-text2excel.png` · `preview-v15-text2excel-mobile.png`
+
+---
+
+## 🆕 v14 변경점 (`📝 글 → 엑셀` 통합패치 P1~P7 + 4자 복성 + 6자리 날짜 + `.txt` 파일 올리기, 2026-12-29)
+
+| # | 종류 | 수정 내용 |
+|---|---|---|
+| 1 | 새 기능 | **`.txt` 파일 올리기** (`📝 글 → 엑셀` 탭) — `📂 .txt 파일 올리기` 드롭존(클릭·키보드·드래그&드롭). `.txt`/`.text` · 최대 5MB · **UTF-8(BOM 제거) 우선, 깨지면 EUC-KR 자동 폴백**(UTF-16 BOM도 인식). 파일 내용을 입력칸에 채워 기존 붙여넣기와 같은 흐름으로 즉시 파싱(서버 전송 0), 파일명·인코딩·줄 수·건수 안내 줄 표시, `.csv`·빈 파일·공백만·5MB 초과 거부 |
+| 2 | 파싱 정확도 | **P1** 주소 뒤 3자 인명·4자 복성(남궁·황보·제갈·선우·독고·사공·서문 등)은 주소로 먹지 않고 끊음 · **P2** 소수(1.5근)·시각(14:30)·분수(1/2박스)·계좌번호(123456-01-234567)·`-숫자`를 금액/수량에서 제외 · **P3** `12.29` 점 날짜 인식 + `1.5kg`·`2.5%`·분수 보호 · **P6** 하이픈 있는 대표번호(1588-1234·1544·1600·1800 등) 인식(`15,000,000원` 부작용 차단) · **6자리 날짜**(261229 → 2026-12-29, 뒤에 `원`이면 금액) |
+| 3 | 보존·안전 | **P4** 수식 꼬리는 `=`, `@영문`, `+영문/숫자`, 수식성 `-`만 보존(`+포장`, `-서울 강남구` 뒤 주소·금액 유지) + `\u0000` 제거 · **P5** 키-값 금액 줄의 원문 메모 보존(`금액원문: 30000원 배송비 3000원`) · **P7** 카톡 `[사진]`·`사진 3장`·`[동영상]`·`[이모티콘]`·입장/퇴장 알림·`저장한 날짜 :` 머리말·`---- 날짜 ----` 구분선 스킵 |
+| 4 | UX·검증 | 표 스크롤 힌트를 표별로 분기 — 글→엑셀 표는 `↔ 표를 옆으로 밀면 나머지 칸이 보여요.`(없는 ‘상태’ 열 문구 제거) · `test_text2excel_20.py` QA #13 라벨 정정 · `.github/workflows/qa.yml`에 `test_text2excel_20.py`·`test_text2excel_v14.py` 스텝 추가 · `test_text2excel_v14.py` 신규(19 시나리오 + 네트워크 감시) |
+
+### ✅ v14 검증 (2026-12-29)
+
+- `test_text2excel_v14.py` **19/19 시나리오 · 세부 249/249 · 전체 점검 10/10 PASS** · `test_text2excel_20.py` **20/20** · `test_qa_40.py` **40/40** · `test_ultra_15.py` **15/15 + 전체 점검 20/20** · `check_seo_v12.py` PASS · 콘솔 오류 0 · pageerror 0 · 모바일 390px 가로 스크롤 0
+- 결과 상세: `qa-text2excel-v14-report.md` · 스크린샷 `preview-v14-text2excel.png` · `preview-v14-text2excel-mobile.png`
+
+---
 
 ## 🆕 v13 변경점 (`📝 글 → 엑셀` 5번째 탭 + UX 안내 한 줄 + GA4 정직 문구 보정, 2026-12-29)
 

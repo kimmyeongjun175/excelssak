@@ -1,7 +1,7 @@
 # 🧪 40개 함정 시뮬레이션 전수 검증 결과 (엑셀싹 · doc-helper-web v11 · index.html)
 
 - 실행 스크립트: `work/doc-helper-web/test_qa_40.py` (Playwright + Chromium headless + 실제 `.xlsx`/`.csv` 업로드)
-- 실행 시각: 2026-12-29 17:10:29 · 대상 파일: `work/doc-helper-web/index.html` (엑셀싹 v11 — 제미나이 v10 리뷰 최종 패치 5개 + 음수 수량 원가 왜곡 방어 + 극악 함정 15개 검증)
+- 실행 시각: 2026-12-29 18:32:42 · 대상 파일: `work/doc-helper-web/index.html` (엑셀싹 v11 — 제미나이 v10 리뷰 최종 패치 5개 + 음수 수량 원가 왜곡 방어 + 극악 함정 15개 검증)
 - **시나리오 결과: 40개 중 40 PASS / 0 FAIL** · 세부 체크 239개 중 239 통과
 - 전체 점검: 5/5 통과 (콘솔 오류·pageerror·서버 종료)
 
@@ -199,7 +199,7 @@
 - ✅ reportModel('seller') 생성 · 제목·통계 8개·섹션 포함 — `📦 셀러 주문통합 · 마진 리포트`
 - ✅ 리포트 모델 문자열에 NaN/undefined/Infinity/null 0건 — `[]`
 - ✅ 모델 수치가 #19 데이터와 일치 (주문 3건 · 매출 112,000원) — `['3건', '0묶음', '0원', '112,000원', '40,718원', '36.4%', '7,500원', '48,000원']`
-- ✅ PNG 파일명 report-card-YYYY-MM-DD.png · PNG 시그니처 · 10KB 초과 — `('report-card-2026-12-29.png', True, 225345)`
+- ✅ PNG 파일명 report-card-YYYY-MM-DD.png · PNG 시그니처 · 10KB 초과 — `('report-card-2026-12-29.png', True, 225921)`
 - ✅ 리포트 카드 2x 해상도 (폭 1600px · 높이 1000px 초과) — `(1600, 1456)`
 - ✅ Canvas에 실제 그려진 텍스트에 NaN/undefined/Infinity 없음 — `[]`
 - ✅ Canvas에 제목·워터마크·주요 수치가 그려짐 — `{'title': ['📦 셀러 주문통합 · 마진 리포트', '주문서 1개 · 통합 주문 3건 · 매출 112,000원'], 'has_watermark': True}`
@@ -367,7 +367,7 @@
 - ✅ reportModel('store') 생성 · 통계 8개 — `🏪 매장 재고·발주 · 알바 급여 리포트`
 - ✅ 리포트 모델에 NaN/undefined/Infinity 0건 — `[]`
 - ✅ v8 샘플 기준 수치: 상품·옵션 8개 · 알바 급여 총액 1,223,010원 · 실지급 합계 1,100,833원 — `['8개', '2개', '4개', '8개', '2명', '94.5시간', '1,223,010원', '1,100,833원']`
-- ✅ PNG 파일명 report-card-YYYY-MM-DD.png · PNG 시그니처 · 10KB 초과 — `('report-card-2026-12-29.png', True, 214264)`
+- ✅ PNG 파일명 report-card-YYYY-MM-DD.png · PNG 시그니처 · 10KB 초과 — `('report-card-2026-12-29.png', True, 214841)`
 - ✅ 리포트 카드 2x 해상도 (폭 1600px · 높이 1000px 초과) — `(1600, 1388)`
 - ✅ Canvas에 그려진 텍스트에 NaN/undefined/Infinity 없음 — `[]`
 - ✅ Canvas에 제목·워터마크·주요 수치가 그려짐 — `{'head': ['🏪 매장 재고·발주 · 알바 급여 리포트', '판매 32건 · 재고 8개 상품·옵션 · 출퇴근 13건'], 'wm': True}`

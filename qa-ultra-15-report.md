@@ -1,7 +1,7 @@
 # 🧊 엑셀싹 v11 — 초고난도 극악 함정 15개 전수 검증 결과 (`qa-ultra-15-report.md`)
 
 - 실행 스크립트: `work/doc-helper-web/test_ultra_15.py` (Playwright + Chromium headless + 실제 `.xlsx`/`.csv` 업로드·다운로드 + openpyxl)
-- 실행 시각: 2026-12-29 17:10:16 · 대상 파일: `work/doc-helper-web/index.html` (엑셀싹 v11 — 제미나이 v10 리뷰 최종 패치 5개 + 음수 수량 원가 왜곡 방어)
+- 실행 시각: 2026-12-29 18:33:00 · 대상 파일: `work/doc-helper-web/index.html` (엑셀싹 v11 — 제미나이 v10 리뷰 최종 패치 5개 + 음수 수량 원가 왜곡 방어)
 - **시나리오 결과: 15개 중 15 PASS / 0 FAIL** · 세부 체크 53개 중 53 통과
 - 전체 점검: 20/20 통과 (v11 디자인 패치 · escapeHtml 정적 확인 · 모바일 390px 가로 스크롤 0 · 콘솔 오류 0 · pageerror 0 · 서버 종료)
 

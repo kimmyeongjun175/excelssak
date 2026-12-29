@@ -80,7 +80,7 @@ def gcheck(name, ok, detail=""):
 
 
 # ---------------------------------------------------------------- helpers
-def set_text(page, text, wait_ms=40):
+def set_text(page, text, wait_ms=240):  # v15: onTextInput 180ms 디바운스 + 파싱 여유
     page.evaluate(
         """(t) => { const ta = document.getElementById('textInput'); ta.value = t; ta.dispatchEvent(new Event('input', {bubbles: true})); }""",
         text,
@@ -372,7 +372,8 @@ def sc13(page):
     if len(rows) == 2:
         expect_row("1행", rows[0], name="John Smith", email="john.smith@gmail.com", date="2026-12-29", amount=120, memo="")
         expect_row("2행", rows[1], name="Emily Park", email="emily_park@naver.com", date="2026-12-29", amount=30000, memo="")
-    check("이메일 칸 인식 2건", stat(page, "#textStatPhone") == "0", stat(page, "#textStatPhone"))
+    det = page.inner_text("#textDetectNote")
+    check("이메일 칸 인식 2건 · 전화번호 인식 0건", all(r[2] for r in rows) and "이메일 2" in det and stat(page, "#textStatPhone") == "0", (det, stat(page, "#textStatPhone")))
 
 
 @scenario(14, "전각 숫자 ０１０１２３４５６７８", "⑭ 전각→반각")
@@ -447,13 +448,20 @@ def sc19(page):
         lines.append(f"{names[i % len(names)]} 010-{1000 + (i % 9000):04d}-{2000 + (i % 8000):04d} 서울 강남구 {amt}")
     big = "\n".join(lines)
     ms = page.evaluate(
-        """(t) => { const ta = document.getElementById('textInput'); ta.value = t; const t0 = performance.now(); ta.dispatchEvent(new Event('input', {bubbles: true})); return performance.now() - t0; }""",
+        """(t) => new Promise((resolve) => {
+            const ta = document.getElementById('textInput'); ta.value = t;
+            const t0 = performance.now();
+            ta.dispatchEvent(new Event('input', {bubbles: true}));
+            const iv = setInterval(() => {
+              if (window.__docHelper.textState.rows.length === 500) { clearInterval(iv); resolve(performance.now() - t0); }
+            }, 4);
+            setTimeout(() => { clearInterval(iv); resolve(performance.now() - t0); }, 8000);
+        })""",
         big,
     )
-    page.wait_for_timeout(60)
     rows = get_rows(page)
     check("500줄 → 500건 정리", len(rows) == 500, len(rows))
-    check(f"입력→파싱→표 렌더까지 {ms:.1f}ms (< 1000ms)", ms < 1000.0, f"{ms:.1f}ms")
+    check(f"입력(180ms 디바운스 포함)→파싱→표 렌더까지 {ms:.1f}ms (< 2000ms)", ms < 2000.0, f"{ms:.1f}ms")
     check("금액 합계 정확", stat(page, "#textStatSum") == f"{total:,}", (stat(page, "#textStatSum"), f"{total:,}"))
     tbl_n = len(get_table(page))
     note = page.inner_text("#textPreviewNote")
