@@ -3,6 +3,19 @@
 > 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/) 스타일 · 버전은 최신이 위.
 > 라이선스: **All Rights Reserved** — 무단 복제·수정·재배포·상업적 이용 금지 ([`LICENSE`](LICENSE) · [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
+## v19 — 실전 신뢰 · 다중 파일 병합 · 바이럴 준비 패키지 (2026-12-29)
+
+### Added
+- 📄 **`정리_리포트` 시트 자동 첨부(엑셀 정리 탭)** — 결과 `.xlsx`의 2번째 시트에 요약 표 자동 포함(기본 ON · `정리_리포트 시트 포함` 체크로 끄기). 작업 일시 · 원본 파일명(다중 병합 시 전체 파일명 + `원본 파일` 열 여부) · 원본/결과 행 수 · 제거된 중복 행 수 · 빈 행 제거 수 · 수정된 칸 수(공백·형식·찾아바꾸기·가로 계산·빈칸·인라인·앞자리 0 보호) · **⚠️ 직접 확인 권장(애매한 건수)** — 전화번호 형식 이상 / 날짜 이상 / 중복 의심은 추측하지 않고 “애매한 N건은 사람이 직접 확인하세요” + 노란색 표시 안내 · 적용한 정리 단계(레시피 로그).
+- ⚡ **업종별 원클릭 레시피 프리셋 4개** (`#recipeBar` 안 `#recipePresets`) — 🛍️ 스마트스토어·주문 중복 정리 · 📦 송장번호 앞자리 0 복구(번호 열을 텍스트 `@`로 보호) · 👥 고객 명단 깔끔 정리 · 🧮 월별 표 가로 합계·평균. 실행 취소 1번으로 전체 원복, 기존 저장 레시피(`doc-helper-recipes-v1`, 최대 20개)와 공존.
+- 📚 **다중 파일 한꺼번에 병합 + 정리** — `#xlFileInput` multiple · 여러 파일 드래그&드롭 · 머리글 기준 자동 정렬 병합(열 합집합 보존, 빈칸 처리) · `원본 파일` 열 자동 추가 체크(기본 ON) · 토스트·배지 “N개 파일 병합 완료 (총 M행)” · 1개 파일은 기존과 동일 · 병합 시 `원본 파일` 열은 중복 비교에서 제외.
+- 🔗 **`?tab=` 바로가기 주소** — `?tab=clean` · `?tab=dup`(중복 찾기 카드로 스크롤) · `?tab=seller` · `?tab=academy` · `?tab=store` · `?tab=text` · `?tab=general`. 모르는 값은 기본 탭.
+- 📊 **GA4 커스텀 이벤트 4개** — `file_upload`(단일/다중 · 탭 이름 · **파일 내용·파일명 절대 미전송**) · `sample_load` · `download`(xlsx/csv · 탭) · `tsv_copy`. `typeof gtag === 'function'` 안전 호출(실패해도 앱 영향 0).
+- 새 테스트 `test_v19_growth_pack.py`(7 시나리오 + 전체 점검, openpyxl로 2번째 시트·텍스트 `@` 서식 실측) · `qa-v19-growth-pack-report.md` · `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png` · `.github/workflows/qa.yml` v19 스텝 추가(**9개 스위트**) · README·?tab 공유 링크표·배지(`QA suites 9`, `v19`).
+
+### License
+- `LICENSE`는 **All Rights Reserved** 그대로 유지(무단 복제·수정·재배포·상업적 이용 금지 · 향후 유료 기능 확장 시에도 권리 보호). MIT 등으로 변경하지 않습니다.
+
 ## v18 — 킬러 기능 4종 + 중복 안내 수정 + GitHub 상위권 패키지 (2026-12-29)
 
 ### Added

@@ -3,14 +3,21 @@
 **엑셀·CSV 파일을 브라우저 안에서만 정리·계산하는 무료 웹 도구** — 업로드한 파일은 서버로 전송되지 않습니다(서버 전송 0%).
 
 [![QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml/badge.svg)](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml)
-[![QA suites](https://img.shields.io/badge/QA-8%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
-[![Version](https://img.shields.io/badge/version-v18-0F766E.svg)](CHANGELOG.md)
+[![QA suites](https://img.shields.io/badge/QA-9%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
+[![Version](https://img.shields.io/badge/version-v19-0F766E.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-C81E1E.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-kimmyeongjun175.github.io%2Fexcelssak-0F766E.svg)](https://kimmyeongjun175.github.io/excelssak/)
 
 [![엑셀싹 3초 데모 — 샘플 불러오기 → 가로 합계·평균 → 표에서 바로 고치기 → 카톡 한 줄 3명 분리 → 엑셀에 바로 붙여넣기](assets/demo-excelssak.gif)](https://kimmyeongjun175.github.io/excelssak/)
 
 ### [▶ 라이브 데모에서 바로 써보기](https://kimmyeongjun175.github.io/excelssak/) — 설치·회원가입·결제 0원
+
+| 🚀 v19 실전 신뢰·성장 패키지 | 한 줄 설명 |
+|---|---|
+| 📄 **정리_리포트 시트** | 결과 `.xlsx`의 2번째 시트에 **작업 일시 · 원본 파일명 · 원본/결과 행 수 · 제거된 중복·빈 행 · 수정된 칸 수 · ⚠️ 직접 확인 권장(애매한 건수) · 적용한 정리 단계**를 영수증처럼 자동 첨부 (기본 ON · `정리_리포트 시트 포함` 체크로 끄기) |
+| ⚡ **업종별 원클릭 레시피 4개** | 🛍️ 스마트스토어·주문 중복 정리 · 📦 송장번호 앞자리 0 복구(텍스트 `@` 보호) · 👥 고객 명단 깔끔 정리 · 🧮 월별 표 가로 합계·평균 — 버튼 한 번으로 연속 실행, 실행 취소 1번으로 전체 원복 |
+| 📚 **다중 파일 한꺼번에 병합** | `1월.xlsx` ~ `12월.xlsx`·CSV를 **여러 개 선택하거나 한꺼번에 드래그&드롭** → 머리글 기준 자동 병합(한쪽에만 있는 열 보존) · `원본 파일` 열(기본 ON) · “N개 파일 병합 완료 (총 M행)” 토스트·배지 |
+| 🔗 **`?tab=` 바로가기 + 📊 GA4 이벤트 4개** | `?tab=clean` · `seller` · `store` · `dup` · `text` 주소로 해당 탭 바로 열기 · `file_upload` · `sample_load` · `download` · `tsv_copy` 이벤트(파일명·내용 절대 미전송) |
 
 | 🚀 v18 킬러 기능 | 한 줄 설명 |
 |---|---|
@@ -21,13 +28,13 @@
 
 [🌐 라이브 데모](https://kimmyeongjun175.github.io/excelssak/) · [📮 이슈·문의](https://github.com/kimmyeongjun175/excelssak/issues) · [📄 LICENSE](LICENSE) · [📝 CHANGELOG](CHANGELOG.md) · [🤝 CONTRIBUTING](CONTRIBUTING.md)
 
-![엑셀싹 v18 대표 화면](preview-v18-recipe-inline.png)
+![엑셀싹 v19 대표 화면](preview-v19-merge-report.png)
 
 ### 문제 → 해결 → 검증 (3줄 요약)
 
 - **문제** — 소규모 셀러·학원(PT)·매장 사장님은 주문서·출결·출퇴근 파일을 매달 엑셀로 다시 정리하고, 입금 매칭·급여 계산에서 실수하기 쉽습니다. 사내 자동화 도구는 설치·계정·서버 비용과 개인정보(주소·전화·급여) 업로드 부담이 커서 소상공인이 쓰기 어렵습니다.
 - **해결** — 단일 `index.html` 하나로 **5개 탭(🧹 엑셀 정리 · 📦 셀러 주문통합·마진 · 🏫 학원·PT 청구·미납 · 🏪 매장 재고·발주·급여 · 📝 글 → 엑셀)**을 제공합니다. 회원가입·설치·서버 없이 파일이 이 기기 안에서만 처리되고(클라이언트 사이드), GitHub Pages 무료 주소에서 바로 열립니다.
-- **검증** — **회귀 675 + 극악 53 + 전체 점검 20 = 748** 체크 통과 + **v13 `📝 글 → 엑셀` 함정 20/20 시나리오 · 세부 231/231 · 전체 점검 25/25** (`qa-text2excel-20-report.md`) + **v14 통합패치·`.txt` 업로드 19/19 시나리오 · 세부 249/249 · 전체 점검 10/10** (`qa-text2excel-v14-report.md`) + **v15 극악 함정 15/15 시나리오 · 세부 142/142 · 전체 점검 9/9** (`qa-text2excel-extreme-report.md`) + **v16 실전 사용자 버그 10/10 시나리오 · 세부 117/117 · 전체 점검 10/10** (`qa-v16-user-bugs-report.md`) + **v17 40~60대 간편화 12/12 시나리오 · 세부 85/85 · 전체 점검 11/11** (`qa-v17-4060-ux-report.md`) + **v18 킬러 기능 9/9 시나리오 · 세부 85/85 · 전체 점검 17/17** (`qa-v18-killer-features-report.md`). GitHub Actions(`.github/workflows/qa.yml`)에서 push/PR마다 `test_qa_40.py`·`test_ultra_15.py`·`test_text2excel_20.py`·`test_text2excel_v14.py`·`test_text2excel_extreme.py`·`test_v16_user_bugs.py`·`test_v17_4060_ux.py`·`test_v18_killer_features.py` 8개 스위트를 자동 실행합니다.
+- **검증** — **회귀 675 + 극악 53 + 전체 점검 20 = 748** 체크 통과 + **v13 `📝 글 → 엑셀` 함정 20/20 시나리오 · 세부 231/231 · 전체 점검 25/25** (`qa-text2excel-20-report.md`) + **v14 통합패치·`.txt` 업로드 19/19 시나리오 · 세부 249/249 · 전체 점검 10/10** (`qa-text2excel-v14-report.md`) + **v15 극악 함정 15/15 시나리오 · 세부 142/142 · 전체 점검 9/9** (`qa-text2excel-extreme-report.md`) + **v16 실전 사용자 버그 10/10 시나리오 · 세부 117/117 · 전체 점검 10/10** (`qa-v16-user-bugs-report.md`) + **v17 40~60대 간편화 12/12 시나리오 · 세부 85/85 · 전체 점검 11/11** (`qa-v17-4060-ux-report.md`) + **v18 킬러 기능 9/9 시나리오 · 세부 85/85 · 전체 점검 17/17** (`qa-v18-killer-features-report.md`) + **v19 성장 패키지 7/7 시나리오 · 전체 점검 PASS** (`qa-v19-growth-pack-report.md`). GitHub Actions(`.github/workflows/qa.yml`)에서 push/PR마다 `test_qa_40.py`·`test_ultra_15.py`·`test_text2excel_20.py`·`test_text2excel_v14.py`·`test_text2excel_extreme.py`·`test_v16_user_bugs.py`·`test_v17_4060_ux.py`·`test_v18_killer_features.py`·`test_v19_growth_pack.py` **9개 스위트**를 자동 실행합니다.
 
 | 항목 | 값 |
 |---|---|
@@ -53,10 +60,10 @@
 ### 저장소 파일 구성
 
 - `index.html` — 앱 전체(단일 파일, 모든 기능 포함)
-- `README.md` · `LICENSE` · `CHANGELOG.md` · `CONTRIBUTING.md` · `assets/demo-excelssak.gif` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-v16-row-avg.png` · `preview-v16-multiline*.png` · `preview-v17-row-avg.png` · `preview-v17-multiline-mobile.png` · `preview-v18-recipe-inline.png` · `preview-v18-missing-filter.png` · `preview-live-pages.png`
-- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py`
+- `README.md` · `LICENSE` · `CHANGELOG.md` · `CONTRIBUTING.md` · `assets/demo-excelssak.gif` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-v16-row-avg.png` · `preview-v16-multiline*.png` · `preview-v17-row-avg.png` · `preview-v17-multiline-mobile.png` · `preview-v18-recipe-inline.png` · `preview-v18-missing-filter.png` · `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png` · `preview-live-pages.png`
+- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py`
 - 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md` · `qa-v16-user-bugs-report.md` · `qa-v17-4060-ux-report.md` · `qa-v18-killer-features-report.md`
-- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 8개 스위트)
+- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 9개 스위트)
 - 오픈소스 관리: `.github/ISSUE_TEMPLATE/bug_report.md` · `.github/ISSUE_TEMPLATE/feature_request.md` · `.github/PULL_REQUEST_TEMPLATE.md`
 
 > 임시/프롬프트/백업 파일(`_*.txt`, `_*.py`, `review-*.md`, `ideas-*.md`, `advice-*.md`, 구버전 `preview-v3~v10*.png`, 캡처 스크립트)은 저장소에 올리지 않습니다.
@@ -75,13 +82,28 @@
 
 모든 탭에 **`✨ 샘플 데이터로 체험`** 버튼이 있어, 파일 없이 클릭 한 번으로 전체 기능을 확인할 수 있습니다.
 
+### 🔗 `?tab=` 공유 링크 (v19)
+
+주소 끝에 `?tab=`을 붙이면 그 탭이 바로 열립니다. 카톡·문자로 특정 도구만 골라 보내기 좋습니다.
+
+| 공유 링크 | 열리는 탭 | 용도 |
+|---|---|---|
+| [`?tab=clean`](https://kimmyeongjun175.github.io/excelssak/?tab=clean) | 🧹 엑셀 정리 | 기본 주소(엑셀·CSV 정리) |
+| [`?tab=dup`](https://kimmyeongjun175.github.io/excelssak/?tab=dup) | 🧹 엑셀 정리 · 중복값 찾기 카드로 스크롤 | 같은 행·같은 값·같은 주소 중복 찾기 |
+| [`?tab=seller`](https://kimmyeongjun175.github.io/excelssak/?tab=seller) | 📦 셀러 주문통합·마진 | 주문서 합치기·순이익 |
+| [`?tab=academy`](https://kimmyeongjun175.github.io/excelssak/?tab=academy) | 🏫 학원·PT 청구·미납 | 수강료·미납 매칭 |
+| [`?tab=store`](https://kimmyeongjun175.github.io/excelssak/?tab=store) | 🏪 매장 재고·발주·급여 | 재고·발주·급여대장 |
+| [`?tab=text`](https://kimmyeongjun175.github.io/excelssak/?tab=text) | 📝 글 → 엑셀 | 카톡·메모 글을 표로 |
+
+모르는 값(`?tab=아무거나`)을 넣으면 기본 ‘엑셀 정리’ 탭이 열립니다.
+
 ---
 
 ## ✨ 1. 엑셀 정리 탭
 
 | 구분 | 기능 |
 |---|---|
-| 파일 | 드래그&드롭(화면 아무 곳에나) / 파일 선택 / **샘플 데이터로 체험** · **‘다른 파일’은 작업 중인 내용이 있으면 확인창**(`현재 작업 중인 내용을 지우고 다른 파일을 올릴까요?`) |
+| 파일 | 드래그&드롭(화면 아무 곳에나) / 파일 선택 / **샘플 데이터로 체험** · **‘다른 파일’은 작업 중인 내용이 있으면 확인창**(`현재 작업 중인 내용을 지우고 다른 파일을 올릴까요?`) · v19 **여러 파일 한꺼번에 선택·드래그&드롭 → 머리글 기준 자동 병합** (`원본 파일` 열 기본 ON · 토스트 “N개 파일 병합 완료 (총 M행)”) |
 | 읽기 | `.xlsx` · `.xls` · `.csv` / 여러 시트면 **시트 선택 드롭다운** / 한국어 CSV(**EUC-KR**) 자동 인코딩 감지 / UTF-8 BOM·UTF-16 |
 | 미리보기 | 표 미리보기(상위 50행), **전체 행 / 열 / 빈칸 수** 요약 카드 · v18: 칸을 **두 번 누르면(폰은 한 번 탭) 바로 수정** — `Enter` 저장 · `Esc` 취소 · 고친 칸/가로 계산 칸은 **노란색(`.cell-edited`)** · `Ctrl+Z` 연동 |
 | 단순 계산 | 숫자 열 → **합계 · 평균 · 최솟값 · 최댓값 · 개수(숫자) · 중앙값** (쉼표 숫자 문자열 + `320,000원`·`2회`·`5개`·`1명`·`30분`·`3일` 같은 한글 단위 문자열 인식) |
@@ -92,9 +114,9 @@
 | 📊 그룹별 요약 | 기준 열(+보조 기준 열)로 묶어 **건수·합계·평균·비중** 표를 즉시 생성, 합계 내림차순 → `.xlsx`/`.csv` 다운로드 (피벗 대체) — **기본 접힘 아코디언** |
 | 🔄 두 파일 비교 | 비교 파일 B 업로드 → A/B 기준 열 선택 → **공통 / A만 / B만** 건수·필터 보기 → 결과 `.xlsx`(시트 4장)/`.csv`. **`샘플 비교 파일 적용`**으로 바로 체험 (VLOOKUP 대체) — **기본 접힘 아코디언** |
 | 정리·편집 | 앞뒤 공백 일괄 제거 · 빈 행 삭제 · 오름/내림차순 정렬(빈칸은 맨 뒤) · 찾아 바꾸기(부분/정확) · 빈칸 채우기(0 / 직전값 / 직접 입력, 전체 열 또는 특정 열) |
-| ⚡ 내 작업 레시피 (v18) | 실제로 적용한 정리 단계(앞뒤 공백 제거 · 빈 행 삭제 · 중복 제거 · 전화번호/날짜 통일 · 가로 평균·합계 · 빈칸 채우기, **최대 5단계**)를 이름 붙여 **`💾 이 작업 저장`** → 다음 파일에서 **`▶ 한 번에 실행`** · `삭제` · **이 기기 안에만 저장(`localStorage` 키 `doc-helper-recipes-v1`)** · 실행 취소 1번으로 전체 되돌리기 |
+| ⚡ 내 작업 레시피 (v18~v19) | 실제로 적용한 정리 단계(앞뒤 공백 제거 · 빈 행 삭제 · 중복 제거 · 전화번호/날짜 통일 · 가로 평균·합계 · 빈칸 채우기, **최대 5단계**)를 이름 붙여 **`💾 이 작업 저장`** → 다음 파일에서 **`▶ 한 번에 실행`** · `삭제` · **이 기기 안에만 저장(`localStorage` 키 `doc-helper-recipes-v1`)** · 실행 취소 1번으로 전체 되돌리기 · v19 **업종별 원클릭 레시피 4개**(🛍️ 스마트스토어·주문 중복 정리 · 📦 송장번호 앞자리 0 복구 · 👥 고객 명단 깔끔 정리 · 🧮 월별 표 가로 합계·평균) 나란히 공존 |
 | 실행 취소 | **Undo 최대 30단계** (상단 바의 ↩ 1곳 · Ctrl+Z) — v17에서 중복 버튼 정리 · v18 인라인 수정·레시피 실행도 실행 취소 대상 |
-| 저장 | **`.xlsx`**(열 너비 자동, 시트 이름 유지) / **`.csv`**(UTF-8 BOM — 화면 안내 ‘엑셀에서 한글이 안 깨지게 저장합니다.’) / v18 **📋 엑셀에 바로 붙여넣기 (TSV 복사)** — 헤더+데이터를 탭 구분으로 클립보드 복사(`navigator.clipboard.writeText` + 구형 `execCommand` 폴백), 성공 토스트 “복사됐어요! 엑셀에서 Ctrl+V를 누르세요.”, CSV와 같은 수식 인젝션 방어 · 리포트 카드는 ‘🖼️ 보고용 그림 파일 저장’ |
+| 저장 | **`.xlsx`**(열 너비 자동, 시트 이름 유지 · v19 **2번째 시트 `정리_리포트` 자동 첨부** — 작업 일시 · 원본 파일명 · 행 수 · 제거된 중복·빈 행 · 수정된 칸 수 · ⚠️ 직접 확인 권장(애매한 건수) · 적용한 정리 단계, 체크박스 `정리_리포트 시트 포함` 기본 ON) / **`.csv`**(UTF-8 BOM — 화면 안내 ‘엑셀에서 한글이 안 깨지게 저장합니다.’) / v18 **📋 엑셀에 바로 붙여넣기 (TSV 복사)** — 헤더+데이터를 탭 구분으로 클립보드 복사(`navigator.clipboard.writeText` + 구형 `execCommand` 폴백), 성공 토스트 “복사됐어요! 엑셀에서 Ctrl+V를 누르세요.”, CSV와 같은 수식 인젝션 방어 · 리포트 카드는 ‘🖼️ 보고용 그림 파일 저장’ |
 | 화면 | 한국어 UI, 모바일·PC 반응형, **다크 모드 토글**(설정 저장) |
 
 ### 📮 스마트 주소 정규화 규칙
@@ -608,11 +630,26 @@ python3 -m http.server 8000
 
 ---
 
+## 🆕 v19 변경점 (실전 신뢰 · 다중 파일 병합 · 바이럴 준비 패키지, 2026-12-29)
+
+| # | 종류 | 수정 내용 |
+|---|---|---|
+| 1 | 📄 신뢰 | **결과 `.xlsx`에 `정리_리포트` 시트 자동 첨부(2번째 시트 · 기본 ON)** — 작업 일시 · 원본 파일명(다중 병합 시 전체 파일명 나열 + `원본 파일` 열 여부) · 원본/결과 행 수 · 제거된 중복 행 수 · 빈 행 제거 수 · 수정된 칸 수(공백·형식·찾아바꾸기·가로 계산·빈칸·인라인·앞자리 0 보호) · **⚠️ 직접 확인 권장(애매한 건수)** — 전화번호 형식 이상 / 날짜 이상 / 중복 의심을 억지로 추측하지 않고 “애매한 N건은 사람이 직접 확인하세요” + 노란색 표시 안내 · 적용한 정리 단계(레시피 로그). `정리_리포트 시트 포함` 체크 1개(기본 체크)로 끄기 가능 |
+| 2 | ⚡ 프리셋 | **업종별 원클릭 레시피 4개** — 🛍️ 스마트스토어·주문 중복 정리(공백→빈 행→중복→전화번호) · 📦 송장번호 앞자리 0 복구(공백→빈 행→텍스트 `@` 보호→전화번호) · 👥 고객 명단 깔끔 정리(공백→빈 행→전화번호→날짜→중복) · 🧮 월별 표 가로 합계·평균(공백→빈 행→숫자 열 자동 가로 계산). 실행 취소 1번으로 전체 원복 · 기존 저장 레시피(`doc-helper-recipes-v1`, 최대 20개)와 공존 |
+| 3 | 📚 병합 | **다중 파일 한꺼번에 병합 + 정리** — `input[type=file] multiple` + 여러 파일 드래그&드롭 · 머리글 기준 자동 정렬 병합(한쪽에만 있는 열도 합집합 보존 · 빈칸 처리) · `원본 파일` 열 자동 추가 체크(기본 ON · 예: `1월.xlsx`) · 토스트·배지 “N개 파일 병합 완료 (총 M행)” · 1개 파일은 기존과 100% 동일 · 병합 시 중복 비교에서 `원본 파일` 열 제외 |
+| 4 | 🔗 바이럴 | **`?tab=` 바로가기 주소**(`?tab=clean`·`dup`·`seller`·`academy`·`store`·`text`) · **📊 GA4 커스텀 이벤트 4개** — `file_upload`(단일/다중 · 탭 이름 · 파일 내용·파일명 절대 미전송) · `sample_load` · `download`(xlsx/csv · 탭) · `tsv_copy`. `typeof gtag === 'function'` 안전 호출(실패해도 앱 영향 0) |
+| 5 | 검증 | `test_v19_growth_pack.py` 신규(7 시나리오 + 전체 점검) · `qa-v19-growth-pack-report.md` · `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png` · `.github/workflows/qa.yml` v19 스텝 추가(**9개 스위트**) · `README.md`·`CHANGELOG.md` 갱신 · **`LICENSE` All Rights Reserved 그대로** |
+
+### ✅ v19 검증 (2026-12-29)
+
+- `test_v19_growth_pack.py` **7/7 시나리오 · 전체 점검 PASS** (openpyxl로 `정리_리포트` 2번째 시트 실제 값 · 텍스트 `@` 서식 · 병합 리포트 실측)
+- 기존 회귀 8종 + SEO 전부 PASS: `test_v18_killer_features.py` · `test_v17_4060_ux.py` · `test_v16_user_bugs.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_qa_40.py` · `test_ultra_15.py` · `check_seo_v12.py`
+- 결과 상세: `qa-v19-growth-pack-report.md` · 스크린샷 `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png`
 
 ---
 
 <details>
-<summary>📜 변경 이력 (v17 → v3) — 펼쳐 보기</summary>
+<summary>📜 변경 이력 (v18 → v3) — 펼쳐 보기</summary>
 
 ## 🆕 v18 변경점 (킬러 기능 4종 + 중복 안내 수정 + GitHub 상위권 패키지, 2026-12-29)
 
