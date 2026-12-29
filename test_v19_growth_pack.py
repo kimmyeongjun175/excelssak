@@ -912,8 +912,8 @@ def main():
                 readme = (BASE / "README.md").read_text(encoding="utf-8")
                 gcheck("README: 배지(QA·QA suites·version·License·Live Demo) 갱신(v20 이후 버전 배지도 허용)",
                        all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo"])
-                       and ("QA-9%20suites" in readme or "QA-11%20suites" in readme or "QA-12%20suites" in readme or "QA-13%20suites" in readme)
-                       and any(v in readme for v in ["version-v19", "version-v20", "version-v21", "version-v22"]), "")
+                       and ("QA-9%20suites" in readme or "QA-11%20suites" in readme or "QA-12%20suites" in readme or "QA-13%20suites" in readme or "QA-14%20suites" in readme)
+                       and any(v in readme for v in ["version-v19", "version-v20", "version-v21", "version-v22", "version-v23"]), "")
                 gcheck("README v19 기능 — 정리_리포트 시트 · 업종별 원클릭 레시피 4개 · 다중 파일 병합 · ?tab= 공유 링크표",
                        all(t in readme for t in ["정리_리포트", "스마트스토어·주문 중복 정리", "송장번호 앞자리 0 복구", "고객 명단 깔끔 정리", "월별 표 가로 합계·평균", "원본 파일", "?tab=clean", "?tab=seller", "?tab=store", "?tab=dup", "?tab=text", "?tab=academy"]), "")
                 gcheck("README 라이선스 섹션: All Rights Reserved · 무단 복제·재배포·상업적 이용 금지 · 향후 유료 기능 확장 권리 보호 문구",

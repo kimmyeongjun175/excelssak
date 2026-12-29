@@ -251,10 +251,10 @@ def sc02(page):
 def sc03(page):
     f = write_xlsx("v22_colformula.xlsx", [
         ["품목", "1월", "2월", "3월", "단가", "수량", "할인율"],
-        ["사과", 100, 200, 300, 1000, 2, "10%"],
-        ["배", 400, 500, 600, 2000, 3, "0%"],
-        ["포도", 700, 800, 900, 3000, 1, "15%"],
-    ], sheet="가로수식")
+        ["사과", 100, 200, 300, 1000, 2, 10],
+        ["배", 400, 500, 600, 2000, 3, 0],
+        ["포도", 700, 800, 900, 3000, 1, 15],
+    ], sheet="가로수식")  # v23: 텍스트 '10%' 할인율은 수식 정확도 가드로 평문 값만 저장 → 수식 검증은 토종 숫자 할인율로
     upload_single(page, f)
     # 1) 세로 합계·평균 행 먼저 추가 (요약 행이 있어도 가로 수식이 안 섞이는지)
     page.click("#colTotalsBtn"); page.wait_for_timeout(240)
@@ -320,14 +320,14 @@ def sc03(page):
     vv = [[c.value for c in r] for r in ws_v.iter_rows()]
     # 데이터 0행(포도, 엑셀 2행)
     r2 = fv[1]
-    check("data_only=False — 2행(포도, 정렬 후) 진짜 수식: H2=AVERAGE(B2,C2,D2) · I2=SUM(B2,C2,D2) · J2=E2*F2 · K2=IFERROR(I2/$I$4*100,0) · L2=할인 수식",
+    check("data_only=False — 2행(포도, 정렬 후) 진짜 수식: H2=AVERAGE(B2,C2,D2) · I2=SUM(B2,C2,D2) · J2=E2*F2 · K2=IFERROR(I2/SUM($I$2:$I$4)*100,0) · L2=할인 수식",
           r2[0] == "포도" and r2[7] == "=AVERAGE(B2,C2,D2)" and r2[8] == "=SUM(B2,C2,D2)"
-          and r2[9] == "=E2*F2" and r2[10] == "=IFERROR(I2/$I$4*100,0)"
+          and r2[9] == "=E2*F2" and r2[10] == "=IFERROR(I2/SUM($I$2:$I$4)*100,0)"
           and r2[11] == "=IFERROR(J2*(1-IF(G2<1,G2*100,G2)/100),J2)",
           {"row2": r2})
-    check("정렬 후 행 인덱스 정합성 — 사과는 엑셀 4행: H4=AVERAGE(B4,C4,D4) · I4=SUM(B4,C4,D4) · J4=E4*F4 · K4=IFERROR(I4/$I$4*100,0)",
+    check("정렬 후 행 인덱스 정합성 — 사과는 엑셀 4행: H4=AVERAGE(B4,C4,D4) · I4=SUM(B4,C4,D4) · J4=E4*F4 · K4=IFERROR(I4/SUM($I$2:$I$4)*100,0)",
           fv[3][0] == "사과" and fv[3][7] == "=AVERAGE(B4,C4,D4)" and fv[3][8] == "=SUM(B4,C4,D4)"
-          and fv[3][9] == "=E4*F4" and fv[3][10] == "=IFERROR(I4/$I$4*100,0)", {"row4": fv[3]})
+          and fv[3][9] == "=E4*F4" and fv[3][10] == "=IFERROR(I4/SUM($I$2:$I$4)*100,0)", {"row4": fv[3]})
     check("data_only=True(캐시 값) — 2행(포도) 800 · 2400 · 3000 · 53.33 · 2550 · 3행(배) 500 · 1500 · 6000 · 33.33 · 6000 · 4행(사과) 200 · 600 · 2000 · 13.33 · 1800",
           vv[1][7:12] == [800, 2400, 3000, 53.33, 2550] and vv[2][7:12] == [500, 1500, 6000, 33.33, 6000]
           and vv[3][7:12] == [200, 600, 2000, 13.33, 1800],
@@ -336,7 +336,7 @@ def sc03(page):
     check("sheet XML — <f>AVERAGE(B2,C2,D2)</f><v>800</v> · <f>E2*F2</f><v>3000</v> · <f>IFERROR(I2/$I$4*100,0)</f><v>53.33</v> 동시 기록",
           bool(re.search(r'<c r="H2"[^>]*><f>AVERAGE\(B2,C2,D2\)</f><v>800</v></c>', xml))
           and bool(re.search(r'<c r="J2"[^>]*><f>E2\*F2</f><v>3000</v></c>', xml))
-          and bool(re.search(r'<c r="K2"[^>]*><f>IFERROR\(I2/\$I\$4\*100,0\)</f><v>53\.33</v></c>', xml)),
+          and bool(re.search(r'<c r="K2"[^>]*><f>IFERROR\(I2/SUM\(\$I\$2:\$I\$4\)\*100,0\)</f><v>53\.33</v></c>', xml)),
           xml[xml.find('r="J2"') - 20: xml.find('r="J2"') + 120])
     check("세로 요약 수식도 유지 — 📊 합계 행(5행) B5=SUM(B2:B4)·F5=SUM(F2:F4) · 📊 평균 행(6행) B6=AVERAGE(B2:B4) (데이터 범위는 요약 행 위까지 · 나중에 추가된 빈 열 H~L은 수식 없음)",
           fv[4][0] == "📊 합계" and fv[4][1] == "=SUM(B2:B4)" and fv[4][5] == "=SUM(F2:F4)"
@@ -569,14 +569,14 @@ def sc06(page):
           and "TAB_ALIASES" in src and "?tab=" in src, "")
     check("v22 기능 코드 실재 — xlApplyColFormulas · formulaCols · xlFix1904Btn · xlShareSummaryBtn · xlLargeSkipWarning · looksLikeHtmlTable · result_share_copy",
           all(t in src for t in ["xlApplyColFormulas", "formulaCols", "xlFix1904Btn", "xlShareSummaryBtn", "xlLargeSkipWarning", "looksLikeHtmlTable", "result_share_copy"]), "")
-    check("README — 배지 version-v22 · QA-13%20suites · v22 변경점·검증 섹션 · 기존 핵심 문구 유지",
-          "version-v22" in readme and "QA-13%20suites" in readme and "v22" in readme
+    check("README — 배지 version-v22/v23 · QA-13/14%20suites · v22 변경점·검증 섹션 · 기존 핵심 문구 유지",
+          ("version-v22" in readme or "version-v23" in readme) and ("QA-13%20suites" in readme or "QA-14%20suites" in readme) and "v22" in readme
           and all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo", "assets/demo-excelssak.gif"]), "")
     check("CHANGELOG — '## v22' 최신 항목 + v21·v1 이력 유지 + All Rights Reserved 문구",
           "## v22" in changelog and "## v21" in changelog and "## v1 " in changelog and "All Rights Reserved" in changelog, "")
     steps = re.findall(r"run:\s*python\s+(test_\w+\.py)", yml)
-    check("qa.yml — test_v22_boss_pack.py 스텝 추가 · 총 13개 스위트 실행",
-          "python test_v22_boss_pack.py" in yml and len(steps) == 13 and "test_v21_formula_pack.py" in steps,
+    check("qa.yml — test_v22_boss_pack.py 스텝 추가 · 총 13개 이상 스위트 실행(v23에서 14개)",
+          "python test_v22_boss_pack.py" in yml and len(steps) in (13, 14) and "test_v21_formula_pack.py" in steps,
           {"count": len(steps), "steps": steps})
 
 

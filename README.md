@@ -3,14 +3,22 @@
 **엑셀·CSV 파일을 브라우저 안에서만 정리·계산하는 무료 웹 도구** — 업로드한 파일은 서버로 전송되지 않습니다(서버 전송 0%).
 
 [![QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml/badge.svg)](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml)
-[![QA suites](https://img.shields.io/badge/QA-13%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
-[![Version](https://img.shields.io/badge/version-v22-0F766E.svg)](CHANGELOG.md)
+[![QA suites](https://img.shields.io/badge/QA-14%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
+[![Version](https://img.shields.io/badge/version-v23-0F766E.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-C81E1E.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-kimmyeongjun175.github.io%2Fexcelssak-0F766E.svg)](https://kimmyeongjun175.github.io/excelssak/)
 
 [![엑셀싹 3초 데모 — 샘플 불러오기 → 가로 합계·평균 → 표에서 바로 고치기 → 카톡 한 줄 3명 분리 → 엑셀에 바로 붙여넣기](assets/demo-excelssak.gif)](https://kimmyeongjun175.github.io/excelssak/)
 
 ### [▶ 라이브 데모에서 바로 써보기](https://kimmyeongjun175.github.io/excelssak/) — 설치·회원가입·결제 0원
+
+| 🚀 v23 최종본 — 합동 극악 감사(B1~B9) 수정 | 한 줄 설명 |
+|---|---|
+| 🧮 **수식 정확도 가드 + 비중 분모 SUM 교정** | 원본에 텍스트 숫자(`3만5천원`·`10%`)·중간 요약 행이 섞이면 Excel 재계산과 달라지는 셀은 **수식 대신 평문 값**으로 저장(다운로드 토스트에 `텍스트 숫자 N칸` 안내) · 비중 수식 분모를 `$I$4`(마지막 행 값) → **`SUM($I$2:$I$4)`**로 교정 |
+| 💾 **CSV·TSV 음수 숫자 보존** | `-5000`·`-0.5` 같은 진짜 음수 숫자가 `'-5000` 아포스트로피 없이 그대로 저장(Excel SUM 0 나오던 버그) · 문자열 `'-3`·`-2+3`·`=1+1` 등 수식성 값 방어는 유지 |
+| 🔢 **소수 3자리 1000배 버그 수정** | `0.500`→**0.5** · `12.345`→12.345 (`1.234.567` 같은 점 2개 이상만 유럽식 천단위) · `-0` 정규화 · `−5,000`(U+2212) · `3백원`·`1억2천3백` 지원 |
+| 📊 **📊 없는 일반 합계·평균 행 차단** | `합계`·`총계`·`소계`·`평균` 행을 단순계산·피벗·가로/열 계산·정렬·세로 합계·수식에서 제외(이중 합산 14,000 → **6,000**) · 업로드 안내 · 라벨을 바꾸면 데이터로 복귀 |
+| 🔄 **중복 삭제 후 비중 캐시 자동 갱신** | 행이 줄면 비중(%) 값도 새 합계로 재계산(20/20/40 → **25/25/50**) · Mac(1904) 폴백 보정이 **글자 날짜는 유지** · 깨진 인코딩 `.txt`는 조용히 올리지 않고 오류 안내 |
 
 | 🚀 v22 음수 한글·피벗 차단·가로 수식·공유 카드 | 한 줄 설명 |
 |---|---|
@@ -52,7 +60,7 @@
 
 [🌐 라이브 데모](https://kimmyeongjun175.github.io/excelssak/) · [📮 이슈·문의](https://github.com/kimmyeongjun175/excelssak/issues) · [📄 LICENSE](LICENSE) · [📝 CHANGELOG](CHANGELOG.md) · [🤝 CONTRIBUTING](CONTRIBUTING.md)
 
-![엑셀싹 v22 가로 계산 수식 대표 화면](preview-v22-formula.png)
+![엑셀싹 v23 최종본 대표 화면](preview-v23-pc.png)
 
 ### 문제 → 해결 → 검증 (3줄 요약)
 
@@ -87,7 +95,7 @@
 - `README.md` · `LICENSE` · `CHANGELOG.md` · `CONTRIBUTING.md` · `assets/demo-excelssak.gif` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-v16-row-avg.png` · `preview-v16-multiline*.png` · `preview-v17-row-avg.png` · `preview-v17-multiline-mobile.png` · `preview-v18-recipe-inline.png` · `preview-v18-missing-filter.png` · `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png` · `preview-live-pages.png`
 - 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py`
 - 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md` · `qa-v16-user-bugs-report.md` · `qa-v17-4060-ux-report.md` · `qa-v18-killer-features-report.md`
-- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 13개 스위트)
+- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 14개 스위트)
 - 오픈소스 관리: `.github/ISSUE_TEMPLATE/bug_report.md` · `.github/ISSUE_TEMPLATE/feature_request.md` · `.github/PULL_REQUEST_TEMPLATE.md`
 
 > 임시/프롬프트/백업 파일(`_*.txt`, `_*.py`, `review-*.md`, `ideas-*.md`, `advice-*.md`, 구버전 `preview-v3~v10*.png`, 캡처 스크립트)은 저장소에 올리지 않습니다.
@@ -653,6 +661,28 @@ python3 -m http.server 8000
 - 테스트 후 서버 종료
 
 ---
+
+## 🆕 v23 변경점 (합동 극악 감사 B1~B9 수정 최종본, 2026-12-30)
+
+> 자체 극악 감사 `audit-self-v22.md` + 제미나이 사장님 재심사(74/100 · 거품 제거) 결과에서 실제 재현된 버그만 고쳤습니다. `LICENSE = All Rights Reserved` 유지.
+
+| # | 항목 | 내용 |
+|---|---|---|
+| 1 | B1+B9 수식 정확도 | `xlExcelNumericCell`·`xlExcelRateCell`·`xlSummaryRowsAtBottom`·`xlColumnFormulaSafe`·`xlRowFormulaSafe` — 참조 셀이 Excel 토종 숫자(또는 빈칸/비숫자)일 때만 `<f>` 기록 · 텍스트 숫자·텍스트 %·중간 요약 행은 평문 값 + 토스트 `텍스트 숫자 N칸은 수식 대신 값으로 저장` · 비중 수식 `IFERROR(X2/SUM($X$2:$X$N)*100,0)`로 교정(마지막 행 값 분모 버그) |
+| 2 | B2 CSV/TSV 음수 | `toCsvText`·`toTsvText`에서 `typeof cell === 'number'`는 아포스트로피 없이 그대로 · 문자열 `= + - @` 방어 유지 |
+| 3 | B3+B8 parseIntLike | 점만 있는 유럽식 천단위는 점 2개 이상(`{2,}`)만 인정 → `0.500`→0.5 · `1.234`→1.234 · `-0`→0 · U+2212 마이너스 · 백 단위(`3백원`·`1억2천3백`·`2만5천3백원`) |
+| 4 | B4 일반 요약 행 | `plainSummaryKind(row)`(📊 `isSummaryRow`는 그대로) — `합계·총계·소계·총합계·합계금액·평균·평균값·총평균` 행을 단순계산·피벗·가로/열 계산·중복·정렬·세로 합계·요약 수식·공유 문구에서 제외 + 업로드 안내 · 중간 `소계` 행은 값 유지 · 맨 아래 일반 합계 행은 `=SUM(B2:B4)` 수식 |
+| 5 | B5 비중 캐시 자동 갱신 | `xlRefreshShareColumns()` — 중복 삭제·행 변경 뒤 share 열 캐시를 새 합계로 재계산 · `xlDeleteDups`에서도 호출 · 실행 취소 복원 |
+| 6 | B6 1904 혼종 보호 | `applySheetAoa`가 원본 글자 날짜 칸을 `_textDateCells`로 추적(정렬·삭제 리맵) · 폴백 0.18.5 보정 버튼은 진짜 날짜 셀에서 온 칸만 +1462일, 글자는 유지 + 안내 |
+| 7 | B7 깨진 `.txt` | `textLooksGarbled`(U+FFFD·제어문자·사용자정의영역 3% 초과) → 오류 토스트 + 안내 배너, 깨진 글을 주문 1건으로 올리지 않음 |
+| 8 | 부수 수정 | 다중 병합 중 건너뛴 빈 행을 `origRows`·`blankRemoved`에 반영(#46) · 공유 요약 `dataRows` 일반 합계 행 제외(#50) |
+
+### ✅ v23 검증 (2026-12-30)
+
+- `test_v23_final_audit.py` **8/8 시나리오 · 전체 체크 PASS** — B1~B9 실측 + 회귀(SheetJS 0.18.5 폴백 경로 포함)
+- 기존 회귀 13종(v22·v21·v20·evil10·growth·v18·v17·v16·Text2Excel 3종·QA40·Ultra15) + SEO(`check_seo_v12.py`) 전부 PASS — `test_v22_boss_pack.py` #03은 v23 수식 교정(SUM 분모·토종 숫자 할인율)에 맞춰 기대값 갱신
+- 결과 상세: `qa-v23-final-audit-report.md` · `audit-self-v22.md` · `review-gemini-v22-ceo.md` · 스크린샷 `preview-v23-pc.png` · `preview-v23-mobile.png`
+- `LICENSE`는 **All Rights Reserved** 그대로 유지.
 
 ## 🆕 v22 변경점 (음수 한글·피벗 차단·가로 수식·공유 카드, 2026-12-30)
 
