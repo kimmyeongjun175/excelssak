@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   qa:
-    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화 + v18 킬러 기능 + v19 성장 패키지)
+    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화 + v18 킬러 기능 + v19 성장 패키지 + v19 사악한 함정 10 + v20 사장님 TOP5·함정20)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -56,3 +56,9 @@ jobs:
 
       - name: v19 Growth Pack — 정리_리포트 시트 + 업종별 원클릭 프리셋 4개 + 다중 파일 병합 + ?tab=·GA4 이벤트
         run: python test_v19_growth_pack.py
+
+      - name: v19 Evil 10 — 사악한 함정 10개 (머리글 동의어·₩ 통화·17자리 정밀도·\n=EVIL()·5,000행)
+        run: python test_v19_evil_10.py
+
+      - name: v20 CEO Pack — ₩·회계음수·% 파싱 + 열 계산기(×·%·할인율) + 가로 블랙리스트 + 세로 합계 행 + 함정 #11~#20
+        run: python test_v20_ceo_pack.py
