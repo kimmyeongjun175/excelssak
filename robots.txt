@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kimmyeongjun175.github.io/excelssak/sitemap.xml
