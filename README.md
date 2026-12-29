@@ -11,14 +11,14 @@
 
 - **문제** — 소규모 셀러·학원(PT)·매장 사장님은 주문서·출결·출퇴근 파일을 매달 엑셀로 다시 정리하고, 입금 매칭·급여 계산에서 실수하기 쉽습니다. 사내 자동화 도구는 설치·계정·서버 비용과 개인정보(주소·전화·급여) 업로드 부담이 커서 소상공인이 쓰기 어렵습니다.
 - **해결** — 단일 `index.html` 하나로 **5개 탭(🧹 엑셀 정리 · 📦 셀러 주문통합·마진 · 🏫 학원·PT 청구·미납 · 🏪 매장 재고·발주·급여 · 📝 글 → 엑셀)**을 제공합니다. 회원가입·설치·서버 없이 파일이 이 기기 안에서만 처리되고(클라이언트 사이드), GitHub Pages 무료 주소에서 바로 열립니다.
-- **검증** — **회귀 675 + 극악 53 + 전체 점검 20 = 748** 체크 통과 + **v13 `📝 글 → 엑셀` 함정 20/20 시나리오 · 세부 231/231 · 전체 점검 25/25** (`qa-text2excel-20-report.md`) + **v14 통합패치·`.txt` 업로드 19/19 시나리오 · 세부 249/249 · 전체 점검 10/10** (`qa-text2excel-v14-report.md`) + **v15 극악 함정 15/15 시나리오 · 세부 142/142 · 전체 점검 9/9** (`qa-text2excel-extreme-report.md`). GitHub Actions(`.github/workflows/qa.yml`)에서 push/PR마다 `test_qa_40.py`·`test_ultra_15.py`·`test_text2excel_20.py`·`test_text2excel_v14.py`·`test_text2excel_extreme.py`를 자동 실행합니다.
+- **검증** — **회귀 675 + 극악 53 + 전체 점검 20 = 748** 체크 통과 + **v13 `📝 글 → 엑셀` 함정 20/20 시나리오 · 세부 231/231 · 전체 점검 25/25** (`qa-text2excel-20-report.md`) + **v14 통합패치·`.txt` 업로드 19/19 시나리오 · 세부 249/249 · 전체 점검 10/10** (`qa-text2excel-v14-report.md`) + **v15 극악 함정 15/15 시나리오 · 세부 142/142 · 전체 점검 9/9** (`qa-text2excel-extreme-report.md`) + **v16 실전 사용자 버그 10/10 시나리오 · 세부 116/116 · 전체 점검 10/10** (`qa-v16-user-bugs-report.md`). GitHub Actions(`.github/workflows/qa.yml`)에서 push/PR마다 `test_qa_40.py`·`test_ultra_15.py`·`test_text2excel_20.py`·`test_text2excel_v14.py`·`test_text2excel_extreme.py`·`test_v16_user_bugs.py`를 자동 실행합니다.
 
 | 항목 | 값 |
 |---|---|
 | 🌐 라이브 | **https://kimmyeongjun175.github.io/excelssak/** |
 | 📁 저장소 | https://github.com/kimmyeongjun175/excelssak (Public) |
 | ✅ 자동 테스트 | [GitHub Actions QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml) |
-| 📮 문의·오류 제보 | https://github.com/kimmyeongjun175/excelssak/issues |
+| 📮 문의·오류 제보 | mydb75@gmail.com · https://github.com/kimmyeongjun175/excelssak/issues |
 | 📄 라이선스 | `LICENSE` (무단 복제·재배포 금지) |
 
 > 구 이름 `엑셀 정리 도우미` → v7부터 **`🧹 엑셀싹`**. **참고용 데모**입니다 — 세무·급여 신고 전에는 반드시 공식 자료와 원본 명세로 재확인하세요.
@@ -33,9 +33,9 @@
 ### 저장소 파일 구성
 
 - `index.html` — 앱 전체(단일 파일, 모든 기능 포함)
-- `README.md` · `LICENSE` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-live-pages.png`
-- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py`
-- 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md`
+- `README.md` · `LICENSE` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-v16-row-avg.png` · `preview-v16-multiline*.png` · `preview-live-pages.png`
+- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py`
+- 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md` · `qa-v16-user-bugs-report.md`
 - 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`)
 
 > 임시/프롬프트/백업 파일(`_*.txt`, `_*.py`, `review-*.md`, `ideas-*.md`, `advice-*.md`, 구버전 `preview-v3~v10*.png`, 캡처 스크립트)은 저장소에 올리지 않습니다.
@@ -64,6 +64,7 @@
 | 읽기 | `.xlsx` · `.xls` · `.csv` / 여러 시트면 **시트 선택 드롭다운** / 한국어 CSV(**EUC-KR**) 자동 인코딩 감지 / UTF-8 BOM·UTF-16 |
 | 미리보기 | 표 미리보기(상위 50행), **전체 행 / 열 / 빈칸 수** 요약 카드 |
 | 단순 계산 | 숫자 열 → **합계 · 평균 · 최솟값 · 최댓값 · 개수(숫자) · 중앙값** (쉼표 숫자 문자열 + `320,000원`·`2회`·`5개`·`1명`·`30분`·`3일` 같은 한글 단위 문자열 인식) |
+| 📐 가로(행별) 합계·평균 (v16) | 체크한 **숫자 열을 가로로** 더하거나 평균 내어 **비어 있는 ‘평균’·‘합계’ 열(없으면 새 열)**에 채움 · 숫자 열 자동 체크(텍스트·0만 있는 열 제외) · 평균 기본 ON / 합계 선택 · 소수점(자동/정수/1자리/2자리) · 빈칸은 평균 분모 제외·0은 실제 0(옵션) · **Ctrl+Z 실행 취소** |
 | 중복 | **전체 행 / 선택한 열 / 📮 스마트 주소** 3가지 기준 → 건수·묶음 목록 + 노란색 하이라이트 + **중복 행 삭제**(묶음의 첫 행만 유지) |
 | 📮 스마트 주소 | 표기가 달라도 같은 주소로 묶음 (`경기도 시흥시 배곧동 123-4, 101호` = `경기 시흥시 배곧동 123-4 101호`) — 광역지자체 통일, 앞 5자리 우편번호(`06236` · `[06236]`) 제거, 쉼표·괄호 부가설명·특수문자·연속 공백 제거 |
 | 📱 형식 통일 | 고른 열의 전화번호를 `010-1234-5678`(휴대폰·서울·지역번호, `+82` 포함), 날짜를 `YYYY-MM-DD`(`2026.12.28` · `2026/12/28` · `2026년 12월 28일` · `26-12-28` · 엑셀 시리얼 숫자)로 일괄 변환 |
@@ -278,7 +279,8 @@
   - 카톡 `[김철수] [오전 9:12] …` · `김철수 오후 2:30` 보낸사람 형식은 타임스탬프를 지우고 보낸사람을 이름으로 사용. 빈 줄·구분선(`---`)·날짜 구분선 줄은 건수에서 제외.
 - **미리보기 표 + KPI(건수·금액 합계·전화번호 인식·주소 인식)** + `.xlsx` / `.csv` 다운로드 (기존 CSV 수식 인젝션 방어·앞자리 `0` 보존 `@` 서식 재사용, `=`/`+`/`@`로 시작하는 셀은 XLSX에서도 텍스트 서식 `@` 고정).
 - **정직 안내**: `※ 사진·자유로운 줄글 AI 변환이 아니라, 명단·주문 목록처럼 패턴 있는 텍스트를 칸별로 자동 정리합니다.`
-- **한계**: 한 줄 = 한 건 가정, 짧은 날짜 `12.29` 점 표기는 소수점 금액과 충돌해 날짜로 보지 않음, 해외 주소는 주소 칸이 아닌 메모로 갈 수 있음, HTML 태그의 `/`는 구분자로 처리되어 표에서 일부 끊겨 보일 수 있음(실행은 escape로 차단).
+- **한줄 다중 인원 자동 분리 (v16)**: 한 줄에 휴대폰·이메일이 **2개 이상**이면 두 번째 연락처 바로 앞의 이름 토큰(`이영희`, `50000박지민`, `10000원이영희` 포함) 앞에서 자동으로 줄을 나누고 `#textDetectNote`에 `한 줄에 여러 명을 붙여 쓴 곳을 자동으로 N건으로 나눴어요.` 안내. 카톡 형식·연락처 1개 줄·같은 사람 연락처 2개는 그대로 둠.
+- **한계**: 한 줄 = 한 건 가정(연락처가 없는 여러 명은 분리 안 함), 짧은 날짜 `12.29` 점 표기는 소수점 금액과 충돌해 날짜로 보지 않음, 해외 주소는 주소 칸이 아닌 메모로 갈 수 있음, HTML 태그의 `/`는 구분자로 처리되어 표에서 일부 끊겨 보일 수 있음(실행은 escape로 차단).
 - **검증**: `test_text2excel_20.py` — 함정 20개(카톡 타임스탬프, 붙여 쓴 번호, `+82`, 한국식 금액, 2·4자 이름, 키-값 다중줄, 혼합 구분자, CSV 인젝션, XSS, 동명이인, 긴 도로명 주소, 빈 줄·구분선, 영문 이름+해외 이메일, 전각 숫자, 날짜 다양, 수량/금액, 전화번호 없는 줄, 주소만 있는 줄, 500줄 성능<1초, 모바일 390px 가로 스크롤 0 + `.xlsx` 앞자리 0 보존) → **결과는 `qa-text2excel-20-report.md`**.
 
 ---
@@ -291,7 +293,7 @@
 - **CDN 출처 · 보안 메모 (v8)**: 1순위 `https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js`(SheetJS 공식 CDN, 최신 안정 0.20.3) · 백업 ① `https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js` · 백업 ② `https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js`. 세 파일 모두 2026-12-29에 실제로 내려받아 **sha384 해시를 계산해 확인**한 `integrity`(SRI)와 `crossOrigin='anonymous'`를 붙였습니다(추측 해시 아님). 0.20.3은 공식 CDN에만 있고 cdnjs·unpkg·jsdelivr에는 404라, 공식 CDN 장애 시에만 구버전 0.18.5로 자동 폴백하고 README·화면에는 그 사실을 숨기지 않았습니다. 사내망에서 CDN을 막는다면 공식 다운로드를 같은 폴더에 두고 `SHEETJS_URLS`를 교체하세요. **공개 사이트의 HTML 소스는 누구나 볼 수 있으므로** 저장소를 Private으로 바꿔도 `index.html` 안의 설정·주석·기본값은 공개로 간주하세요(비밀번호·API 키·개인정보를 넣지 않음).
 - 파일 내용은 저장하지 않습니다. **설정값만** 이 브라우저의 `localStorage`(`doc-helper-settings-v1` 키)에 저장되고, 같은 기기·같은 브라우저에서만 불러옵니다(서버 전송 없음). 언제든 각 탭의 **설정 초기화** 버튼으로 지울 수 있고, **설정 백업**(JSON 파일 다운로드) · **설정 복원**(JSON 파일 선택)으로 직접 백업·이동도 할 수 있습니다(파일은 내려받기/선택 시에만 로컬에서 읽고 전송하지 않음).
 - 문자 발송은 **발송 목록을 만드는 데까지만** 합니다(실제 발송은 알리고·뿌리오 등에 업로드). 은행·쇼핑몰 계정 연동도 없습니다.
-- 페이지 하단 푸터에 `업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 통계용 익명 GA4만 사용) · 법적/세무 참고용(최종 신고·급여 지급 전 재확인 권장) · 문의/오류 제보: 개발자 연락처 추후 안내 (참고용 데모)`를 고정 표시합니다. (v8에서 미생성 저장소를 가리키던 GitHub Issues 링크를 제거하고, 임의 이메일을 지어내지 않은 `참고용 데모` 안내로 바꿨습니다. 저장소·README 문의는 [GitHub Issues](https://github.com/kimmyeongjun175/excelssak/issues)로 받습니다.)
+- 페이지 하단 푸터에 `업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 통계용 익명 GA4만 사용) · 법적/세무 참고용(최종 신고·급여 지급 전 재확인 권장) · 문의/오류 제보: mydb75@gmail.com · GitHub Issues`를 고정 표시합니다. (v16에서 사용자 지시로 `mydb75@gmail.com` mailto 링크와 [GitHub Issues](https://github.com/kimmyeongjun175/excelssak/issues) 링크를 나란히 배치하고, ‘개발자 연락처 추후 안내 (참고용 데모)’ 문구는 삭제했습니다.)
 
 
 ---
@@ -446,8 +448,21 @@ python3 -m http.server 8000
 | **`preview-v14-text2excel-mobile.png`** | **v14 모바일 390px** — `.txt` 드롭존·파일 안내 줄·범용 스크롤 힌트(‘표를 옆으로 밀면 나머지 칸이 보여요.’) |
 | **`preview-v15-text2excel.png`** | **v15 📝 글 → 엑셀 탭** — 카톡 휴대폰 내보내기 `.txt`(답장 제외·우편번호·1/2팩·×5=총액·취소 표시·+1개) 정리 결과 4건 (데스크톱 1440px) |
 | **`preview-v15-text2excel-mobile.png`** | **v15 모바일 390px** — 같은 v15 샘플 `.txt` 결과·가로 스크롤 0 |
+| **`preview-v16-row-avg.png`** | **v16 엑셀 정리 탭** — 사용자 사진 시트에 가로(행별) 평균·합계 적용: 빈 ‘평균’ 열(E) 자동 채움 + 새 ‘합계’ 열(F) (데스크톱 1440px) |
+| **`preview-v16-multiline.png`** | **v16 글 → 엑셀 탭** — 사용자 실제 입력(한 줄에 3명 붙여 씀 + 최수연)이 자동으로 4건으로 분리된 결과 (데스크톱 1440px) |
+| **`preview-v16-multiline-mobile.png`** | **v16 모바일 390px** — 같은 입력 4건 분리·가로 스크롤 0 |
 
 > ※ v3~v6 검증 기록은 당시 기본값(시급 10,320원·3.3%·유사매칭 자동 완납) 기준입니다. v8에서 2027년 기준(시급 10,700원·4대보험 9.99% 기본)과 ‘확인 대기 → [승인→완납]’ 방식으로 바뀌었고, 테스트 기대값도 v8 동작에 맞춰 갱신했습니다.
+
+### 검증 기록 (v16 · 2026-12-29)
+
+- 실행: `cd work/doc-helper-web && python3 test_v16_user_bugs.py` (임시 `http.server` 8801 → Playwright + Chromium headless → 종료 시 포트 닫힘 확인)
+- **시나리오 10/10 PASS · 세부 체크 116/116 · 전체 점검 10/10** — 상세 결과는 `qa-v16-user-bugs-report.md`
+- **문제 1 — 가로(행별) 평균·합계**: 사용자 사진 시트(`A열·어제 입장·오늘 입장객·D열·평균`)에서 텍스트 열·0만 있는 D열·빈 평균 열은 자동 미체크, `어제 입장`·`오늘 입장객`만 체크 → 빈 ‘평균’ 열(E열)에 `41 · 32.5 · 21.5 · 27.5 · 38` 자동 채움. 합계 체크 시 새 ‘합계’ 열(F열) 추가, 소수점(자동/정수/1·2자리), 빈칸은 평균 분모 제외·0은 실제 0(끄면 제외), 빈 ‘합계’ 헤더 열 자동 타깃 vs ‘항상 새 열로 추가’, 미리보기·`.xlsx`/`.csv` 반영, 실행 취소 버튼 + **Ctrl+Z**(입력칸 타이핑 중에는 미개입)
+- **문제 2 — 한 줄 다중 인원 자동 분리**: 사용자 실제 입력(IMG_5536)이 정확히 **4건**(김철수·이영희·박지민·최수연)으로 분리 — `50000박지민`의 `50000`은 2행에 남고 `박지민`부터 3행, 3행 수량 `2`, 4행 날짜 `2026-12-29`·주소 `서울 마포구 홍익로 12 3층` → 합계 115,000원. 카톡 형식·휴대폰 카톡 내보내기·연락처 1개 줄·같은 사람 연락처 2개·키-값 주문자/받는분은 분리 안 함(회귀)
+- **사용자 지시 2건**: 푸터 `문의/오류 제보: mydb75@gmail.com · GitHub Issues`(mailto · issues 링크, 기존 문구 삭제) · FAQ 3번·JSON-LD `FAQPage` 3번에 `카톡·메모 글 엑셀 변환(.txt 포함)` 동시 추가 · GA4 `G-91T2HVEFFX`·canonical·robots·sitemap 보존
+- 회귀: `test_text2excel_extreme.py` **15/15** · `test_text2excel_v14.py` **19/19** · `test_text2excel_20.py` **20/20** · `test_qa_40.py` **40/40** · `test_ultra_15.py` **15/15 + 전체 점검 20/20** · `check_seo_v12.py` PASS · 모바일 390px 가로 스크롤 0 · 콘솔 오류 0 · pageerror 0
+- 스크린샷: `preview-v16-row-avg.png` · `preview-v16-multiline.png` · `preview-v16-multiline-mobile.png`
 
 ### 검증 기록 (v15 · 2026-12-29)
 
@@ -558,7 +573,23 @@ python3 -m http.server 8000
 ---
 
 <details>
-<summary>📜 변경 이력 (v12 → v3) — 펼쳐 보기</summary>
+<summary>📜 변경 이력 (v15 → v3) — 펼쳐 보기</summary>
+
+## 🆕 v16 변경점 (실전 사용자 버그 2건 — 가로(행별) 평균·합계 열 추가 + 한 줄 다중 인원 자동 분리, 2026-12-29)
+
+| # | 종류 | 수정 내용 |
+|---|---|---|
+| 1 | 새 기능 | **📐 가로(행별) 합계·평균 열 추가** (`엑셀 정리` 탭 ‘단순 계산’ 카드 아래) — 체크한 숫자 열을 가로로 계산해 **비어 있는 ‘평균’·‘합계’ 헤더 열(없으면 새 열)**에 채움. 숫자 데이터 열 자동 체크(텍스트·0만 있는 열·평균/합계 헤더 제외) · 평균 기본 ON / 합계 선택 · 소수점(자동/정수/1·2자리) · 빈칸은 평균 분모 제외·0은 실제 0(체크 해제 시 제외) · 자동/항상 새 열 타깃 안내 · 미리보기·`.xlsx`/`.csv` 즉시 반영 · 실행 취소 + **Ctrl+Z/Cmd+Z** |
+| 2 | 버그 수정 | **한 줄에 여러 명 붙여 쓴 글 자동 분리** (`📝 글 → 엑셀` 탭) — 줄 안에 휴대폰·이메일이 2개 이상이면 두 번째 연락처 바로 앞 이름 토큰(`이영희`·`50000박지민`·`10000원이영희`·쉼표 구분) 앞에서 분리. 사용자 실제 입력이 4건으로 정리(이름·전화·주소·금액·수량·날짜·이메일). 카톡 형식·키-값 줄·연락처 1개 줄·같은 사람 연락처 2개는 그대로. `#textDetectNote`에 `한 줄에 여러 명을 붙여 쓴 곳을 자동으로 N건으로 나눴어요.` 표시 |
+| 3 | 사용자 지시 | 푸터 문의/오류 제보를 **`mydb75@gmail.com`(mailto) · `GitHub Issues`** 링크로 교체(‘개발자 연락처 추후 안내 (참고용 데모)’ 삭제) · FAQ 3번 화면 문구와 JSON-LD `FAQPage` 3번에 **`카톡·메모 글 엑셀 변환(.txt 포함)`** 동시 추가 |
+| 4 | 검증 | `test_v16_user_bugs.py` 신규(10 시나리오 · 116 체크 · 전체 점검 10) · `qa-v16-user-bugs-report.md` · `preview-v16-row-avg.png` · `preview-v16-multiline.png` · `preview-v16-multiline-mobile.png` · `.github/workflows/qa.yml`에 v16 스텝 추가 · 기존 회귀 6종 전부 PASS |
+
+### ✅ v16 검증 (2026-12-29)
+
+- `test_v16_user_bugs.py` **10/10 시나리오 · 세부 116/116 · 전체 점검 10/10 PASS** · `test_text2excel_extreme.py` **15/15** · `test_text2excel_v14.py` **19/19** · `test_text2excel_20.py` **20/20** · `test_qa_40.py` **40/40** · `test_ultra_15.py` **15/15 + 전체 점검 20/20** · `check_seo_v12.py` PASS · 콘솔 오류 0 · pageerror 0 · 모바일 390px 가로 스크롤 0
+- 결과 상세: `qa-v16-user-bugs-report.md` · 스크린샷 `preview-v16-row-avg.png` · `preview-v16-multiline.png` · `preview-v16-multiline-mobile.png`
+
+---
 
 ## 🆕 v15 변경점 (`📝 글 → 엑셀` 최종수리 — 클로드 P1~P6 + 제미나이 통과 3 + 극악 보강, 2026-12-29)
 

@@ -80,7 +80,7 @@
       "name": "어떤 작업을 할 수 있나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "빈 행·중복 주소 제거, 전화번호·날짜 통일, 셀러 마진 정산, 학원 출석부 청구서, 알바 급여·발주 계산을 지원합니다."
+        "text": "빈 행·중복 주소 제거, 전화번호·날짜 통일, 셀러 마진 정산, 학원 출석부 청구서, 알바 급여·발주 계산, 카톡·메모 글 엑셀 변환(.txt 포함)을 지원합니다."
       }
     }
   ]
@@ -320,6 +320,17 @@ section.view{display:flex;flex-direction:column;gap:16px;margin-top:18px}
 .calc-item{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .calc-item span{font-size:12px;font-weight:700;color:var(--muted)}
 .calc-item strong{font-size:18px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+/* v16: 가로(행별) 합계·평균 열 추가 */
+.rowcalc{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border-strong)}
+.rowcalc-head h3{font-size:14px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+.rowcalc-cols{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);font-weight:600;max-height:150px;overflow:auto}
+.rowcalc-cols .check{font-size:13px}
+.rowcalc-cols .empty{font-size:12.5px;color:var(--muted)}
+.rowcalc .field-row{align-items:center;gap:10px 14px;margin-top:10px}
+.rowcalc .field-row > .field{flex:0 1 170px}
+.rowcalc > .field{margin-top:10px}
+.rowcalc > .check{margin-top:10px}
+.rowcalc .btn-row{margin-top:10px}
 .dup-result{margin:12px 0;padding:14px 16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);font-size:13px}
 .dup-summary{margin-bottom:6px;font-weight:800;font-size:14px}
 .dup-summary.bad{color:var(--warn-strong)}
@@ -769,6 +780,41 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           <div class="calc-item"><span>중앙값</span><strong id="calcMedian">—</strong></div>
         </div>
         <p class="hint" id="calcNote" style="margin-top:10px"></p>
+
+        <!-- v16: 가로(행별) 합계·평균 열 추가 -->
+        <div class="rowcalc" id="rowCalcSection">
+          <div class="rowcalc-head">
+            <h3>📐 가로(행별) 합계·평균 열 추가</h3>
+            <p class="hint">각 행의 숫자 열을 가로로 더하거나 평균 내어, 비어 있는 ‘평균’·‘합계’ 열(없으면 새 열)에 채워 넣습니다.</p>
+          </div>
+          <div class="field" style="margin-top:10px"><span>계산할 숫자 열 (여러 개 선택)</span>
+            <div class="rowcalc-cols" id="rowCalcCols"></div>
+          </div>
+          <div class="field-row">
+            <label class="check"><input type="checkbox" id="rowCalcAvgChk" checked> 평균</label>
+            <label class="check"><input type="checkbox" id="rowCalcSumChk"> 합계</label>
+            <label class="field"><span>소수점 자리</span>
+              <select id="rowCalcDecSel" class="select">
+                <option value="auto" selected>자동 (정수면 정수, 아니면 소수)</option>
+                <option value="0">정수 (0자리)</option>
+                <option value="1">1자리</option>
+                <option value="2">2자리</option>
+              </select>
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" id="rowCalcZeroChk" checked> 0도 실제 값 0으로 계산 (끄면 0을 빈칸처럼 제외)</label>
+          <label class="field"><span>결과 넣을 위치</span>
+            <select id="rowCalcTargetSel" class="select">
+              <option value="auto" selected>자동 — 비어 있는 ‘평균’·‘합계’ 열이 있으면 그곳에 채우기</option>
+              <option value="new">항상 새 열로 추가</option>
+            </select>
+          </label>
+          <div class="btn-row">
+            <button class="btn primary" id="rowCalcApplyBtn" type="button">📐 가로 합계·평균 열 추가</button>
+          </div>
+          <p class="hint" id="rowCalcNote" style="margin-top:8px"></p>
+          <p class="hint" style="margin-top:4px">빈칸은 평균 분모에서 빠지고, 0은 실제 값 0으로 계산합니다. 실행 취소(Ctrl+Z)로 되돌릴 수 있어요.</p>
+        </div>
       </div>
 
       <!-- 중복 찾기 & 제거 -->
@@ -1402,7 +1448,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       </div>
       <p class="hint" id="textFileNote" style="margin-top:8px" hidden></p>
       <p class="hint" id="textHonestNote" style="margin-top:10px">※ 사진·자유로운 줄글 AI 변환이 아니라, 명단·주문 목록처럼 패턴 있는 텍스트를 칸별로 자동 정리합니다.</p>
-      <p class="hint" id="textInputNote" style="margin-top:4px">줄바꿈으로 여러 줄을 넣으면 한 줄이 한 건(한 행)이 됩니다. 공백 · 쉼표(,) · 탭 · 슬래시(/) · 파이프(|) 어느 구분자로 나눠 써도 알아서 칸을 나눕니다.</p>
+      <p class="hint" id="textInputNote" style="margin-top:4px">줄바꿈으로 여러 줄을 넣으면 한 줄이 한 건(한 행)이 됩니다. 한 줄에 여러 명을 붙여 썼으면 휴대폰·이메일을 기준으로 이름 앞에서 자동으로 나눠요. 공백 · 쉼표(,) · 탭 · 슬래시(/) · 파이프(|) 어느 구분자로 나눠 써도 알아서 칸을 나눕니다.</p>
     </div>
 
     <div id="textResult" hidden style="display:flex;flex-direction:column;gap:16px">
@@ -1438,14 +1484,14 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     </details>
     <details class="faq-item">
       <summary>어떤 작업을 할 수 있나요?</summary>
-      <p>빈 행·중복 주소 제거, 전화번호·날짜 통일, 셀러 마진 정산, 학원 출석부 청구서, 알바 급여·발주 계산을 지원합니다.</p>
+      <p>빈 행·중복 주소 제거, 전화번호·날짜 통일, 셀러 마진 정산, 학원 출석부 청구서, 알바 급여·발주 계산, 카톡·메모 글 엑셀 변환(.txt 포함)을 지원합니다.</p>
     </details>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 통계용 익명 GA4만 사용) · 법적/세무 참고용(최종 신고·급여 지급 전 재확인 권장) · 문의/오류 제보: 개발자 연락처 추후 안내 (참고용 데모)</p>
+    <p>업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 통계용 익명 GA4만 사용) · 법적/세무 참고용(최종 신고·급여 지급 전 재확인 권장) · 문의/오류 제보: <a href="mailto:mydb75@gmail.com">mydb75@gmail.com</a> · <a href="https://github.com/kimmyeongjun175/excelssak/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a></p>
     <p class="footer-sub">무료 · 회원가입 없음 · 모든 계산은 이 기기 안에서 · 설정은 이 브라우저(localStorage)에만 저장됩니다</p>
   </div>
 </footer>
@@ -1952,6 +1998,8 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     dupCol: 0,
     freshLoad: true
   };
+  // v16: 가로(행별) 합계·평균 열 추가 — 체크한 숫자 열 기억 (열 번호 → true/false)
+  const rowCalc = { sel: {} };
 
   function resetDup() {
     xl.dupRows = new Set();
@@ -2133,6 +2181,183 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     $('xlStatSelCol').textContent = colLabel(col);
   }
 
+  // ===================== v16: 가로(행별) 합계·평균 열 추가 =====================
+  function rowCalcHeaderKind(i) {
+    const h = String(xl.headers[i] == null ? '' : xl.headers[i]).replace(/\s+/g, '').toLowerCase();
+    if (!h) return null;
+    if (h === '평균' || h === '평균값' || h === '행평균' || h === '가로평균' || h === '평균(원)') return 'avg';
+    if (h === '합계' || h === '총합' || h === '총계' || h === '합' || h === '합계액' || h === '행합계' || h === '가로합계' || h === '합계(원)') return 'sum';
+    return null;
+  }
+
+  function rowCalcIsRowNumericCol(i) {
+    // 숫자로 읽히는 칸이 비어 있지 않은 칸의 60% 이상이고, 0만 있는 열은 기본 제외
+    const total = xl.data.length;
+    if (!total) return false;
+    let blank = 0, num = 0, nonZero = false;
+    for (const row of xl.data) {
+      const v = row[i];
+      if (isBlankCell(v)) { blank++; continue; }
+      const n = parseIntLike(v);
+      if (n !== null) { num++; if (n !== 0) nonZero = true; }
+    }
+    const nonBlank = total - blank;
+    if (!num || !nonBlank) return false;
+    return nonZero && num >= nonBlank * 0.6;
+  }
+
+  function rowCalcDefaultChecked(i) {
+    return rowCalcHeaderKind(i) === null && rowCalcIsRowNumericCol(i);
+  }
+
+  function rowCalcColEmpty(i) {
+    if (!xl.data.length) return false;
+    for (const row of xl.data) if (!isBlankCell(row[i])) return false;
+    return true;
+  }
+
+  function rowCalcCheckedSources() {
+    const cols = xl.headers.length;
+    const out = [];
+    for (let i = 0; i < cols; i++) {
+      const st = rowCalc.sel[i];
+      if (st === undefined ? rowCalcDefaultChecked(i) : !!st) out.push(i);
+    }
+    return out;
+  }
+
+  function rowCalcPlan() {
+    const src = rowCalcCheckedSources();
+    const srcSet = new Set(src);
+    const wantAvg = $('rowCalcAvgChk').checked;
+    const wantSum = $('rowCalcSumChk').checked;
+    const mode = $('rowCalcTargetSel').value;
+    const cols = xl.headers.length;
+    const findEmpty = (kind) => {
+      if (mode === 'new') return -1;
+      for (let i = 0; i < cols; i++) {
+        if (srcSet.has(i)) continue;
+        if (rowCalcHeaderKind(i) !== kind) continue;
+        if (rowCalcColEmpty(i)) return i;
+      }
+      return -1;
+    };
+    const plan = { src: src, wantAvg: wantAvg, wantSum: wantSum, mode: mode, avg: -1, sum: -1 };
+    if (wantAvg) plan.avg = findEmpty('avg');
+    if (wantSum) plan.sum = findEmpty('sum');
+    return plan;
+  }
+
+  function renderRowCalcNote() {
+    const note = $('rowCalcNote');
+    if (!note) return;
+    const cols = xl.headers.length;
+    if (!cols || !xl.data.length) { note.textContent = '파일을 불러오면 행별 평균·합계를 바로 계산할 수 있어요.'; return; }
+    const plan = rowCalcPlan();
+    const zero = $('rowCalcZeroChk').checked;
+    const parts = [];
+    if (!plan.src.length) parts.push('계산할 숫자 열을 1개 이상 체크해 주세요.');
+    if (!plan.wantAvg && !plan.wantSum) parts.push('평균이나 합계 중 하나 이상 체크해 주세요.');
+    let nextIdx = cols;
+    if (plan.wantAvg) {
+      if (plan.avg >= 0) parts.push('‘평균’ → 시트에 비어 있는 ‘' + (String(xl.headers[plan.avg] || '').trim() || '평균') + '’ 열(' + colLetter(plan.avg) + '열)에 바로 채웁니다.');
+      else parts.push('‘평균’ → 새 열(' + colLetter(nextIdx++) + '열)로 추가합니다.');
+    }
+    if (plan.wantSum) {
+      if (plan.sum >= 0) parts.push('‘합계’ → 시트에 비어 있는 ‘' + (String(xl.headers[plan.sum] || '').trim() || '합계') + '’ 열(' + colLetter(plan.sum) + '열)에 바로 채웁니다.');
+      else parts.push('‘합계’ → 새 열(' + colLetter(nextIdx++) + '열)로 추가합니다.');
+    }
+    if (plan.wantAvg) parts.push(zero ? '빈칸만 평균 분모에서 빼고, 0은 실제 값 0으로 계산합니다.' : '빈칸과 0은 평균 분모에서 뺍니다.');
+    note.textContent = parts.join(' ');
+  }
+
+  function renderRowCalcCols() {
+    const box = $('rowCalcCols');
+    if (!box) return;
+    const cols = xl.headers.length;
+    if (!cols) {
+      box.innerHTML = '<span class="empty">파일을 불러오면 계산할 숫자 열이 여기에 표시됩니다.</span>';
+      renderRowCalcNote();
+      return;
+    }
+    let html = '';
+    for (let i = 0; i < cols; i++) {
+      const checked = rowCalc.sel[i] === undefined ? rowCalcDefaultChecked(i) : !!rowCalc.sel[i];
+      const h = String(xl.headers[i] == null ? '' : xl.headers[i]).trim();
+      const label = (h || colLetter(i) + '열') + ' (' + colLetter(i) + '열)';
+      html += '<label class="check" title="' + escapeHtml(label) + '"><input type="checkbox" data-rowcalc-col="' + i + '"' + (checked ? ' checked' : '') + '> <span>' + escapeHtml(label) + '</span></label>';
+    }
+    box.innerHTML = html;
+    renderRowCalcNote();
+  }
+
+  function rowCalcDecimals(n, mode) {
+    if (!Number.isFinite(n)) return '';
+    if (mode === '0') return Math.round(n);
+    if (mode === '1') return Math.round(n * 10) / 10;
+    if (mode === '2') return Math.round(n * 100) / 100;
+    return Math.round(n * 100) / 100; // 자동: 정수면 정수 그대로, 아니면 소수 둘째 자리까지
+  }
+
+  function rowCalcApply() {
+    if (!xl.headers.length || !xl.data.length) { toast('먼저 파일을 불러와 주세요.', 'error'); return; }
+    const plan = rowCalcPlan();
+    if (!plan.src.length) { toast('계산할 숫자 열을 1개 이상 체크해 주세요.', 'error'); return; }
+    if (!plan.wantAvg && !plan.wantSum) { toast('평균이나 합계 중 하나 이상 체크해 주세요.', 'error'); return; }
+    const zeroCounts = $('rowCalcZeroChk').checked;
+    const decMode = $('rowCalcDecSel').value;
+    const n = xl.data.length;
+    const avgVals = new Array(n), sumVals = new Array(n);
+    let blankRows = 0;
+    for (let r = 0; r < n; r++) {
+      const row = xl.data[r];
+      let sum = 0, cnt = 0;
+      for (const c of plan.src) {
+        const v = row[c];
+        if (isBlankCell(v)) continue;
+        const num = parseIntLike(v);
+        if (num === null) continue;
+        if (!zeroCounts && num === 0) continue;
+        sum += num; cnt++;
+      }
+      if (!cnt) { avgVals[r] = ''; sumVals[r] = ''; blankRows++; continue; }
+      avgVals[r] = rowCalcDecimals(sum / cnt, decMode);
+      sumVals[r] = rowCalcDecimals(sum, decMode);
+    }
+    const headers = xl.headers.slice();
+    const data = xl.data.map((row) => row.slice());
+    let avgIdx = -1, sumIdx = -1;
+    if (plan.wantAvg) {
+      if (plan.avg >= 0) avgIdx = plan.avg;
+      else {
+        avgIdx = headers.length;
+        headers.push('평균');
+        for (const row of data) row.push('');
+      }
+    }
+    if (plan.wantSum) {
+      if (plan.sum >= 0) sumIdx = plan.sum;
+      else {
+        sumIdx = headers.length;
+        headers.push('합계');
+        for (const row of data) row.push('');
+      }
+    }
+    if (avgIdx >= 0) for (let r = 0; r < data.length; r++) data[r][avgIdx] = avgVals[r];
+    if (sumIdx >= 0) for (let r = 0; r < data.length; r++) data[r][sumIdx] = sumVals[r];
+    xlPushHistory('가로 평균·합계 열 추가');
+    xl.headers = headers;
+    xl.data = data;
+    // 새로 채운 결과 열은 다시 계산할 원본 열로 자동 체크되지 않게 끔
+    if (avgIdx >= 0) rowCalc.sel[avgIdx] = false;
+    if (sumIdx >= 0) rowCalc.sel[sumIdx] = false;
+    xlChanged();
+    const labels = [];
+    if (avgIdx >= 0) labels.push('평균 → ' + colLetter(avgIdx) + '열');
+    if (sumIdx >= 0) labels.push('합계 → ' + colLetter(sumIdx) + '열');
+    toast('가로 ' + labels.join(' · ') + '을 ' + n + '행에 채웠습니다.' + (blankRows ? ' 숫자가 없는 ' + blankRows + '행은 비워 뒀습니다.' : '') + ' (실행 취소 가능)');
+  }
+
   function renderDupResult() {
     const box = $('dupResult');
     const delBtn = $('dupDelBtn');
@@ -2190,6 +2415,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     renderExtraSelects();
     renderXlPreview();
     renderCalc();
+    renderRowCalcCols();
     renderDupResult();
     renderUndoUI();
     renderOutName();
@@ -2539,6 +2765,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     resetDup();
     xl.freshLoad = true;
     xl.extraFresh = true;
+    rowCalc.sel = {};
     cmp.result = null;
     if (!rows.length) {
       xl.headers = [];
@@ -2612,6 +2839,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     xl.headers = [];
     xl.data = [];
     xl.history = [];
+    rowCalc.sel = {};
     resetDup();
     stepState.general.downloaded = false;
     $('xlFileInput').value = '';
@@ -2736,6 +2964,33 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
 
     // 계산
     $('numColSel').addEventListener('change', renderCalc);
+    // v16: 가로(행별) 합계·평균 열 추가
+    $('rowCalcCols').addEventListener('change', (e) => {
+      const cb = e.target.closest('input[data-rowcalc-col]');
+      if (!cb) return;
+      rowCalc.sel[Number(cb.getAttribute('data-rowcalc-col'))] = cb.checked;
+      renderRowCalcNote();
+    });
+    ['rowCalcAvgChk', 'rowCalcSumChk', 'rowCalcDecSel', 'rowCalcTargetSel', 'rowCalcZeroChk'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('change', renderRowCalcNote);
+    });
+    $('rowCalcApplyBtn').addEventListener('click', rowCalcApply);
+    // v16: 엑셀 정리 화면에서 Ctrl+Z(맥 Cmd+Z)로도 실행 취소 — 글 입력칸에 타이핑 중이 아닐 때만
+    document.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      if (String(e.key).toLowerCase() !== 'z') return;
+      const ae = document.activeElement;
+      if (ae) {
+        if (ae.isContentEditable || ae.tagName === 'TEXTAREA') return;
+        if (ae.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file)$/i.test(ae.type || '')) return;
+      }
+      const wv = $('workView');
+      if (!wv || wv.hidden || !wv.getClientRects().length) return;
+      if (!xl.history.length) return;
+      e.preventDefault();
+      xlUndo();
+    });
 
     // 중복
     $('dupModeSel').addEventListener('change', () => {
@@ -3687,7 +3942,86 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     if (!row.some((v) => v !== '' && v != null)) return null;
     return row;
   }
+  // v16: 한 줄에 여러 명을 붙여 쓴 글 자동 분리 — 줄 안에 연락처(휴대폰·이메일)가 2개 이상이면
+  // 두 번째 연락처 바로 앞의 이름 토큰(예: '이영희', '50000박지민') 앞에서 줄을 나눈다.
+  // 카톡 형식([이름] [시간])·키-값 줄은 기존 흐름 그대로 두고 자유 줄에만 적용한다.
+  let textSplitMeta = { lines: 0, segments: 0 };
+
+  function textContactSpans(line) {
+    const spans = [];
+    let m;
+    const emailRe = new RegExp(TEXT_EMAIL_RE.source, 'g');
+    while ((m = emailRe.exec(line)) !== null) {
+      spans.push({ start: m.index, end: m.index + m[0].length });
+      if (m[0].length === 0) emailRe.lastIndex++;
+    }
+    for (let r = 0; r < TEXT_PHONE_RES.length; r++) {
+      const re = new RegExp(TEXT_PHONE_RES[r].source, 'g');
+      let guard = 0;
+      while ((m = re.exec(line)) !== null) {
+        spans.push({ start: m.index, end: m.index + m[0].length });
+        if (m[0].length === 0) re.lastIndex++;
+        if (++guard > 500) break;
+      }
+    }
+    spans.sort((a, b) => a.start - b.start || b.end - a.end);
+    const merged = [];
+    for (let i = 0; i < spans.length; i++) {
+      if (merged.length && spans[i].start < merged[merged.length - 1].end) continue;
+      merged.push(spans[i]);
+    }
+    return merged;
+  }
+
+  function textPlausibleSplitName(nm) {
+    if (!nm || nm.length < 2 || nm.length > 4) return false;
+    if (TEXT_NAME_STOP.has(nm) || TEXT_ADDR_STOP.has(nm)) return false;
+    if (textLooksLikeSido(nm)) return false;
+    // 주소·수량 단위로 끝나는 말(강남구 · 시흥시 · 3개 등)은 이름으로 보지 않는다
+    if (/(시|군|구|동|읍|면|리|로|길|층|호|번지|개|박스|세트|명|건)$/.test(nm)) return false;
+    return true;
+  }
+
+  function textNameSplitPos(line, contactStart) {
+    let end = contactStart;
+    while (end > 0 && /\s/.test(line.charAt(end - 1))) end--;
+    if (end <= 0) return -1;
+    let tokStart = end;
+    while (tokStart > 0 && !/\s/.test(line.charAt(tokStart - 1))) tokStart--;
+    const token = line.slice(tokStart, end);
+    const lead = token.match(/^[()[\]{}"'.,;:]+/);
+    const leadLen = lead ? lead[0].length : 0;
+    const core = token.slice(leadLen).replace(/[()[\]{}"'.,;:]+$/, '');
+    // 1) 토큰 전체가 한글 이름 (예: '이영희', '이영희님')
+    let m = core.match(/^([가-힣]{2,4})(?:님|씨)?$/);
+    if (m && textPlausibleSplitName(m[1])) return tokStart + leadLen;
+    // 2) 숫자·기호에 이름이 공백 없이 붙은 토큰 (예: '50000박지민' · '50000원박지민' → '박지민' 앞)
+    m = core.match(/^(.*[0-9)\]}~%](?:원|개|명|건|박스|세트|봉|장|팩|병)?)([가-힣]{2,4})(?:님|씨)?$/);
+    if (m && textPlausibleSplitName(m[2])) return tokStart + leadLen + m[1].length;
+    return -1;
+  }
+
+  function textSplitMultiContactLine(line) {
+    const contacts = textContactSpans(line);
+    if (contacts.length < 2) return [line];
+    const cuts = [0];
+    for (let k = 1; k < contacts.length; k++) {
+      const pos = textNameSplitPos(line, contacts[k].start);
+      // 이름을 못 찾거나, 앞 연락처보다 뒤가 아니면 같은 사람의 연락처일 수 있으니 원본 유지
+      if (pos < 0 || pos <= cuts[cuts.length - 1] || pos <= contacts[k - 1].end) return [line];
+      cuts.push(pos);
+    }
+    cuts.push(line.length);
+    const parts = [];
+    for (let i = 0; i < cuts.length - 1; i++) {
+      const part = line.slice(cuts[i], cuts[i + 1]).trim();
+      if (part) parts.push(part);
+    }
+    return parts.length >= 2 ? parts : [line];
+  }
+
   function parseTextToRows(input) {
+    textSplitMeta = { lines: 0, segments: 0 };
     const rawText = String(input == null ? '' : input).replace(/\r\n?/g, '\n');
     const lines = rawText.split('\n');
     const rows = [];
@@ -3742,10 +4076,15 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       }
       flushKv();
       const fromChat = !!pendingSender;
-      const row = parseTextFreeLine(rawLine, pendingSender);
+      // v16: 한 줄에 여러 명을 붙여 쓴 경우 연락처(휴대폰·이메일) 기준으로 자동 분리
+      const segs = textSplitMultiContactLine(rawLine);
+      if (segs.length > 1) { textSplitMeta.lines++; textSplitMeta.segments += segs.length; }
+      for (let si = 0; si < segs.length; si++) {
+        const row = parseTextFreeLine(segs[si], pendingSender);
+        // v15 P2: 카톡에서 보낸사람 이름만 달린 주문 정보 없는 줄은 건수에서 제외(직접 적은 명단은 유지)
+        if (row && (!fromChat || textHasOrderData(row))) rows.push(row);
+      }
       pendingSender = '';
-      // v15 P2: 카톡에서 보낸사람 이름만 달린 주문 정보 없는 줄은 건수에서 제외(직접 적은 명단은 유지)
-      if (row && (!fromChat || textHasOrderData(row))) rows.push(row);
     }
     flushKv();
     return rows;
@@ -3799,7 +4138,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     if (dateCnt) detected.push('날짜 ' + dateCnt);
     if (qtyCnt) detected.push('수량 ' + qtyCnt);
     if (addrCnt) detected.push('주소 ' + addrCnt);
-    $('textDetectNote').textContent = (cancelCnt ? '취소 ' + cancelCnt + '건은 합계에서 뺐습니다. ' : '') + (detected.length ? '자동 인식: ' + detected.join(' · ') + '. 비어 있는 칸은 원문에 없던 정보입니다.' : '이름·메모만 인식됐습니다. 전화번호·금액·주소가 있으면 그것도 칸으로 나뉩니다.');
+    $('textDetectNote').textContent = (textSplitMeta.lines > 0 ? '한 줄에 여러 명을 붙여 쓴 곳을 자동으로 ' + textSplitMeta.segments + '건으로 나눴어요. ' : '') + (cancelCnt ? '취소 ' + cancelCnt + '건은 합계에서 뺐습니다. ' : '') + (detected.length ? '자동 인식: ' + detected.join(' · ') + '. 비어 있는 칸은 원문에 없던 정보입니다.' : '이름·메모만 인식됐습니다. 전화번호·금액·주소가 있으면 그것도 칸으로 나뉩니다.');
     updateSteps();
     scheduleTableHints();
   }
