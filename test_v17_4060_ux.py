@@ -696,7 +696,12 @@ def sc12(page):
           rc_checked(page))
     _, xp = download(page, "#xlDlXlsxBtn", "v17xlsx")
     _, xr = xlsx_rows(xp)
-    check("XLSX 헤더 6열 · E열 41 · F열 82 반영", xr[0] == PHOTO_SHEET[0] + ["합계"] and xr[1][4] == 41 and xr[1][5] == 82, xr[:2])
+    _wb_v = openpyxl.load_workbook(xp, data_only=True)  # v22: 가로 계산이 진짜 수식 → 캐시 값으로 검증
+    _xv = [[c.value for c in r] for r in _wb_v[_wb_v.sheetnames[0]].iter_rows()]
+    check("XLSX 헤더 6열 · E열 41 · F열 82 반영 (v22: 진짜 수식 =AVERAGE(B2,C2)·=SUM(B2,C2) + 캐시 값 41·82)",
+          xr[0] == PHOTO_SHEET[0] + ["합계"] and xr[1][4] == "=AVERAGE(B2,C2)" and xr[1][5] == "=SUM(B2,C2)"
+          and _xv[1][4] == 41 and _xv[1][5] == 82,
+          {"f": xr[1], "v": _xv[1]})
     _, cp = download(page, "#xlDlCsvBtn", "v17csv")
     cr = csv_rows(cp)
     check("CSV E열 41 · F열 82 반영", cr[1][4] == "41" and cr[1][5] == "82", cr[:2])

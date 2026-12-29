@@ -353,8 +353,12 @@ def sc04(page):
     # 다운로드 반영
     _, xp = download(page, "#xlDlXlsxBtn", "v16avgxlsx")
     ws, xr = xlsx_rows(xp)
+    _wv = openpyxl.load_workbook(xp, data_only=True)  # v22: 가로 계산이 진짜 수식 → 캐시 값으로 검증
+    _xv = [[c.value for c in r] for r in _wv[_wv.sheetnames[0]].iter_rows()]
     check("XLSX 헤더 5열 그대로", xr[0] == PHOTO_SHEET[0], xr[0])
-    check("XLSX E2:E6 = 41, 32.5, 21.5, 27.5, 38", [xr[i][4] for i in range(1, 6)] == [41, 32.5, 21.5, 27.5, 38], xr)
+    check("XLSX E2:E6 = 41, 32.5, 21.5, 27.5, 38 (v22: 진짜 수식 =AVERAGE(B2,C2)… + 캐시 값)",
+          [xr[i][4] for i in range(1, 6)] == ["=AVERAGE(B%d,C%d)" % (i + 1, i + 1) for i in range(1, 6)]
+          and [_xv[i][4] for i in range(1, 6)] == [41, 32.5, 21.5, 27.5, 38], xr)
     _, cp = download(page, "#xlDlCsvBtn", "v16avgcsv")
     cr = csv_rows(cp)
     check("CSV E열 = 41, 32.5, 21.5, 27.5, 38", [r[4] for r in cr[1:]] == ["41", "32.5", "21.5", "27.5", "38"], cr)
@@ -378,7 +382,12 @@ def sc05(page):
     check("평균(E열) 41·32.5·21.5·27.5·38 · 합계(F열) 82·65·43·55·76", [r[4] for r in rows] == ["41", "32.5", "21.5", "27.5", "38"] and [r[5] for r in rows] == ["82", "65", "43", "55", "76"], rows)
     _, xp = download(page, "#xlDlXlsxBtn", "v16sumxlsx")
     ws, xr = xlsx_rows(xp)
-    check("XLSX에 합계 열까지 6열 저장", xr[0] == PHOTO_SHEET[0] + ["합계"] and [xr[i][5] for i in range(1, 6)] == [82, 65, 43, 55, 76], xr)
+    _wv = openpyxl.load_workbook(xp, data_only=True)  # v22: 가로 계산이 진짜 수식 → 캐시 값으로 검증
+    _xv = [[c.value for c in r] for r in _wv[_wv.sheetnames[0]].iter_rows()]
+    check("XLSX에 합계 열까지 6열 저장 (F열 =SUM(B2,C2)… + 캐시 값 82·65·43·55·76)",
+          xr[0] == PHOTO_SHEET[0] + ["합계"]
+          and [xr[i][5] for i in range(1, 6)] == ["=SUM(B%d,C%d)" % (i + 1, i + 1) for i in range(1, 6)]
+          and [_xv[i][5] for i in range(1, 6)] == [82, 65, 43, 55, 76], xr)
 
     # 실행 취소 후 소수점 옵션별 평균
     page.click("#xlUndoTopBtn")

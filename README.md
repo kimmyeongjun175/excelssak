@@ -3,14 +3,22 @@
 **엑셀·CSV 파일을 브라우저 안에서만 정리·계산하는 무료 웹 도구** — 업로드한 파일은 서버로 전송되지 않습니다(서버 전송 0%).
 
 [![QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml/badge.svg)](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml)
-[![QA suites](https://img.shields.io/badge/QA-12%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
-[![Version](https://img.shields.io/badge/version-v21-0F766E.svg)](CHANGELOG.md)
+[![QA suites](https://img.shields.io/badge/QA-13%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
+[![Version](https://img.shields.io/badge/version-v22-0F766E.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-C81E1E.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-kimmyeongjun175.github.io%2Fexcelssak-0F766E.svg)](https://kimmyeongjun175.github.io/excelssak/)
 
 [![엑셀싹 3초 데모 — 샘플 불러오기 → 가로 합계·평균 → 표에서 바로 고치기 → 카톡 한 줄 3명 분리 → 엑셀에 바로 붙여넣기](assets/demo-excelssak.gif)](https://kimmyeongjun175.github.io/excelssak/)
 
 ### [▶ 라이브 데모에서 바로 써보기](https://kimmyeongjun175.github.io/excelssak/) — 설치·회원가입·결제 0원
+
+| 🚀 v22 음수 한글·피벗 차단·가로 수식·공유 카드 | 한 줄 설명 |
+|---|---|
+| 💯 **음수 한글 단위 · 유럽식 숫자 파싱** | `-3만5천원` → **-35,000** (기존 -25,000 버그 수정) · `△3만5천원`·`(3만5천원)`·`-₩3만5천원`·`(2만5,000원)` → -35,000/-25,000 · 유럽식 `1.234,56` → **1234.56** (날짜·`1,234.56`·`1.5kg`은 그대로) |
+| 🛡️ **피벗·찾아바꾸기까지 요약 행 차단** | 그룹별 요약(피벗)에서 `📊 합계`·`📊 평균` 행 제외 → **총합 2배 뻥튀기 0** · 찾아 바꾸기가 요약 행을 건드리지 않음 · `📊 총합계`·`📊 소계`·`📊 총평균` 라벨 변형까지 방어 |
+| 🧮 **가로 계산도 진짜 엑셀 수식** | `.xlsx` 저장 시 `단가×수량`=`E2*F2`, 가로 합계 `=SUM(B2,C2,D2)`, 가로 평균 `=AVERAGE(...)`, 비중% `=IFERROR(H2/$H$4*100,0)`, 할인율 `=금액*(1-할인율/100)` + 캐시 값 동시 기록 · **정렬해도 수식 행 번호 자동 재생성** · CSV/TSV는 평문 숫자 |
+| 🗓️ **Mac(1904) 원클릭 날짜 보정 + 대용량 재경고** | 1904 배너 안 **`📅 +4년 1일 보정하기`** 버튼(이미 자동 변환된 브라우저에선 날짜를 건드리지 않고 안내만 · 구버전 엔진에서 +1462일 보정 + 실행 취소) · 15MB+ XML 스킵 파일 다운로드 직전 **재경고** · 가짜 `.xls`(HTML 표) 안내 · CSV `="=SUM..."` 이중 래핑 차단 |
+| 📣 **정리 결과 바로 공유** | 저장하기 카드의 **`📋 결과 요약 복사 (공유용)`** — `엑셀싹으로 30행 → 중복 2건 정리 · 수식 보존 완료 (무료·서버 전송 0) · https://…` · **파일 내용·파일명·개인정보 0** · GA4 `result_share_copy` |
 
 | 🚀 v21 수식 보존 · 요약 행 차단 · 함정 #21~#30 | 한 줄 설명 |
 |---|---|
@@ -44,7 +52,7 @@
 
 [🌐 라이브 데모](https://kimmyeongjun175.github.io/excelssak/) · [📮 이슈·문의](https://github.com/kimmyeongjun175/excelssak/issues) · [📄 LICENSE](LICENSE) · [📝 CHANGELOG](CHANGELOG.md) · [🤝 CONTRIBUTING](CONTRIBUTING.md)
 
-![엑셀싹 v21 수식 보존 대표 화면](preview-v21-formula.png)
+![엑셀싹 v22 가로 계산 수식 대표 화면](preview-v22-formula.png)
 
 ### 문제 → 해결 → 검증 (3줄 요약)
 
@@ -79,7 +87,7 @@
 - `README.md` · `LICENSE` · `CHANGELOG.md` · `CONTRIBUTING.md` · `assets/demo-excelssak.gif` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-v16-row-avg.png` · `preview-v16-multiline*.png` · `preview-v17-row-avg.png` · `preview-v17-multiline-mobile.png` · `preview-v18-recipe-inline.png` · `preview-v18-missing-filter.png` · `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png` · `preview-live-pages.png`
 - 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py`
 - 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md` · `qa-v16-user-bugs-report.md` · `qa-v17-4060-ux-report.md` · `qa-v18-killer-features-report.md`
-- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 12개 스위트)
+- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 13개 스위트)
 - 오픈소스 관리: `.github/ISSUE_TEMPLATE/bug_report.md` · `.github/ISSUE_TEMPLATE/feature_request.md` · `.github/PULL_REQUEST_TEMPLATE.md`
 
 > 임시/프롬프트/백업 파일(`_*.txt`, `_*.py`, `review-*.md`, `ideas-*.md`, `advice-*.md`, 구버전 `preview-v3~v10*.png`, 캡처 스크립트)은 저장소에 올리지 않습니다.
@@ -645,6 +653,23 @@ python3 -m http.server 8000
 - 테스트 후 서버 종료
 
 ---
+
+## 🆕 v22 변경점 (음수 한글·피벗 차단·가로 수식·공유 카드, 2026-12-30)
+
+| # | 항목 | 내용 |
+|---|---|---|
+| 1 | 음수 한글 단위·유럽식 숫자 | `parseIntLike` — `-3만5천원` → **-35,000**(기존 `-30000+5000=-25000` 버그) · `△3만5천원`·`(3만5천원)`·`-₩3만5천원`·`-2만5,000원`·`(2만5,000원)` · 유럽식 `1.234,56` → 1234.56 · `1.234.567`·`1 234,56`(기존 `1,234.56`·`2026.12.30`·`1.5kg` 깨짐 0) |
+| 2 | 요약 행 방어선 통일 | `renderPivot()` 루프에 `isSummaryRow` 제외(피벗 총합 2배 방지) · `xlReplace()` 요약 행 보호 · `isSummaryRow` 정규식 확장(`📊 총합계`·`📊 소계`·`📊 총평균`) · `summaryRowKind()`로 SUM/AVERAGE 수식 일관성 |
+| 3 | 가로 계산 진짜 엑셀 수식 | `xl.formulaCols` 메타 + `xlApplyColFormulas(ws)` — 가로 합계 `SUM` · 가로 평균 `AVERAGE` · 사칙연산 `=E2*F2`/`IFERROR(E2/F2,"")` · 비중% `IFERROR(H2/$H$4*100,0)` · 할인율 `IFERROR(J2*(1-IF(G2<1,G2*100,G2)/100),J2)` + 캐시 `<v>` · **내보내기 시점 행 번호(r+2) 생성 → 정렬 안전** · 원본 열 수정·찾아바꾸기 시 연쇄 해제 · CSV/TSV는 평문 숫자 |
+| 4 | 대용량 재경고·1904 보정·가짜 .xls | `_xmlSkippedLarge`면 `.xlsx`/`.csv` 다운로드 토스트에 `⚠️ 대용량(…MB)으로 17자리 송장번호 원문 복원이 생략` 재경고 · Mac(1904) 배너 안 `📅 +4년 1일 보정하기` 버튼(+1462일, 실행 취소 연동 · SheetJS 0.20.3 자동 변환 시 안전 안내) · HTML `<table>`인 `.xls` 안내 · `toCsvText` keepZero 조건에 `!/^[=+\-@]/` 추가(`="=SUM..."` 이중 래핑 차단) |
+| 5 | 정리 결과 바로 공유 | 저장하기 카드 안 `📋 결과 요약 복사 (공유용)` 버튼 · `xlShareSummaryText()` — 행 수·정리 건수·수식 보존만(파일명·머리글·셀 값 0) · GA4 `result_share_copy` 이벤트 추가 |
+
+### ✅ v22 검증 (2026-12-30)
+
+- `test_v22_boss_pack.py` **6/6 시나리오 · 전체 체크 PASS** — parseIntLike 음수 한글·유럽식, 피벗·찾아바꾸기 요약 행 차단, 가로 수식 5종 + 캐시 + 정렬 정합성, keepZero 차단, XML 재경고, 1904 보정·Undo, 가짜 .xls, 공유 복사·GA4, 문서/배지
+- 기존 회귀 12종(v21·v20·evil10·growth·v18·v17·v16·Text2Excel 3종·QA40·Ultra15) + SEO(`check_seo_v12.py`) 전부 PASS
+- 결과 상세: `qa-v22-boss-pack-report.md` · 스크린샷 `preview-v22-formula.png` · `preview-v22-mobile.png`
+- `LICENSE`는 **All Rights Reserved** 그대로 유지.
 
 ## 🆕 v21 변경점 (수식 보존 · 요약 행 차단 · 함정 #21~#30, 2026-12-30)
 

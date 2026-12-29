@@ -796,8 +796,11 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       </div>
     </div>
 
-    <!-- v20: 읽을 때 발견한 데이터 안내 (병합 셀·숨긴 행/열·수식 결과 없음) -->
-    <p class="notice notice-warn" id="xlDataNotice" hidden role="status" style="margin-top:0"></p>
+    <!-- v20: 읽을 때 발견한 데이터 안내 (병합 셀·숨긴 행/열·수식 결과 없음) · v22: Mac(1904) 원클릭 보정 버튼 -->
+    <div class="notice notice-warn" id="xlDataNotice" hidden role="status" style="margin-top:0;flex-wrap:wrap;align-items:center">
+      <span id="xlDataNoticeText"></span>
+      <button class="btn soft" id="xlFix1904Btn" type="button" hidden style="flex:none;margin-left:8px" title="Mac(1904) 날짜를 Windows(1900) 기준으로 +4년 1일(1462일) 옮겨 보정합니다. 실행 취소 가능.">📅 +4년 1일 보정하기</button>
+    </div>
 
     <!-- v18: ⭐ 내 작업 레시피 — 이 기기 안에만 저장 (원클릭 저장 · 실행) -->
     <div class="card recipe-bar" id="recipeBar">
@@ -1146,6 +1149,15 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           </div>
         </div>
         <p class="hint" id="xlOutName" style="margin-top:12px"></p>
+        <!-- v22 TOP 5: 정리 결과 → 바로 공유 (파일 내용·개인정보 없이 행 수·정리 건수 요약만 복사) -->
+        <div class="xl-share-box" id="xlResultShareBox" style="margin-top:14px;padding:14px;border:1px dashed var(--primary);border-radius:14px;background:var(--surface-2)">
+          <strong>📣 정리 결과 바로 공유</strong>
+          <p class="hint" style="margin:6px 0 10px">파일 내용·파일명·개인정보는 하나도 넣지 않고, “몇 행을 어떻게 정리했는지” 요약 문구만 복사합니다. 팀원·상사에게 붙여넣기만 하면 됩니다.</p>
+          <div class="btn-row">
+            <button class="btn soft" id="xlShareSummaryBtn" type="button">📋 결과 요약 복사 (공유용)</button>
+          </div>
+          <p class="hint" id="xlShareSummaryNote" style="margin-top:8px"></p>
+        </div>
       </div>
     </div>
   </section>
@@ -1708,13 +1720,24 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     return v == null || String(v).trim() === '';
   }
   // v21 TOP 1: 📊 합계·📊 평균 요약 행 판별 — 계산·분모·중복·정렬에서 데이터 행으로 섞이지 않게 합니다
+  // v22 TOP 2 (#40): 라벨 변형(📊 총합계 · 📊 소계)까지 방어
   function isSummaryRow(row) {
     if (!row) return false;
     for (let i = 0; i < row.length; i++) {
       const v = String(row[i] == null ? '' : row[i]).trim();
-      if (/^📊\s*(합계|평균)/.test(v)) return true;
+      if (/^📊\s*(총?합계|소계|총?평균)/.test(v)) return true;
     }
     return false;
+  }
+  // v22 TOP 2: 요약 행 종류 판별 — 합계·총합계·소계 → SUM · 평균 → AVERAGE
+  function summaryRowKind(row) {
+    if (!row) return '';
+    for (let i = 0; i < row.length; i++) {
+      const t = String(row[i] == null ? '' : row[i]).trim();
+      if (/^📊\s*(총?합계|소계)/.test(t)) return 'sum';
+      if (/^📊\s*총?평균/.test(t)) return 'avg';
+    }
+    return '';
   }
   function normKey(v) {
     return v == null ? '' : String(v).trim();
@@ -1767,34 +1790,54 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     if (!s) return null;
     if (/%\s*$/.test(s)) return null;
     let neg = false;
-    if (/^\(.*\)$/.test(s)) {
+    // v22: '(1.234,56)원' · '(3만5천원)' · '(₩10,000)' — 괄호 밖 한글 단위가 붙어도 회계 음수로 읽음
+    const pm = s.match(/^\((.*)\)\s*(?:원|회|개|명|분|일)?$/);
+    if (pm) {
       neg = true;
-      s = s.slice(1, -1).trim();
+      s = pm[1].trim();
     }
-    if (/[\u25B3\u25B2]/.test(s)) neg = true;
+    if (/[\u25B3\u25B2]/.test(s)) {
+      neg = true;
+      s = s.replace(/[\u25B3\u25B2]/g, '');
+    }
+    // v22 TOP 1 (#33): 유럽식 숫자 '1.234,56' · '1.234.567' · '1 234,56' — '.'·공백 천단위 제거, ',' 소수점 치환
+    //   ('1,234.56' · 날짜 '2026.12.30' · '1.5kg' · '3만5천원'은 이 패턴에 걸리지 않아 기존 규칙 그대로)
+    const sEu = s.replace(/[\u20A9\uFFE6$\u00A5]/g, '').replace(/(원|회|개|명|분|일)$/, '').trim();
+    if (/^[+-]?\d{1,3}(?:[.\u00A0 ]\d{3})+,\d+$/.test(sEu) || /^[+-]?\d{1,3}(?:\.\d{3})+$/.test(sEu)) {
+      const eu = Number(sEu.replace(/[.\u00A0 ]/g, '').replace(',', '.'));
+      if (Number.isFinite(eu)) return neg ? -Math.abs(eu) : eu;
+    }
+    // v22 TOP 1: 통화기호·공백을 한글 단위 판별 전에 정리 — '-₩3만5천원'도 한글 큰 단위로 읽음
+    const sCur = s.replace(/[\u20A9\uFFE6$\u00A5\s]/g, '');
+    if (!sCur) return null;
     // v21: '3만5천원' · '5천원' · '2억3,000만원' 같은 한글 큰 단위 (쉼표가 섞여도 읽음)
-    const sc = s.replace(/,/g, '');
+    const sc = sCur.replace(/,/g, '');
+    // v22 TOP 1 (#32): 음수 한글 단위('-3만5천원')는 앞 부호를 각 항에 더하지 않고, 절댓값으로 합친 뒤 마지막에 한 번만 부호를 붙입니다
     let m = sc.match(/^([+-]?\d+(?:\.\d+)?)\s*억(?:\s*([+-]?\d+(?:\.\d+)?)\s*만)?(?:\s*([+-]?\d+(?:\.\d+)?)\s*천)?\s*(?:원|회|개|명|분|일)?$/);
     if (m) {
-      const n = Number(m[1]) * 100000000 + (m[2] !== undefined ? Number(m[2]) * 10000 : 0) + (m[3] !== undefined ? Number(m[3]) * 1000 : 0);
+      const rawNeg = neg || String(m[1]).trim().startsWith('-');
+      const n = Math.abs(Number(m[1])) * 100000000 + (m[2] !== undefined ? Math.abs(Number(m[2])) * 10000 : 0) + (m[3] !== undefined ? Math.abs(Number(m[3])) * 1000 : 0);
       if (!Number.isFinite(n)) return null;
-      return neg ? -Math.abs(n) : n;
+      return rawNeg ? -n : n;
     }
-    m = sc.match(/^([+-]?\d+(?:\.\d+)?)\s*만(?:\s*([+-]?\d+(?:\.\d+)?)\s*천)?\s*(?:원|회|개|명|분|일)?$/);
+    m = sc.match(/^([+-]?\d+(?:\.\d+)?)\s*만(?:\s*([+-]?\d+(?:\.\d+)?)\s*천|\s*(\d+(?:\.\d+)?))?\s*(?:원|회|개|명|분|일)?$/);
     if (m) {
-      const n = Number(m[1]) * 10000 + (m[2] !== undefined ? Number(m[2]) * 1000 : 0);
+      const rawNeg = neg || String(m[1]).trim().startsWith('-');
+      // v22 TOP 1: '2만5,000원'처럼 만 뒤에 천 없이 숫자만 오는 표기도 25,000으로 읽음
+      const tail = m[2] !== undefined ? Math.abs(Number(m[2])) * 1000 : (m[3] !== undefined ? Math.abs(Number(m[3])) : 0);
+      const n = Math.abs(Number(m[1])) * 10000 + tail;
       if (!Number.isFinite(n)) return null;
-      return neg ? -Math.abs(n) : n;
+      return rawNeg ? -n : n;
     }
     m = sc.match(/^([+-]?\d+(?:\.\d+)?)\s*천\s*(?:원|회|개|명|분|일)?$/);
     if (m) {
-      const n = Number(m[1]) * 1000;
+      const rawNeg = neg || String(m[1]).trim().startsWith('-');
+      const n = Math.abs(Number(m[1])) * 1000;
       if (!Number.isFinite(n)) return null;
-      return neg ? -Math.abs(n) : n;
+      return rawNeg ? -n : n;
     }
     // 통화·괄호·삼각기호·쉼표·공백·한글 단위를 위치와 상관없이 한 번에 제거 (부호 +/− 는 남김)
-    s = s.replace(/[()\u25B3\u25B2\u20A9$\u00A5\s,]/g, '');
-    s = s.replace(/(원|회|개|명|분|일)$/, '');
+    s = sCur.replace(/,/g, '').replace(/(원|회|개|명|분|일)$/, '');
     if (!s) return null;
     if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)) return null;
     const n = Number(s);
@@ -2282,7 +2325,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     steps: [],         // 적용한 정리 단계 로그 [{ label, detail }]
     textCols: [],      // 앞자리 0 보호(텍스트 @) 열 번호
     notices: [],       // v20: 읽을 때 발견한 데이터 안내(병합 셀·숨긴 행/열·수식 결과 없음 등)
-    colCalcFresh: true
+    colCalcFresh: true,
+    formulaCols: {},   // v22 TOP 3 (#34): 가로·열 계산 결과 열의 엑셀 수식 메타 (열 번호 → { type, … })
+    _is1904: false     // v22 TOP 4: Mac(1904) 날짜 시스템 파일 여부
   };
   function xlResetReport() {
     xl.srcFiles = [];
@@ -2296,6 +2341,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     xl.steps = [];
     xl.textCols = [];
     xl.notices = [];
+    xl.formulaCols = {}; // v22: 새 파일을 읽으면 이전 파일의 수식 메타 초기화
   }
   function xlLogStep(label, detail) {
     xl.steps.push({ label: label, detail: detail || '' });
@@ -2331,6 +2377,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       data: xl.data.map((row) => row.slice()),
       edited: new Set(xl.edited),
       recipe: recipeState.current.slice(),
+      formulaCols: JSON.parse(JSON.stringify(xl.formulaCols || {})),
+      is1904: !!xl._is1904,
+      notices: (xl.notices || []).slice(),
       report: {
         dupRemoved: xl.dupRemoved,
         blankRemoved: xl.blankRemoved,
@@ -2369,12 +2418,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     if (!summaryRows.length) return;
     const dataRows = xl.data.filter((row) => !isSummaryRow(row));
     for (const sr of summaryRows) {
-      let kind = '';
-      for (let i = 0; i < sr.length; i++) {
-        const t = String(sr[i] == null ? '' : sr[i]).trim();
-        if (/^📊\s*합계/.test(t)) { kind = 'sum'; break; }
-        if (/^📊\s*평균/.test(t)) { kind = 'avg'; break; }
-      }
+      const kind = summaryRowKind(sr); // v22: 📊 총합계·📊 소계 라벨 변형도 인식
       if (!kind) continue;
       for (let c = 0; c < sr.length; c++) {
         if (typeof sr[c] !== 'number' || !Number.isFinite(sr[c])) continue;
@@ -2476,12 +2520,19 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     // v20: 읽을 때 발견한 데이터 안내(병합 셀·숨긴 행/열·수식 결과 없음·대용량) 배너
     const noticeEl = $('xlDataNotice');
     if (noticeEl) {
+      const noticeTextEl = $('xlDataNoticeText');
+      const fix1904Btn = $('xlFix1904Btn');
       if (xl.notices && xl.notices.length) {
         noticeEl.hidden = false;
-        noticeEl.textContent = 'ℹ️ ' + xl.notices.join(' ');
+        const text = 'ℹ️ ' + xl.notices.join(' ');
+        if (noticeTextEl) noticeTextEl.textContent = text;
+        else noticeEl.textContent = text;
+        if (fix1904Btn) fix1904Btn.hidden = !xl._is1904; // v22 TOP 4: Mac(1904) 파일일 때만 보정 버튼 표시
       } else {
         noticeEl.hidden = true;
-        noticeEl.textContent = '';
+        if (noticeTextEl) noticeTextEl.textContent = '';
+        else noticeEl.textContent = '';
+        if (fix1904Btn) fix1904Btn.hidden = true;
       }
     }
     // v19: 다중 파일 병합 배지
@@ -2795,6 +2846,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     if (avgIdx >= 0) for (let r = 0; r < data.length; r++) if (!isSummaryRow(data[r])) data[r][avgIdx] = avgVals[r];
     if (sumIdx >= 0) for (let r = 0; r < data.length; r++) if (!isSummaryRow(data[r])) data[r][sumIdx] = sumVals[r];
     xlPushHistory('가로 평균·합계 열 추가');
+    // v22 TOP 3 (#34): 가로 합계·평균 결과 열을 진짜 엑셀 수식(SUM/AVERAGE)으로 내보내도록 메타 기록
+    if (avgIdx >= 0) xl.formulaCols[avgIdx] = { type: 'rowavg', cols: plan.src.slice() };
+    if (sumIdx >= 0) xl.formulaCols[sumIdx] = { type: 'rowsum', cols: plan.src.slice() };
     // v18: 가로 계산으로 새로 채운 칸은 노란색으로 표시
     if (avgIdx >= 0) for (let r = 0; r < data.length; r++) if (avgVals[r] !== '') xlMarkEdited(r, avgIdx);
     if (sumIdx >= 0) for (let r = 0; r < data.length; r++) if (sumVals[r] !== '') xlMarkEdited(r, sumIdx);
@@ -2912,6 +2966,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       return null;
     }
     xlPushHistory('열 계산 (' + autoName + ')');
+    xl.formulaCols[idx] = { type: 'binary', a: colA, op: op, b: colB }; // v22 TOP 3 (#34): =C2*D2 진짜 수식
     xl.headers = headers;
     xl.data = data;
     for (const m of marks) xlMarkEdited(m[0], m[1]);
@@ -2959,6 +3014,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     }
     if (!filled) { toast('비중(%)을 계산할 숫자가 없습니다.', 'error'); return null; }
     xlPushHistory('비중(%) 계산 (' + hdr + ')');
+    xl.formulaCols[idx] = { type: 'share', src: srcCol }; // v22 TOP 3 (#34): =J2/$J$N*100 진짜 수식
     xl.headers = headers; xl.data = data;
     for (const m of marks) xlMarkEdited(m[0], m[1]);
     xl.editCount.colCalc += filled;
@@ -3004,6 +3060,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     const na = String(headers[amountCol] == null ? '' : headers[amountCol]).trim() || colLetter(amountCol);
     const nr = String(headers[rateCol] == null ? '' : headers[rateCol]).trim() || colLetter(rateCol);
     xlPushHistory('할인율 적용 (' + na + ')');
+    xl.formulaCols[idx] = { type: 'discount', amount: amountCol, rate: rateCol }; // v22 TOP 3 (#34): =금액*(1-할인율/100)
     xl.headers = headers; xl.data = data;
     for (const m of marks) xlMarkEdited(m[0], m[1]);
     xl.editCount.colCalc += filled;
@@ -3768,6 +3825,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     xlPushHistory('셀 직접 수정');
     xl.data[ed.r][ed.c] = stored;
     xlMarkEdited(ed.r, ed.c);
+    xlInvalidateFormulasForColumns([ed.c]); // v22: 직접 고친 칸·원본 열을 참조하던 가로·열 수식 메타는 해제
     xl.editCount.inline += 1;
     xlLogStep('직접 수정(인라인)', colLabel(ed.c) + ' ' + (ed.r + 1) + '행');
     xlChanged();
@@ -3999,10 +4057,13 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       return v;
     };
     const nextHeaders = xl.headers.map((v) => replaceCellAt(v, -1, -1));
-    const nextData = xl.data.map((row, r) => row.map((v, c) => replaceCellAt(v, r, c)));
-    if (!count) { toast('‘' + find + '’을(를) 찾지 못했습니다.'); return; }
+    // v22 TOP 2 (#39): 📊 합계·평균 요약 행은 찾아 바꾸기에서 보호 — 요약 라벨·숫자가 망가지지 않게
+    const nextData = xl.data.map((row, r) => (isSummaryRow(row) ? row.slice() : row.map((v, c) => replaceCellAt(v, r, c))));
+    if (!count) { toast('‘' + find + '’을(를) 찾지 못했습니다.' + (xl.data.some(isSummaryRow) ? ' (요약 행은 보호되어 바꾸지 않습니다)' : '')); return; }
     xlPushHistory('찾아 바꾸기');
     for (const m of marks) xlMarkEdited(m[0], m[1]);
+    // v22: 값이 바뀐 열(또는 그 열을 참조하던) 가로·열 수식 메타는 해제
+    xlInvalidateFormulasForColumns(Array.from(new Set(marks.map((m) => m[1]))));
     xl.headers = nextHeaders;
     xl.data = nextData;
     xl.editCount.replace += count;
@@ -4047,6 +4108,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     }
     xlPushHistory('빈칸 채우기');
     for (const m of marks) xlMarkEdited(m[0], m[1]);
+    xlInvalidateFormulasForColumns(cols); // v22: 채운 열을 참조하던 가로·열 수식 메타 해제
     xl.data = nextData;
     xl.editCount.fill += filled;
     xlLogStep('빈칸 채우기', filled + '칸 (' + (target === 'all' ? '전체 열' : colLabel(Number(target))) + ' → ' + (mode === 'zero' ? '0' : mode === 'prev' ? '직전값' : '직접 입력') + ')');
@@ -4062,6 +4124,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     xl.data = snap.data;
     xl.edited = new Set(snap.edited || []);
     recipeState.current = (snap.recipe || []).slice();
+    if (snap.formulaCols) xl.formulaCols = JSON.parse(JSON.stringify(snap.formulaCols));
+    if (snap.is1904 !== undefined) xl._is1904 = !!snap.is1904;
+    if (snap.notices) xl.notices = snap.notices.slice();
     if (snap.report) {
       xl.dupRemoved = snap.report.dupRemoved || 0;
       xl.blankRemoved = snap.report.blankRemoved || 0;
@@ -4094,7 +4159,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     return aoa.map((row) => row.map((cell, ci) => {
       const raw = cell == null ? '' : String(cell);
       let s;
-      if (keepZero && raw !== '' && (/^0\d/.test(raw) || (textCols.indexOf(ci) !== -1 && typeof cell === 'string' && !/^-?\d+(?:\.\d+)?$/.test(raw)))) {
+      if (keepZero && raw !== '' && !/^[=+\-@]/.test(raw) && (/^0\d/.test(raw) || (textCols.indexOf(ci) !== -1 && typeof cell === 'string' && !/^-?\d+(?:\.\d+)?$/.test(raw)))) {
         s = '="' + raw.replace(/"/g, '""') + '"';
       } else {
         s = sanitizeCsvFormula(raw);
@@ -4165,12 +4230,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     for (let r = 0; r < xl.data.length; r++) {
       const row = xl.data[r];
       if (!isSummaryRow(row)) continue;
-      let kind = '';
-      for (let i = 0; i < row.length; i++) {
-        const t = String(row[i] == null ? '' : row[i]).trim();
-        if (/^📊\s*합계/.test(t)) { kind = 'sum'; break; }
-        if (/^📊\s*평균/.test(t)) { kind = 'avg'; break; }
-      }
+      const kind = summaryRowKind(row); // v22: 📊 총합계·📊 소계 라벨 변형도 SUM 수식으로
       if (!kind) continue;
       for (let c = 0; c < row.length; c++) {
         const v = row[c];
@@ -4184,6 +4244,92 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     return applied;
   }
 
+  // ===================== v22 TOP 3 (#34): 가로·열 계산 결과 열의 진짜 엑셀 수식 내보내기 =====================
+  //  · xl.formulaCols[열] = { type:'binary', a, op, b } | { type:'share', src } | { type:'discount', amount, rate }
+  //                         | { type:'rowsum'|'rowavg', cols:[…] }
+  //  · 수식 문자열은 지금 데이터 배열이 아니라 내보내기 시점의 현재 행 번호(r+2)로 만듭니다 → 정렬해도 수식이 어긋나지 않음
+  //  · 캐시 값(<v>)은 xl.data에 이미 계산된 숫자를 그대로 기록 → openpyxl(data_only=True) 호환 · Excel에서 열면 자동 재계산
+  function xlFormulaRefCols(meta) {
+    if (!meta) return [];
+    if (meta.type === 'binary') return [meta.a, meta.b];
+    if (meta.type === 'share') return [meta.src];
+    if (meta.type === 'discount') return [meta.amount, meta.rate];
+    if (meta.type === 'rowsum' || meta.type === 'rowavg') return (meta.cols || []).slice();
+    return [];
+  }
+  // 값이 바뀐 열(또는 그 열을 참조하는 열) 수식 메타를 연쇄 해제 — 직접 수정·찾아바꾸기·빈칸 채우기·형식 통일 뒤 캐시 값 불일치 방지
+  function xlInvalidateFormulasForColumns(cols) {
+    if (!xl.formulaCols) return;
+    const touched = {};
+    (cols || []).forEach((c) => { touched[Number(c)] = true; });
+    let changed = true;
+    while (changed) {
+      changed = false;
+      Object.keys(xl.formulaCols).forEach((k) => {
+        const tc = Number(k);
+        if (touched[tc]) { delete xl.formulaCols[k]; changed = true; return; }
+        const refs = xlFormulaRefCols(xl.formulaCols[k]);
+        if (refs.some((c) => touched[Number(c)])) { touched[tc] = true; delete xl.formulaCols[k]; changed = true; }
+      });
+    }
+  }
+  function xlColFormulaText(meta, r) {
+    if (!meta) return '';
+    const rowNum = r + 2; // 머리글 1행 · 데이터 0행 = 엑셀 2행
+    const cl = (i) => colLetter(Number(i));
+    if (meta.type === 'binary') {
+      const a = cl(meta.a) + rowNum, b = cl(meta.b) + rowNum;
+      if (meta.op === '/') return 'IFERROR(' + a + '/' + b + ',"")';
+      return a + meta.op + b;
+    }
+    if (meta.type === 'share') {
+      const firstSummary = xl.data.findIndex(isSummaryRow);
+      const lastDataRow = (firstSummary >= 0 ? firstSummary : xl.data.length) + 1;
+      if (lastDataRow < 2) return '';
+      const col = cl(meta.src);
+      return 'IFERROR(' + col + rowNum + '/$' + col + '$' + lastDataRow + '*100,0)';
+    }
+    if (meta.type === 'discount') {
+      const a = cl(meta.amount) + rowNum, b = cl(meta.rate) + rowNum;
+      // 할인율이 0.15(엑셀 % 서식)든 15(숫자)든 모두 % 포인트로 읽고, 빈칸은 0%로 계산
+      return 'IFERROR(' + a + '*(1-IF(' + b + '<1,' + b + '*100,' + b + ')/100),' + a + ')';
+    }
+    if (meta.type === 'rowsum' || meta.type === 'rowavg') {
+      const refs = (meta.cols || []).map((c) => cl(c) + rowNum);
+      if (!refs.length) return '';
+      return (meta.type === 'rowavg' ? 'AVERAGE(' : 'SUM(') + refs.join(',') + ')';
+    }
+    return '';
+  }
+  function xlApplyColFormulas(ws) {
+    if (!ws || !xl.formulaCols) return 0;
+    let applied = 0;
+    for (const k of Object.keys(xl.formulaCols)) {
+      const c = Number(k);
+      const meta = xl.formulaCols[k];
+      if (!meta || c < 0 || c >= xl.headers.length) continue;
+      for (let r = 0; r < xl.data.length; r++) {
+        const row = xl.data[r];
+        if (isSummaryRow(row)) continue; // 요약 행은 xlApplySummaryFormulas 담당
+        const v = row[c];
+        if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+        const f = xlColFormulaText(meta, r);
+        if (!f) continue;
+        const addr = XLSX.utils.encode_cell({ r: r + 1, c: c });
+        ws[addr] = { t: 'n', v: v, f: f };
+        applied++;
+      }
+    }
+    return applied;
+  }
+  // v22 TOP 4 (#37): 대용량(15MB+)으로 시트 XML 원문 복원을 건너뛴 파일은 다운로드 직전에 다시 경고
+  function xlLargeSkipWarning() {
+    const list = xl._xmlSkippedLarge || [];
+    if (!list.length) return '';
+    const mbs = list.map((e) => (e && e.mb ? e.mb : '15')).join(', ');
+    return ' ⚠️ 대용량(' + mbs + 'MB)으로 17자리 송장번호 원문 복원이 생략된 파일입니다. 뭉개진 번호를 그대로 쓰기 전에 원본과 꼭 대조하세요.';
+  }
+
   function xlDownloadXlsx() {
     if (cellEdit) xlFinishCellEdit(true); // v21 TOP 3 (#29): 편집 중 다운로드 충돌 방지
     if (!ensureXlsx()) return;
@@ -4195,9 +4341,12 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       forceTextLeadingZeroCells(ws);
       forceColsTextFormat(ws, xl.textCols);
       // v21 TOP 2 (#30): 📊 합계·📊 평균 행을 진짜 엑셀 수식(=SUM · =AVERAGE) + 캐시 값(v)으로 저장(기본 ON · 체크 끄면 숫자만)
+      // v22 TOP 3 (#34): 가로 계산(단가×수량·가로 합계/평균·비중%·할인율) 결과 열도 진짜 수식으로 저장
       const keepFormulaChk = $('xlKeepFormulaChk');
       const keepFormula = !keepFormulaChk || keepFormulaChk.checked;
-      const formulaCells = keepFormula ? xlApplySummaryFormulas(ws) : 0;
+      const summaryFormulaCells = keepFormula ? xlApplySummaryFormulas(ws) : 0;
+      const colFormulaCells = keepFormula ? xlApplyColFormulas(ws) : 0;
+      const formulaCells = summaryFormulaCells + colFormulaCells;
       const colCount = xl.headers.length;
       const widths = [];
       for (let c = 0; c < colCount; c++) {
@@ -4212,6 +4361,8 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       }
       ws['!cols'] = widths;
       const wb = XLSX.utils.book_new();
+      // v22: 수식 캐시 값이 오래되었을 수 있으므로 엑셀에서 열 때 전체 재계산하도록 표시
+      try { wb.Workbook = { CalcPr: { fullCalcOnLoad: true } }; } catch (e) {}
       const rawDataSheetName = safeSheetName(xl.sheetName || '정리결과');
       const dataSheetName = (rawDataSheetName === '정리_리포트') ? uniqueSheetName(wb, '정리결과') : uniqueSheetName(wb, rawDataSheetName);
       XLSX.utils.book_append_sheet(wb, ws, dataSheetName);
@@ -4227,7 +4378,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const filename = xlOutBase() + '.xlsx';
       triggerDownload(blob, filename);
-      toast('‘' + filename + '’ 파일을 내려받았습니다.' + (withReport ? ' (정리_리포트 시트 포함)' : '') + (formulaCells ? ' · 합계·평균 수식 ' + formulaCells + '칸' : ''));
+      toast('‘' + filename + '’ 파일을 내려받았습니다.' + (withReport ? ' (정리_리포트 시트 포함)' : '') + (formulaCells ? ' · 진짜 수식 ' + formulaCells + '칸(합계·평균 ' + summaryFormulaCells + ' + 가로·열 계산 ' + colFormulaCells + ')' : '') + xlLargeSkipWarning());
       trackEvent('download', { file_ext: 'xlsx', tab: 'general' });
       markDownloaded('general');
     } catch (err) {
@@ -4245,10 +4396,107 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const filename = xlOutBase() + '.csv';
     triggerDownload(blob, filename);
-    toast('‘' + filename + '’ 파일을 내려받았습니다.');
+    toast('‘' + filename + '’ 파일을 내려받았습니다.' + xlLargeSkipWarning());
     trackEvent('download', { file_ext: 'csv', tab: 'general' });
     markDownloaded('general');
   }
+
+  // ===================== v22 TOP 5: 정리 결과 → 바로 공유 (요약 문구 복사 · 파일 내용·개인정보 0) =====================
+  const SHARE_URL = 'https://kimmyeongjun175.github.io/excelssak/';
+  function xlShareSummaryText() {
+    const dataRows = xl.data.filter((r) => !isSummaryRow(r)).length;
+    const ec = xl.editCount || {};
+    const editTotal = ['trim', 'format', 'replace', 'rowCalc', 'colCalc', 'fill', 'inline', 'leadingZero'].reduce((s, k) => s + (ec[k] || 0), 0);
+    const parts = [];
+    if (xl.dupRemoved > 0) parts.push('중복 ' + xl.dupRemoved + '건 정리');
+    if (xl.blankRemoved > 0) parts.push('빈 행 ' + xl.blankRemoved + '행 정리');
+    if (editTotal > 0) parts.push('칸 ' + editTotal + '개 정리');
+    if (xl.formulaCols && Object.keys(xl.formulaCols).length > 0) parts.push('수식 보존 완료');
+    const detail = parts.length ? ' → ' + parts.join(' · ') : ' → 정리 완료';
+    return '엑셀싹으로 ' + dataRows + '행' + detail + ' (무료·서버 전송 0) · ' + SHARE_URL;
+  }
+  async function xlCopyShareSummary() {
+    if (!xl.headers.length) { toast('먼저 파일을 불러와 주세요.', 'error'); return false; }
+    const text = xlShareSummaryText();
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; }
+    } catch (e) { ok = false; }
+    if (!ok) ok = legacyCopyText(text);
+    const note = $('xlShareSummaryNote');
+    if (!ok) {
+      toast('복사하지 못했어요. 브라우저 주소창의 클립보드 권한을 허용한 뒤 다시 눌러 주세요.', 'error');
+      if (note) note.textContent = text;
+      return false;
+    }
+    trackEvent('result_share_copy', { tab: 'general' }); // v22: GA4 커스텀 이벤트 1개 추가
+    if (note) note.textContent = text;
+    toast('결과 요약을 복사했어요! 팀원·상사에게 붙여넣기만 하면 됩니다. (파일 내용·개인정보 없음)');
+    return true;
+  }
+
+  // ===================== v22 TOP 4: Mac(1904) 날짜 원클릭 보정 + 가짜 .xls(HTML 표) 안내 =====================
+  //  · SheetJS 0.20.3은 date1904를 자동으로 올바르게 변환하지만, 구버전 대체 CDN(0.18.5)은 1900 기준으로 읽어 4년 1일(1462일) 밀립니다.
+  function sheetjsHandlesDate1904() {
+    try {
+      const v = String((typeof XLSX !== 'undefined' && XLSX.version) || '').split('.').map(Number);
+      if (!v.length || !Number.isFinite(v[0])) return true;
+      return v[0] > 0 || v[1] >= 20;
+    } catch (e) { return true; }
+  }
+  const DATE1904_OFFSET_DAYS = 1462; // 1904-01-01 기준 직렬값 ↔ 1900(Windows) 기준 직렬값의 차이 = 4년 1일
+  function shiftIsoDateByDays(text, days) {
+    const m = String(text).match(/^(\d{4})([-./])(\d{1,2})\2(\d{1,2})((?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?)$/);
+    if (!m) return null;
+    const y = Number(m[1]), mo = Number(m[3]), d = Number(m[4]);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    const t = Date.UTC(y, mo - 1, d);
+    const check = new Date(t);
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null; // 2026-02-31 같은 가짜 날짜 제외
+    const shifted = new Date(t + days * 86400000);
+    const sep = m[2];
+    return shifted.getUTCFullYear() + sep + String(shifted.getUTCMonth() + 1).padStart(2, '0') + sep + String(shifted.getUTCDate()).padStart(2, '0') + (m[5] || '');
+  }
+  function xlFix1904Dates() {
+    if (!xl.headers.length || !xl.data.length) { toast('먼저 파일을 불러와 주세요.', 'error'); return 0; }
+    if (!xl._is1904) { toast('Mac(1904) 날짜 형식 파일이 아닙니다.'); return 0; }
+    if (sheetjsHandlesDate1904()) {
+      toast('이 브라우저에서는 Mac(1904) 날짜가 이미 올바르게 변환되어 있습니다. 추가 보정이 필요 없어요. (날짜를 그대로 쓰시면 됩니다)');
+      return 0;
+    }
+    const marks = [];
+    const next = xl.data.map((row, r) => {
+      if (isSummaryRow(row)) return row.slice();
+      return row.map((v, c) => {
+        if (typeof v !== 'string') return v;
+        const s = v.trim();
+        if (!/^\d{4}[-./]\d{1,2}[-./]\d{1,2}(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?$/.test(s)) return v;
+        const sh = shiftIsoDateByDays(s, DATE1904_OFFSET_DAYS);
+        if (sh === null || sh === s) return v;
+        marks.push([r, c]);
+        return sh;
+      });
+    });
+    if (!marks.length) { toast('보정할 날짜 칸(2026-01-18 형식)이 없습니다. 날짜가 글자로 적혀 있으면 자동 보정할 수 없어요.'); return 0; }
+    xlPushHistory('Mac(1904) 날짜 +4년 1일 보정');
+    xl.data = next;
+    for (const m of marks) xlMarkEdited(m[0], m[1]);
+    xl.editCount.format += marks.length;
+    xl._is1904 = false;
+    xl.notices = (xl.notices || []).filter((n) => !/Mac\(1904\)/.test(n));
+    xlLogStep('Mac(1904) 날짜 보정', marks.length + '칸 · +4년 1일(1462일) → Windows 1900 기준');
+    xlChanged();
+    toast('Mac(1904) 날짜 ' + marks.length + '칸을 +4년 1일 보정했습니다. (실행 취소 가능)');
+    return marks.length;
+  }
+  // v22 TOP 4 (#38): 확장자만 .xls이고 내용이 HTML <table>인 ‘가짜 엑셀’ 감지
+  function looksLikeHtmlTable(buf) {
+    try {
+      const head = new TextDecoder('utf-8').decode(new Uint8Array(buf).subarray(0, 512)).toLowerCase();
+      return /<html|<table/.test(head);
+    } catch (e) { return false; }
+  }
+  const HTML_XLS_NOTICE = '확장자만 .xls인 HTML 표(웹 페이지) 파일입니다. 열 수는 있지만 17자리 송장번호 원문 복원과 수식 처리가 빠질 수 있어요. 엑셀에서 .xlsx로 다시 저장한 뒤 올리면 정확하게 처리됩니다.';
 
   // ===================== v18: 📋 엑셀에 바로 붙여넣기 (TSV 클립보드 복사) =====================
   function toTsvText(aoa) {
@@ -4550,11 +4798,14 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     // v21 #26: Mac(1904) 날짜 시스템 안내 배너 · #28: 15MB 초과 시트 XML 원문 복원 생략 안내
     if (ok) {
       const is1904 = !!(xl.book && xl.book.Workbook && xl.book.Workbook.WBProps && xl.book.Workbook.WBProps.date1904);
-      if (is1904) xl.notices.push('Mac(1904) 날짜 형식 파일입니다. 날짜 열을 확인해 주세요.');
+      xl._is1904 = is1904; // v22 TOP 4: 배너 안 ‘+4년 1일 보정하기’ 버튼 표시 여부
+      if (is1904) xl.notices.push('Mac(1904) 날짜 형식 파일입니다. 날짜 열을 확인해 주세요. ' + (sheetjsHandlesDate1904()
+        ? '(이 브라우저에서는 날짜가 자동으로 올바르게 변환되었습니다)'
+        : '(날짜가 4년 1일 밀려 보일 수 있습니다 — 배너의 보정 버튼을 눌러 주세요)'));
       const skipped = (xl._xmlSkippedLarge || []).filter((e) => e && e.sheet === sheetName);
       if (skipped.length) xl.notices.push('대용량 파일이라 17자리 숫자 원문 복원은 생략했습니다. (시트 XML ' + skipped[0].mb + 'MB > 15MB)');
     }
-    if (!ok) xl.notices = [];
+    if (!ok) { xl.notices = []; xl._is1904 = false; }
     showWorkView();
     renderExcel();
   }
@@ -4575,8 +4826,10 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         return;
       }
     }
+    let fakeXls = false;
     try {
       const buf = await file.arrayBuffer();
+      fakeXls = ext !== 'csv' && looksLikeHtmlTable(buf); // v22 TOP 4 (#38): 확장자만 .xls인 HTML 표
       let wb;
       if (ext === 'csv') {
         const text = decodeBytes(buf);
@@ -4593,11 +4846,19 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       xl.sheetNames = wb.SheetNames.slice();
       xl.fileName = name;
       loadSheet(wb.SheetNames[0]);
-      if (xl.data.length > 50000) toast('행이 ' + xl.data.length.toLocaleString('ko-KR') + '개로 아주 많아요. 계산·다운로드가 느릴 수 있습니다.');
+      if (fakeXls) {
+        xl.notices = (xl.notices || []).concat(HTML_XLS_NOTICE);
+        renderFileBar();
+        toast('‘' + name + '’은(는) 확장자만 .xls인 HTML 표 파일입니다. 읽기는 했지만 17자리 송장번호가 뭉개질 수 있어요. 엑셀에서 .xlsx로 다시 저장해 올리면 정확하게 처리됩니다.');
+      } else if (xl.data.length > 50000) toast('행이 ' + xl.data.length.toLocaleString('ko-KR') + '개로 아주 많아요. 계산·다운로드가 느릴 수 있습니다.');
       else toast('‘' + name + '’ 파일을 불러왔습니다.');
     } catch (err) {
       console.error(err);
-      toast('파일을 읽지 못했습니다. 파일이 손상되었거나 지원하지 않는 형식일 수 있습니다.', 'error');
+      if (fakeXls) {
+        toast('이 파일은 확장자만 .xls인 HTML 표(웹 페이지) 파일이라 읽지 못했습니다. 엑셀에서 열어 .xlsx로 다시 저장한 뒤 올려 주세요.', 'error');
+      } else {
+        toast('파일을 읽지 못했습니다. 파일이 손상되었거나 지원하지 않는 형식일 수 있습니다.', 'error');
+      }
     }
   }
 
@@ -4749,29 +5010,33 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           parts.push({ name: f.name || '파일', headers: t.headers, data: t.data, info: t.info });
         } catch (e) {
           console.error(e);
-          toast('‘' + f.name + '’ 파일을 읽지 못해 건너뛰었습니다.', 'error');
+          toast('‘' + f.name + '’ 파일: ' + (e && e.message ? e.message : '파일을 읽지 못해 건너뛰었습니다.'), 'error');
         }
       }
       if (!parts.length) { toast('병합할 표를 찾지 못했습니다. 파일을 확인해 주세요.', 'error'); return; }
       if (parts.length === 1) {
         // 읽힌 파일이 1개뿐이면 일반 단일 파일처럼
         xl.book = null; xl.sheetNames = []; xl.sheetName = 'Sheet1';
+        xl._is1904 = false;
         xl.fileName = parts[0].name;
         const aoa = [parts[0].headers].concat(parts[0].data);
         const ok = applySheetAoa(aoa);
         if (ok) { xl.origCols = xl.headers.length; xl.srcFiles = [{ name: xl.fileName, rows: xl.data.length }]; }
         xl.notices = xlSheetNotices(parts[0].info);
+        if (parts[0].info && parts[0].info.htmlXls) xl.notices.push(HTML_XLS_NOTICE);
         showWorkView(); renderExcel();
         trackEvent('file_upload', { upload_mode: 'single', tab: 'general', file_count: 1 });
         return;
       }
       const addOrig = !$('xlMergeOrigChk') || $('xlMergeOrigChk').checked;
       const res = applyMergedParts(parts, { addOrigCol: addOrig });
+      xl._is1904 = false;
       // v20: 병합 파일마다 발견한 데이터 안내(병합 셀·숨긴 행/열·수식 결과 없음)를 모아 표시
       let mNotices = [];
       parts.forEach((pt) => {
         xlSheetNotices(pt.info).forEach((n) => { if (mNotices.indexOf(n) === -1) mNotices.push(n); });
       });
+      if (parts.some((pt) => pt.info && pt.info.htmlXls) && mNotices.indexOf(HTML_XLS_NOTICE) === -1) mNotices.push(HTML_XLS_NOTICE);
       xl.notices = mNotices;
       renderFileBar();
       trackEvent('file_upload', { upload_mode: 'multiple', tab: 'general', file_count: res.files });
@@ -4785,6 +5050,8 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
   function loadSampleExcel() {
     if (!ensureXlsx()) return;
     xl.book = null;
+    xl._is1904 = false;
+    xl._xmlSkippedLarge = [];
     xl.sheetNames = ['주문내역'];
     xl.fileName = '샘플_주문내역.xlsx';
     xl.sheetName = '주문내역';
@@ -5011,6 +5278,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     $('xlDlXlsxBtn').addEventListener('click', xlDownloadXlsx);
     $('xlDlCsvBtn').addEventListener('click', xlDownloadCsv);
     $('xlCopyTsvBtn').addEventListener('click', xlCopyTsv);
+    // v22 TOP 4·5: Mac(1904) 원클릭 날짜 보정 · 정리 결과 요약 공유 복사
+    if ($('xlFix1904Btn')) $('xlFix1904Btn').addEventListener('click', xlFix1904Dates);
+    if ($('xlShareSummaryBtn')) $('xlShareSummaryBtn').addEventListener('click', xlCopyShareSummary);
 
     // v18: ✏️ 표에서 바로 고치기 · ⚡ 내 작업 레시피
     initCellEdit();
@@ -5073,7 +5343,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     updateSteps();
 
     window.__docHelperReady = loadXlsxLib();
-    window.__docHelper = { xl: xl, settings: settings, academy: academy, seller: seller, store: store, reportModel: reportModel, renderReportCanvas: renderReportCanvas, reportColors: reportColors, sellerSaving: sellerSaving, acadTolerance: acadTolerance, refreshTableHints: refreshTableHints, textState: textState, parseTextToRows: parseTextToRows, textEvalAmount: textEvalAmount, recipeState: recipeState, recipeRun: recipeRun, textRowIssues: textRowIssues, xlStartCellEdit: xlStartCellEdit, toTsvText: toTsvText, presetRecipes: PRESET_RECIPES, presetRun: presetRun, xlReportAoa: xlReportAoa, xlAmbiguousIssues: xlAmbiguousIssues, switchTab: switchTab, activeTabId: activeTabId, trackEvent: trackEvent, parseIntLike: parseIntLike, parsePercentLike: parsePercentLike, toHalfWidth: toHalfWidth, cleanInvisible: cleanInvisible, mergeHeaderKey: mergeHeaderKey, HEADER_SYNONYMS: HEADER_SYNONYMS, safeSheetName: safeSheetName, rowCalcApplyFormula: rowCalcApplyFormula, rowCalcApplyShare: rowCalcApplyShare, rowCalcApplyDiscount: rowCalcApplyDiscount, colTotalsInsert: colTotalsInsert, colCalcRun: colCalcRun, xlSheetNotices: xlSheetNotices, isSummaryRow: isSummaryRow, xlFinishCellEdit: xlFinishCellEdit, toCsvText: toCsvText, xlChanged: xlChanged, xlSort: xlSort, xlApplySummaryFormulas: xlApplySummaryFormulas, XML_PATCH_MAX_BYTES: XML_PATCH_MAX_BYTES, isXmlTooLargeForPatch: isXmlTooLargeForPatch, xlDeleteDups: xlDeleteDups, cellEditActive: () => !!cellEdit };
+    window.__docHelper = { xl: xl, settings: settings, academy: academy, seller: seller, store: store, reportModel: reportModel, renderReportCanvas: renderReportCanvas, reportColors: reportColors, sellerSaving: sellerSaving, acadTolerance: acadTolerance, refreshTableHints: refreshTableHints, textState: textState, parseTextToRows: parseTextToRows, textEvalAmount: textEvalAmount, recipeState: recipeState, recipeRun: recipeRun, textRowIssues: textRowIssues, xlStartCellEdit: xlStartCellEdit, toTsvText: toTsvText, presetRecipes: PRESET_RECIPES, presetRun: presetRun, xlReportAoa: xlReportAoa, xlAmbiguousIssues: xlAmbiguousIssues, switchTab: switchTab, activeTabId: activeTabId, trackEvent: trackEvent, parseIntLike: parseIntLike, parsePercentLike: parsePercentLike, toHalfWidth: toHalfWidth, cleanInvisible: cleanInvisible, mergeHeaderKey: mergeHeaderKey, HEADER_SYNONYMS: HEADER_SYNONYMS, safeSheetName: safeSheetName, rowCalcApplyFormula: rowCalcApplyFormula, rowCalcApplyShare: rowCalcApplyShare, rowCalcApplyDiscount: rowCalcApplyDiscount, colTotalsInsert: colTotalsInsert, colCalcRun: colCalcRun, xlSheetNotices: xlSheetNotices, isSummaryRow: isSummaryRow, summaryRowKind: summaryRowKind, xlFinishCellEdit: xlFinishCellEdit, toCsvText: toCsvText, xlChanged: xlChanged, xlSort: xlSort, xlApplySummaryFormulas: xlApplySummaryFormulas, xlApplyColFormulas: xlApplyColFormulas, xlColFormulaText: xlColFormulaText, xlInvalidateFormulasForColumns: xlInvalidateFormulasForColumns, xlShareSummaryText: xlShareSummaryText, xlCopyShareSummary: xlCopyShareSummary, xlFix1904Dates: xlFix1904Dates, sheetjsHandlesDate1904: sheetjsHandlesDate1904, shiftIsoDateByDays: shiftIsoDateByDays, looksLikeHtmlTable: looksLikeHtmlTable, HTML_XLS_NOTICE: HTML_XLS_NOTICE, XML_PATCH_MAX_BYTES: XML_PATCH_MAX_BYTES, isXmlTooLargeForPatch: isXmlTooLargeForPatch, xlDeleteDups: xlDeleteDups, xlReplace: xlReplace, cellEditActive: () => !!cellEdit };
   }
 
   // ============================================================
@@ -5215,17 +5485,24 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     const name = file.name || '파일';
     const ext = name.indexOf('.') !== -1 ? name.split('.').pop().toLowerCase() : '';
     const buf = await file.arrayBuffer();
+    const fakeXls = ext !== 'csv' && looksLikeHtmlTable(buf); // v22 TOP 4 (#38): 확장자만 .xls인 HTML 표
     let wb;
     let noCacheBySheet = {};
     if (ext === 'csv') wb = XLSX.read(decodeBytes(buf), { type: 'string', raw: true });
     else {
-      wb = XLSX.read(buf, { type: 'array', cellDates: true, cellStyles: true });
+      try {
+        wb = XLSX.read(buf, { type: 'array', cellDates: true, cellStyles: true });
+      } catch (e) {
+        if (fakeXls) throw new Error('확장자만 .xls인 HTML 표(웹 페이지) 파일입니다. 엑셀에서 .xlsx로 다시 저장한 뒤 올려 주세요.');
+        throw e;
+      }
       const extra = await patchLongDigitsFromXlsx(buf, wb);
       noCacheBySheet = (extra && extra.noCacheBySheet) || {};
     }
     if (!wb || !wb.SheetNames || !wb.SheetNames.length) throw new Error('시트를 찾지 못했습니다.');
     const ws = wb.Sheets[wb.SheetNames[0]];
     const parsed = safeSheetToAoa(ws);
+    if (fakeXls) parsed.info.htmlXls = true;
     if (noCacheBySheet[wb.SheetNames[0]]) parsed.info.formulaNoCache = Math.max(parsed.info.formulaNoCache || 0, noCacheBySheet[wb.SheetNames[0]]);
     let aoa = parsed.aoa.map((r) => (Array.isArray(r) ? r.map(normalizeCellValue) : []));
     let rows = aoa.filter((r) => r.some((c) => !isBlankCell(c)));
@@ -5382,6 +5659,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     if (!changed) { toast(kind === 'phone' ? '바꿀 전화번호가 없습니다. (이미 통일된 형식이거나 전화번호가 아닙니다)' : '바꿀 날짜가 없습니다.'); return; }
     xlPushHistory(kind === 'phone' ? '전화번호 형식 통일' : '날짜 형식 통일');
     for (const m of marks) xlMarkEdited(m[0], m[1]);
+    xlInvalidateFormulasForColumns([col]); // v22: 형식을 바꾼 열을 참조하던 가로·열 수식 메타 해제
     xl.data = next;
     xl.editCount.format += changed;
     xlLogStep(kind === 'phone' ? '전화번호 통일' : '날짜 통일', xlHeaderName(col) + ' 열 · ' + changed + '칸');
@@ -5401,6 +5679,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     const val = Number($('pivotValSel').value);
     const groups = new Map();
     for (const row of xl.data) {
+      if (isSummaryRow(row)) continue; // v22 TOP 2 (#31): 📊 합계·평균 요약 행이 피벗 그룹으로 섞여 합계가 2배로 뻥튀기되는 버그 차단
       const k1 = normKey(row[key]);
       if (k1 === '') continue;
       const k2 = key2 != null ? normKey(row[key2]) : '';
