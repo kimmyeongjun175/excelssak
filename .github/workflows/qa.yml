@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   qa:
-    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화 + v18 킬러 기능 + v19 성장 패키지 + v19 사악한 함정 10 + v20 사장님 TOP5·함정20)
+    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화 + v18 킬러 기능 + v19 성장 패키지 + v19 사악한 함정 10 + v20 사장님 TOP5·함정20 + v21 수식보존·요약행차단·함정30)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -62,3 +62,6 @@ jobs:
 
       - name: v20 CEO Pack — ₩·회계음수·% 파싱 + 열 계산기(×·%·할인율) + 가로 블랙리스트 + 세로 합계 행 + 함정 #11~#20
         run: python test_v20_ceo_pack.py
+
+      - name: v21 Formula Pack — isSummaryRow 요약 행 차단 + 진짜 엑셀 수식 =SUM/=AVERAGE + parseIntLike 혼종 + 복합어 보호 + CSV 앞자리 0 + XML 15MB 가드
+        run: python test_v21_formula_pack.py
