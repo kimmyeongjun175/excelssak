@@ -2,13 +2,15 @@
 
 **엑셀·CSV 파일을 브라우저 안에서만 정리·계산하는 무료 웹 도구** — 업로드한 파일은 서버로 전송되지 않습니다(서버 전송 0%).
 
-> 🆕 **v25.2 (2026-12-30)** — **파일 처리·정리·계산·저장 로딩 오버레이** 추가. 파일을 올리고 기다릴 때 화면 중앙에 회전 스피너 + 현재 단계 문구(`파일 읽는 중…` · `여러 파일 합치는 중…` · `표 정리하는 중…` · `계산하는 중…` · `엑셀 파일 만드는 중…`)를 띄워 지금 작동 중인지 한눈에 보여 줍니다. 동기 작업 전에 화면을 먼저 그려 멈춘 게 아니라는 걸 알리고, 예외가 나도 `finally`로 무조건 닫힙니다.
+> 🆕 **v25.3 (2026-12-30)** — **초보자 첫 화면 다이어트** (제미나이 Plus 극악 UX 심사 반영). 파일 올리는 칸을 맨 위로 올리고, 같은 안내 두 번·단계 3칸·긴 자물쇠 배지·기능 칩 12개를 접거나 빼서 첫 화면을 5층 → 3층으로 줄였습니다. 모바일 390×844 첫 화면 안에 `📂 파일 선택`·`✨ 샘플로 10초 체험`이 바로 보입니다. "엑셀표"는 "CSV"로 쉬운 말로 바꾸고, 로딩 화면은 부정문 대신 진행 막대 + 3초 안내로 다듬었습니다.
+>
+> v25.2 (2026-12-30) — **파일 처리·정리·계산·저장 로딩 오버레이** 추가. 파일을 올리고 기다릴 때 화면 중앙에 회전 스피너 + 현재 단계 문구(`파일 읽는 중…` · `여러 파일 합치는 중…` · `표 정리하는 중…` · `계산하는 중…` · `엑셀 파일 만드는 중…`)를 띄워 지금 작동 중인지 한눈에 보여 줍니다. 동기 작업 전에 화면을 먼저 그려 멈춘 게 아니라는 걸 알리고, 예외가 나도 `finally`로 무조건 닫힙니다.
 >
 > v25.1 — **Microsoft Clarity**(프로젝트 `1011bhy1skk`) 익명 화면 클릭·동선 분석 연동. 관리자 **엄격한(Strict) 마스킹** + 주요 영역 `data-clarity-mask="true"`로 **파일 내용·입력값은 수집되지 않습니다**. 실제 서비스 주소에서만 로드되며 앱 동작에는 영향 없습니다.
 
 [![QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml/badge.svg)](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml)
 [![QA suites](https://img.shields.io/badge/QA-16%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
-[![Version](https://img.shields.io/badge/version-v25.2-0F766E.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v25.3-0F766E.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-C81E1E.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-kimmyeongjun175.github.io%2Fexcelssak-0F766E.svg)](https://kimmyeongjun175.github.io/excelssak/)
 
@@ -16,9 +18,17 @@
 
 ### [▶ 라이브 데모에서 바로 써보기](https://kimmyeongjun175.github.io/excelssak/) — 설치·회원가입·결제 0원
 
+| 🧭 v25.3 초보자 첫 화면 다이어트 (제미나이 UX 심사 반영) | 한 줄 설명 |
+|---|---|
+| 🪜 **5층 → 3층** | 헤더 → 한 줄 안심 배지 → 탭 → **업로드 카드**(`엑셀 · CSV 파일 올리기` · `중복 삭제, 파일 합치기, 합계·평균까지 한 번에 끝냅니다.` · 큰 `📂 파일 선택` · `✨ 샘플로 10초 체험`) → 자주 쓰는 정리 3버튼 → `지원 기능 12가지 보기` 접기 · 업로드 카드 PC y=183(이전 451) · 모바일 y=210(이전 799), `[파일 선택]` 모바일 y=353(이전 1181) |
+| ✂️ **빼고 접기** | 업로드 카드 안 중복 자물쇠 배지 삭제 · 단계 바(`1→2→3`)는 파일을 올린 뒤에만 표시 · 드롭존 4줄 설명은 `파일 올리기 안내 보기` 접기 · 기능 칩 12개는 `지원 기능 12가지 보기` 접기 · 탭 라벨은 그대로(기존 테스트 보호) |
+| 🗣️ **쉬운 말** | "엑셀표" → "CSV" · 드롭존 "또는 파일을 여기로 끌어다 놓으세요" + 큰 버튼 · 목록 제목 `엑셀 · CSV 파일 올리기` |
+| ⏳ **로딩 화면 보완** | 보조 문구 `화면이 멈춘 게 아니에요` 삭제 → `내 기기 안에서 안전하게 처리 중이에요 · 잠시만 기다려 주세요` · 얇은 진행 막대(`busySlide`) · 3초 넘으면 `파일이 커서 조금 더 걸려요 — 창을 닫지 말고 기다려 주세요` |
+| ✅ **검증** | `verify_v25_3_firstview.py` · `v25-3-after-firstview-pc.png` / `v25-3-after-firstview-mobile.png` · 기존 16 suites + `check_seo_v12.py` + `verify_clarity_v25_1.py` + `verify_v25_2_loading.py` 전부 PASS |
+
 | ⏳ v25.2 로딩 중 오버레이 · 단계 문구 | 한 줄 설명 |
 |---|---|
-| ⏳ **공통 로딩 오버레이** | 파일 업로드·병합·정리·계산·다운로드·카톡 글 변환·셀러 정산·학원/매장 파일 처리까지 전 단계에 화면 중앙 카드 + 회전 스피너 + **현재 단계 문구** + 보조 문구(`잠깐만 기다려 주세요 — 브라우저 안에서 처리 중이라 화면이 멈춘 게 아니에요`) · `try/finally`로 예외에도 무조건 닫힘 · 최소 노출 220ms · 클릭한 버튼 `disabled`로 더블클릭 방지 |
+| ⏳ **공통 로딩 오버레이** | 파일 업로드·병합·정리·계산·다운로드·카톡 글 변환·셀러 정산·학원/매장 파일 처리까지 전 단계에 화면 중앙 카드 + 회전 스피너 + **현재 단계 문구** + 보조 문구(`내 기기 안에서 안전하게 처리 중이에요 · 잠시만 기다려 주세요`) · `try/finally`로 예외에도 무조건 닫힘 · 최소 노출 220ms · 클릭한 버튼 `disabled`로 더블클릭 방지 |
 | 📝 **단계별 문구** | `파일 읽는 중… (파일명 / n개 중 m번째)` · `여러 파일 합치는 중…` · `표 정리하는 중…` · `계산하는 중…` · `엑셀 파일 만드는 중…` / `CSV 파일 만드는 중…` / `복사하는 중…` · `글 → 엑셀 변환하는 중…` · `파일 읽는 중… (시트)` · 리포트 카드 · 모바일 390px 오버플로 0 (`verify_v25_2_loading.py` · `preview-v25-2-loading.png`) |
 
 | 🚀 v25 리텐션 TOP 3 + 실전 지저분한 파일 5종 1원 대조 | 한 줄 설명 |
@@ -84,6 +94,8 @@
 
 [🌐 라이브 데모](https://kimmyeongjun175.github.io/excelssak/) · [📮 이슈·문의](https://github.com/kimmyeongjun175/excelssak/issues) · [📄 LICENSE](LICENSE) · [📝 CHANGELOG](CHANGELOG.md) · [🤝 CONTRIBUTING](CONTRIBUTING.md)
 
+![엑셀싹 v25.3 첫 화면 (PC)](v25-3-after-firstview-pc.png)
+
 ![엑셀싹 v25.2 로딩 중 오버레이](preview-v25-2-loading.png)
 
 ![엑셀싹 v25 대표 화면](preview-v25-pc.png)
@@ -114,14 +126,14 @@
 
 - **파일은 브라우저 밖으로 나가지 않습니다** — `File.arrayBuffer()`로 메모리에서만 읽고, 업로드 API·서버·DB·로그인이 없습니다. 설정값만 `localStorage`에 저장됩니다.
 - **단일 HTML** — `index.html` 한 파일에 HTML+CSS+JS 전체. 외부 요청은 **SheetJS CDN**(엑셀 라이브러리: 최신 안정 `0.20.3`, sha384 SRI 적용, 실패 시에만 구버전 `0.18.5` 백업 + `#libWarn` 보안 경고 배너)과 **방문자 통계용 익명 GA4**(`G-91T2HVEFFX`, googletagmanager.com)뿐 — **업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다**.
-- **40~60대 사장님 배려** — `🔎 글씨 크게` 큰 글씨 모드, 7곳의 초록 자물쇠 안심 배지 + 맨 위 초록 안심 배지, `1 파일 넣기 → 2 확인/설정 → 3 결과 받기` 3단계 바, 쉬운 한글 용어(v17: 보조 안내 13.5px·진한 회색 · 개발자 용어 순화 · 고급 설정은 ‘자세히 설정’ 접기 · v18: 레시피·인라인 수정·TSV 복사·오류·누락 필터).
+- **40~60대 사장님 배려** — `🔎 글씨 크게` 큰 글씨 모드, 맨 위 초록 안심 배지 + 탭별 초록 자물쇠 안심 배지 6곳(v25.3: 일반 첫 화면의 중복 자물쇠 배지는 삭제), `1 파일 넣기 → 2 확인/설정 → 3 결과 받기` 3단계 바(v25.3: 파일을 올린 뒤에만 표시), 쉬운 한글 용어(v17: 보조 안내 13.5px·진한 회색 · 개발자 용어 순화 · 고급 설정은 ‘자세히 설정’ 접기 · v18: 레시피·인라인 수정·TSV 복사·오류·누락 필터 · v25.3: 첫 화면 다이어트·"엑셀표"→"CSV").
 - **실제 파일로 검증** — Playwright + Chromium headless로 5개 탭을 클릭하고 `.xlsx/.csv`를 실제로 업로드·다운로드해 openpyxl로 다시 확인합니다.
 
 ### 저장소 파일 구성
 
 - `index.html` — 앱 전체(단일 파일, 모든 기능 포함)
 - `README.md` · `LICENSE` · `CHANGELOG.md` · `CONTRIBUTING.md` · `assets/demo-excelssak.gif` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-v16-row-avg.png` · `preview-v16-multiline*.png` · `preview-v17-row-avg.png` · `preview-v17-multiline-mobile.png` · `preview-v18-recipe-inline.png` · `preview-v18-missing-filter.png` · `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png` · `preview-live-pages.png`
-- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py` · `test_v19_evil_10.py` · `test_v20_ceo_pack.py` · `test_v21_formula_pack.py` · `test_v22_boss_pack.py` · `test_v23_final_audit.py` · `test_v24_claude_pack.py` · `test_v25_retention_pack.py` · `verify_clarity_v25_1.py` · `verify_v25_2_loading.py`
+- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py` · `test_v19_evil_10.py` · `test_v20_ceo_pack.py` · `test_v21_formula_pack.py` · `test_v22_boss_pack.py` · `test_v23_final_audit.py` · `test_v24_claude_pack.py` · `test_v25_retention_pack.py` · `verify_clarity_v25_1.py` · `verify_v25_2_loading.py` · `verify_v25_3_firstview.py`
 - 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md` · `qa-v16-user-bugs-report.md` · `qa-v17-4060-ux-report.md` · `qa-v18-killer-features-report.md` · `qa-v23-final-audit-report.md` · `qa-v24-claude-pack-report.md` · `qa-v25-retention-pack-report.md`
 - 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 16개 스위트)
 - 오픈소스 관리: `.github/ISSUE_TEMPLATE/bug_report.md` · `.github/ISSUE_TEMPLATE/feature_request.md` · `.github/PULL_REQUEST_TEMPLATE.md`

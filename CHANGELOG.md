@@ -3,6 +3,23 @@
 > 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/) 스타일 · 버전은 최신이 위.
 > 라이선스: **All Rights Reserved** — 무단 복제·수정·재배포·상업적 이용 금지 ([`LICENSE`](LICENSE) · [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
+## v25.3 — 제미나이 초보자 UX 심사 반영: 첫 화면 다이어트 + 로딩 화면 보완 (2026-12-30)
+
+### Changed
+- **첫 화면 5층 → 3층** — ① 헤더(슬림, 모바일은 태그라인 숨김) ② 한 줄 안심 배지(같은 문구 2번 → 1번) ③ 탭 5개 → **업로드 카드**(제목 `엑셀 · CSV 파일 올리기` · 부제 `중복 삭제, 파일 합치기, 합계·평균까지 한 번에 끝냅니다.` · 큰 `📂 파일 선택` 버튼 52px · `또는 파일을 여기로 끌어다 놓으세요` · `✨ 샘플로 10초 체험`) → 자주 쓰는 정리 3버튼(`파일 합치기`·`중복 지우기`·`합계·평균 내기`, 파일 올린 뒤 바로가기로 이동) → `지원 기능 12가지 보기` 접기.
+- **빼고 접기** — 업로드 카드 안 중복 자물쇠 배지 `#xlLockBadge` 삭제 · 단계 바 `#xlSteps`는 업로드 전 숨김(파일을 올려 작업 화면이 열리면 표시) · 드롭존 4줄 설명은 `#xlGuideFold`(파일 올리기 안내 보기) 접기 · 기능 칩 12개는 `#xlFeatureFold` 접기 · 탭 5개 라벨은 기존 테스트 보호를 위해 그대로.
+- **쉬운 말** — “엑셀표” → “CSV”(첫 화면·태그라인·기능 칩) · 드롭존 안내 문장 단순화 · “파일 칸이 아래에 있어요 ↓” 안내 삭제(파일 칸이 위로 갔으므로).
+- **로딩 화면 보완(v25.2 오버레이)** — 부정문 `화면이 멈춘 게 아니에요` 삭제 → `내 기기 안에서 안전하게 처리 중이에요 · 잠시만 기다려 주세요` · 얇은 진행 막대(`.busy-bar` · `busySlide`) 추가 · 3초 넘으면 `파일이 커서 조금 더 걸려요 — 창을 닫지 말고 기다려 주세요` 안내(`#xlBusySlow`).
+
+### Docs & Tests
+- `verify_v25_3_firstview.py`(독립 검증 · qa.yml 16 suites 무변경) — PC 1440×900·모바일 390×844에서 업로드 카드·`[파일 선택]`·`[샘플로 10초 체험]` 첫 화면 안 · 접기 기본 닫힘 · 업로드 후 단계 바 표시 · overflow 0 · 스크린샷 `v25-3-after-firstview-pc.png` / `v25-3-after-firstview-mobile.png`.
+- `verify_v25_2_loading.py` — 바뀐 보조 문구·진행 막대·3초 안내·부정문 제거 검사로 갱신 (`preview-v25-2-loading.png` 재촬영).
+- **기존 16 suites + `check_seo_v12.py` + `verify_clarity_v25_1.py` + `verify_v25_2_loading.py` 전부 PASS**. 측정: 업로드 카드 y PC 451→183 · 모바일 799→210, `[파일 선택]` 모바일 1181→353, 문서 높이 PC 1662→1281 · 모바일 2456→1568.
+- 제미나이 Plus 심사 원문: `review-gemini-v25-2-newuser-ux.md` (PC 48점 · 모바일 28점).
+
+### Unchanged
+- Microsoft Clarity `1011bhy1skk`(Strict 마스킹) · GA4 `G-91T2HVEFFX` · SEO 메타·JSON-LD · `LICENSE = All Rights Reserved` · qa.yml 16 suites(기존 스위트 변경 0).
+
 ## v25.2 — 로딩 중 오버레이 · 단계별 문구 추가 (2026-12-30)
 
 ### Added

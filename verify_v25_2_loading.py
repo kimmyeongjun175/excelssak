@@ -40,7 +40,7 @@ URL = f"http://127.0.0.1:{PORT}/index.html"
 SHOT = BASE / "preview-v25-2-loading.png"
 TMP = Path(tempfile.mkdtemp(prefix="v25_2_loading_"))
 
-BUSY_SUB = "잠깐만 기다려 주세요 — 브라우저 안에서 처리 중이라 화면이 멈춘 게 아니에요"
+BUSY_SUB = "내 기기 안에서 안전하게 처리 중이에요 · 잠시만 기다려 주세요"
 
 results = []
 
@@ -85,9 +85,10 @@ def static_checks():
     check("① #xlBusyOverlay 마크업 존재 · role=status · aria-live=polite · data-clarity-mask=true · hidden 기본",
           bool(m) and 'role="status"' in tag and 'aria-live="polite"' in tag
           and 'data-clarity-mask="true"' in tag and re.search(r'\bhidden\b', tag) is not None, tag[:220])
-    check("① 오버레이 안 스피너(.busy-spinner) · 현재 단계 문구(#xlBusyTitle) · 보조 문구(#xlBusySub) 존재",
+    check("① 오버레이 안 스피너(.busy-spinner) · 현재 단계 문구(#xlBusyTitle) · 보조 문구(#xlBusySub) · 진행 막대(.busy-bar, busySlide) · 3초 안내(#xlBusySlow) 존재",
           'class="busy-spinner"' in src and 'id="xlBusyTitle"' in src and 'id="xlBusySub"' in src
-          and BUSY_SUB in src)
+          and BUSY_SUB in src and 'class="busy-bar"' in src and 'animation:busySlide' in src
+          and 'id="xlBusySlow"' in src and '멈춘 게 아니에요' not in src)
     check("① CSS — 고정 전체 화면(.busy-overlay{position:fixed;inset:0) · [hidden]{display:none} · 스피너 회전(@keyframes busySpin)",
           ".busy-overlay{position:fixed;inset:0;" in src and ".busy-overlay[hidden]{display:none}" in src
           and "animation:busySpin" in src and "@keyframes busySpin{to{transform:rotate(360deg)}}" in src)
