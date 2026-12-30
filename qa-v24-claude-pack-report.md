@@ -1,6 +1,6 @@
 # 🧾 엑셀싹 v24 — 클로드 사장님 TOP 5 (N1~N7 · 함정 #51~#60) 실측 리포트 (qa-v24-claude-pack)
 
-- 실행 시각: 2026-12-30 10:45:39 (KST) · 대상: `work/doc-helper-web/index.html` (551,126 bytes, v24)
+- 실행 시각: 2026-12-30 11:04:31 (KST) · 대상: `work/doc-helper-web/index.html` (551,126 bytes, v24)
 - 실행 방법: `python3 test_v24_claude_pack.py` — Playwright Chromium으로 실제 업로드·클릭·다운로드, openpyxl(data_only=False/True)로 .xlsx 재검증, SheetJS 0.18.5 폴백 경로는 CDN 차단으로 실측.
 - **결과: 시나리오 14/14 PASS · 세부 체크 77/77**
 
@@ -153,7 +153,7 @@
 - ✅ [hard] README — 배지 version-v24 · QA-15%20suites · v24 변경점 섹션 · v23 이력 유지 · 라이선스 배지
 - ✅ [hard] CHANGELOG — '## v24' 최신 항목 + v23·v22·v21·v1 이력 유지 + All Rights Reserved 문구
 - ✅ [hard] qa.yml — test_v24_claude_pack.py 스텝 추가 · 총 15개 스위트 실행 — `{'count': 15, 'steps': ['test_qa_40.py', 'test_ultra_15.py', 'test_text2excel_20.py', 'test_text2excel_v14.py', 'test_text2excel_extreme.py', 'test_v16_user_bugs.py', 'test_v17_4060_ux.py', 'test_v18_killer_features.py', 'test_v19_growth_pack.py', 'test_v19_evil_10.py', 'test_v20_ceo_pack.py', 'test_v21_formula_pack.py', 'test_v22_boss_pack.py', 'test_v23_final_audit.py', 'test_v24_claude_pack.py']}`
-- ✅ [hard] SEO 검사 스크립트(check_seo_v12.py) 존재 · test_office_worker_ux.py 제외 15개 (기존 14 + v24) — `['test_qa_40.py', 'test_ultra_15.py', 'test_text2excel_20.py', 'test_text2excel_v14.py', 'test_text2excel_extreme.py', 'test_v16_user_bugs.py', 'test_v17_4060_ux.py', 'test_v18_killer_features.py', 'test_v19_growth_pack.py', 'test_v19_evil_10.py', 'test_v20_ceo_pack.py', 'test_v21_formula_pack.py', 'test_v22_boss_pack.py', 'test_v23_final_audit.py', 'test_v24_claude_pack.py']`
+- ✅ [hard] qa.yml 스텝 순서 — 마지막 스텝이 v24 Claude Pack · v23 스텝도 유지 · 총 15개 — `['test_qa_40.py', 'test_ultra_15.py', 'test_text2excel_20.py', 'test_text2excel_v14.py', 'test_text2excel_extreme.py', 'test_v16_user_bugs.py', 'test_v17_4060_ux.py', 'test_v18_killer_features.py', 'test_v19_growth_pack.py', 'test_v19_evil_10.py', 'test_v20_ceo_pack.py', 'test_v21_formula_pack.py', 'test_v22_boss_pack.py', 'test_v23_final_audit.py', 'test_v24_claude_pack.py']`
 
 ## 알려진 한계 (정직 기록)
 - 원본 일반 '합계/총계/소계/평균' 행은 이제 자동 재계산하지 않고(보호), 데이터와 일치할 때만 엑셀 수식으로 저장합니다. 데이터 수정 후 그 행을 갱신하려면 사용자가 직접 고치거나 📊 합계 행을 쓰면 됩니다.

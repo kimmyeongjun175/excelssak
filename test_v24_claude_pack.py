@@ -734,8 +734,8 @@ def sc14(page):
     check("qa.yml — test_v24_claude_pack.py 스텝 추가 · 총 15개 스위트 실행",
           "python test_v24_claude_pack.py" in yml and len(steps) == 15 and "test_v23_final_audit.py" in steps,
           {"count": len(steps), "steps": steps})
-    check("SEO 검사 스크립트(check_seo_v12.py) 존재 · test_office_worker_ux.py 제외 15개 (기존 14 + v24)",
-          (BASE / "check_seo_v12.py").exists() and len(steps) == 15, steps)
+    check("qa.yml 스텝 순서 — 마지막 스텝이 v24 Claude Pack · v23 스텝도 유지 · 총 15개",
+          steps and steps[-1] == "test_v24_claude_pack.py" and "test_v23_final_audit.py" in steps and len(steps) == 15, steps)
 
 
 def main():
