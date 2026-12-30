@@ -3,6 +3,24 @@
 > 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/) 스타일 · 버전은 최신이 위.
 > 라이선스: **All Rights Reserved** — 무단 복제·수정·재배포·상업적 이용 금지 ([`LICENSE`](LICENSE) · [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
+## v25.4 — 클로드 초보자 UX 2차 지적 반영: 이득형 제목 · 모바일 샘플 버튼 · keep-all · 로딩 보강 (2026-12-30)
+
+### Changed
+- **이득형 제목** — `엑셀 · CSV 파일 올리기` → **`엑셀 중복 지우고, 여러 파일 하나로`** · 부제 `엑셀·CSV 파일, 합계·평균까지 자동으로. 설치·가입 없이` (CSV 안내는 드롭존 한 줄에 유지). `word-break: keep-all`로 단어 단위 줄바꿈.
+- **모바일 샘플 버튼** — [📂 파일 선택] 바로 아래 **`✨ 파일 없이 샘플로 10초 체험`** — 모바일에서 파일 버튼과 같은 너비(280px)·높이 50px·진한 테두리 보조 버튼, 모바일(`≤640px`)에서 “또는 파일을 여기로 끌어다 놓으세요”(`.dz-or`) 숨김.
+- **안심 배지** — `🔒 내 파일은 밖으로 나가지 않아요 · 무료 · 가입 없음` + 작은 줄 `서버로 전송되지 않고 내 기기에서만 처리됩니다` · `word-break: keep-all`(“처리됩 / 니다.” 깨짐 0, `.trust-badge`에 “전송되지 않고” 유지).
+- **자주 쓰는 3버튼 문구 통일** — 제목 `먼저 파일 올리고, 아래 버튼으로 바로 정리` · 안내 `파일을 올리면 ‘중복 지우기’는 중복 찾기 칸으로, ‘합계·평균 내기’는 계산 칸으로 바로 이동해요.` (충돌 문구 “버튼 하나로 시작하세요” 삭제 · 동작·테스트 호환 유지).
+- **모바일 탭 스크롤 힌트 `›`** — `.tabbar-wrap` + `#xlTabMore`(›) · `initTabMoreHint()`가 넘칠 때 표시, 끝까지 밀면 `tab-end`로 숨김 · 탭 라벨 5개 그대로 · 기존 페이드 마스크 유지.
+- **로딩 보강** — `.busy-bar` 높이 8px·진한 회색 트랙(`--border-strong`) · `.busy-sub` 15px·keep-all · `.busy-slow` 13px · `.merge-opt` 체크박스 보조 크기(12.5px) · 안내 접기 요약 `(여러 파일 합치기 · 한글 글자 깨질 때)`.
+
+### Docs & Tests
+- `verify_v25_4_ux.py`(신규 24항목) · `verify_v25_3_firstview.py`(바뀐 제목·샘플 버튼 문구 검사 갱신) · `v25-4-after-firstview-pc.png` / `v25-4-after-firstview-mobile.png`.
+- **기존 16 suites + `check_seo_v12.py` + `verify_clarity_v25_1.py` + `verify_v25_2_loading.py` + `verify_v25_3_firstview.py` 전부 PASS**.
+- 클로드 v25.3 심사 원문: `review-claude-v25-3-newuser-ux.md` (PC 63점 · 모바일 52점).
+
+### Unchanged
+- Microsoft Clarity `1011bhy1skk`(Strict 마스킹) · GA4 `G-91T2HVEFFX` · SEO 메타·JSON-LD · `LICENSE = All Rights Reserved` · qa.yml 16 suites(기존 스위트 변경 0) · `#xlMergeOrigChk`(‘원본 파일’ 열 추가) 체크박스.
+
 ## v25.3 — 제미나이 초보자 UX 심사 반영: 첫 화면 다이어트 + 로딩 화면 보완 (2026-12-30)
 
 ### Changed

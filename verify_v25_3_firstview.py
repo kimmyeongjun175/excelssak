@@ -53,9 +53,9 @@ def static_checks():
     view = src[i_card:i_upload_end]
     check("정적: 일반 첫 화면에 '엑셀표' 없음 · 'CSV' 사용 · 자물쇠 배지 #xlLockBadge 삭제",
           "엑셀표" not in view and "CSV" in view and "xlLockBadge" not in src, "")
-    check("정적: 첫 화면 제목 '엑셀 · CSV 파일 올리기' · 부제 '중복 삭제, 파일 합치기, 합계·평균까지 한 번에 끝냅니다.' · 큰 [📂 파일 선택] · [✨ 샘플로 10초 체험]",
-          "엑셀 · CSV 파일 올리기" in view and "중복 삭제, 파일 합치기, 합계·평균까지 한 번에 끝냅니다." in view
-          and '>📂 파일 선택</button>' in view and "✨ 샘플로 10초 체험" in view, "")
+    check("정적: 첫 화면 제목 '엑셀 중복 지우고, 여러 파일 하나로'(v25.4) · 부제 '엑셀·CSV 파일, 합계·평균까지 자동으로. 설치·가입 없이' · 큰 [📂 파일 선택] · [✨ 파일 없이 샘플로 10초 체험]",
+          "엑셀 중복 지우고, 여러 파일 하나로" in view and "엑셀·CSV 파일, 합계·평균까지 자동으로. 설치·가입 없이" in view
+          and '>📂 파일 선택</button>' in view and "✨ 파일 없이 샘플로 10초 체험" in view, "")
     check("정적: 단계 바 #xlSteps 초기 hidden · showUploadView에서 숨김 · showWorkView에서 표시",
           re.search(r'<ol class="steps" id="xlSteps"[^>]*hidden>', src) is not None
           and "const st = $('xlSteps'); if (st) st.hidden = true;" in src
@@ -74,9 +74,9 @@ def static_checks():
           '"1011bhy1skk"' in src and src.count("G-91T2HVEFFX") >= 3 and 'rel="canonical" href="https://kimmyeongjun175.github.io/excelssak/"' in src
           and '"@type": "FAQPage"' in src and '"@type": "WebApplication"' in src
           and "all rights reserved" in lic.lower() and len(re.findall(r"run:\s*python\s+test_\w+\.py", yml)) == 16, "")
-    check("문서 — README v25.3 안내·배지 · CHANGELOG '## v25.3' 최신 + v25.2 이력 유지",
-          "v25.3" in readme and "version-v25.3" in readme and "QA-16%20suites" in readme
-          and "## v25.3" in changelog and changelog.index("## v25.3") < changelog.index("## v25.2"), "")
+    check("문서 — README v25.4 안내·배지 · CHANGELOG '## v25.4' 최신 + v25.3 이력 유지",
+          "v25.4" in readme and "version-v25.4" in readme and "QA-16%20suites" in readme
+          and "## v25.4" in changelog and changelog.index("## v25.4") < changelog.index("## v25.3"), "")
 
 
 MEASURE_JS = r"""() => {
@@ -128,7 +128,7 @@ def browser_checks():
             pg.wait_for_timeout(450)
             pc = pg.evaluate(MEASURE_JS)
             pg.screenshot(path=str(BASE / "v25-3-after-firstview-pc.png"))
-            check("PC 1440×900 — 첫 화면: 업로드 카드 y<260 · [📂 파일 선택]·[✨ 샘플로 10초 체험] 모두 900px 안",
+            check("PC 1440×900 — 첫 화면: 업로드 카드 y<260 · [📂 파일 선택]·[✨ 파일 없이 샘플로 10초 체험] 모두 900px 안",
                   pc["card"]["y"] < 260 and pc["fileBtn"]["vis"] and pc["fileBtn"]["bottom"] <= 900
                   and pc["sampleBtn"]["vis"] and pc["sampleBtn"]["bottom"] <= 900, (pc["card"]["y"], pc["fileBtn"], pc["sampleBtn"]))
             check("PC — 단계 바 숨김 · 자물쇠 배지 없음 · 안내/기능 접기 기본 닫힘(칩 숨김) · 자주 쓰는 정리는 업로드 카드 아래",
@@ -165,7 +165,7 @@ def browser_checks():
             mp.wait_for_timeout(450)
             mob = mp.evaluate(MEASURE_JS)
             mp.screenshot(path=str(BASE / "v25-3-after-firstview-mobile.png"))
-            check("모바일 390×844 — 첫 화면(844px) 안에 업로드 카드(y<300)·[📂 파일 선택]·[✨ 샘플로 10초 체험] 모두 들어옴",
+            check("모바일 390×844 — 첫 화면(844px) 안에 업로드 카드(y<300)·[📂 파일 선택]·[✨ 파일 없이 샘플로 10초 체험] 모두 들어옴",
                   mob["card"]["y"] < 300 and mob["fileBtn"]["bottom"] <= 844 and mob["sampleBtn"]["bottom"] <= 844
                   and mob["fileBtn"]["left"] >= -1 and mob["fileBtn"]["right"] <= 391, (mob["card"]["y"], mob["fileBtn"], mob["sampleBtn"]))
             check("모바일 — 단계 바 숨김 · overflow 0 · 탭 페이드 마스크 · 헤더 버튼 터치 높이 ≥44px · 자물쇠 배지 없음",

@@ -821,6 +821,32 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
   .sample-row{flex-direction:column;gap:6px}
   .quick-head{margin-bottom:6px}
 }
+/* ===== v25.4: 클로드 초보자 UX 지적 반영 — 이득형 제목·모바일 샘플 버튼·keep-all 줄바꿈·로딩 보강 ===== */
+.upload-head h2,.upload-head p,.trust-badge,.trust-text strong,.trust-text span,.quick-head,.quick-note{word-break:keep-all;overflow-wrap:break-word}
+.upload-head h2{font-size:24px;line-height:1.35}
+#xlSampleBtn{border:1.5px solid var(--primary);background:var(--surface);color:var(--primary-strong)}
+#xlSampleBtn:hover{background:var(--primary-soft);border-color:var(--primary-hover)}
+.sample-row{margin-top:10px;padding-top:0;border-top:0}
+.merge-opt{font-size:12.5px;color:var(--hint-text);align-items:flex-start}
+.merge-opt input{margin-top:2px}
+.busy-bar{height:8px;background:var(--border-strong)}
+.busy-sub{font-size:15px;color:var(--hint-text);word-break:keep-all}
+.busy-slow{font-size:13px;word-break:keep-all}
+.tabbar-wrap{position:relative;min-width:0}
+.tab-more{display:none}
+@media (max-width: 640px){
+  .upload-head h2{font-size:19px}
+  .dz-or{display:none}
+  .sample-row{flex-direction:column;gap:0;margin-top:10px}
+  .sample-row > span{display:none}
+  #xlSampleBtn{width:100%;max-width:280px;min-height:50px;font-size:14.5px;font-weight:800;padding:10px 10px}
+  .trust-text{flex-direction:column;gap:1px}
+  .trust-text strong{font-size:11.5px}
+  .trust-text span{font-size:11px}
+  .tabbar{-webkit-mask-image:linear-gradient(to right,#000 93%,transparent 100%);mask-image:linear-gradient(to right,#000 93%,transparent 100%)}
+  .tab-more{display:flex;align-items:center;justify-content:flex-end;position:absolute;right:2px;top:50%;transform:translateY(-50%);height:34px;width:30px;padding-right:4px;font-size:20px;font-weight:900;line-height:1;color:var(--hint-text);background:linear-gradient(to right,rgba(0,0,0,0),var(--track) 50%);border-radius:0 12px 12px 0;pointer-events:none;transition:opacity .15s}
+  .tabbar-wrap.tab-end .tab-more{opacity:0}
+}
 </style>
 </head>
 <body>
@@ -849,20 +875,23 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9a2 2 0 114 0v2"/></svg>
     </span>
     <div class="trust-text">
-      <strong>업로드한 파일은 서버로 전송되지 않고 내 기기 안에서만 처리됩니다.</strong>
-      <span>무료 · 회원가입 없음 · 설치 없음 · 100% 브라우저 실행</span>
+      <strong>🔒 내 파일은 밖으로 나가지 않아요 · 무료 · 가입 없음</strong>
+      <span>서버로 전송되지 않고 내 기기에서만 처리됩니다</span>
     </div>
   </div>
 
   <div id="libWarn" class="notice notice-warn" hidden></div>
 
-  <nav class="tabbar" role="tablist" aria-label="도구 선택">
-    <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="general">🧹 엑셀 정리</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="seller">📦 셀러 주문통합·마진</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="academy">🏫 학원·PT 청구·미납</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="store">🏪 매장 재고·발주·급여</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="text">📝 글 → 엑셀</button>
-  </nav>
+  <div class="tabbar-wrap" id="xlTabWrap">
+    <nav class="tabbar" role="tablist" aria-label="도구 선택">
+      <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="general">🧹 엑셀 정리</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="seller">📦 셀러 주문통합·마진</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="academy">🏫 학원·PT 청구·미납</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="store">🏪 매장 재고·발주·급여</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="text">📝 글 → 엑셀</button>
+    </nav>
+    <span class="tab-more" id="xlTabMore" aria-hidden="true">›</span>
+  </div>
 
   <div class="tabpanel" data-panel="general">
     <!-- v25.3: 단계 안내는 파일을 올린 뒤(작업 화면)에만 표시 — 첫 화면에서는 숨김 -->
@@ -876,8 +905,8 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
   <section id="uploadView" class="view" aria-labelledby="uploadTitle">
     <div class="card upload-card">
       <div class="upload-head">
-        <h2 id="uploadTitle">엑셀 · CSV 파일 올리기</h2>
-        <p>중복 삭제, 파일 합치기, 합계·평균까지 한 번에 끝냅니다.</p>
+        <h2 id="uploadTitle">엑셀 중복 지우고, 여러 파일 하나로</h2>
+        <p>엑셀·CSV 파일, 합계·평균까지 자동으로. 설치·가입 없이</p>
       </div>
       <div class="dropzone" id="xlDropzone" data-clarity-mask="true" tabindex="0" role="button" aria-label="엑셀 또는 CSV 파일을 끌어다 놓거나 눌러서 선택">
         <div class="dz-icon" aria-hidden="true">📊</div>
@@ -888,11 +917,11 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
       </div>
       <div class="sample-row">
         <span>정리할 파일이 없나요?</span>
-        <button class="btn soft" id="xlSampleBtn" type="button">✨ 샘플로 10초 체험</button>
+        <button class="btn soft" id="xlSampleBtn" type="button">✨ 파일 없이 샘플로 10초 체험</button>
       </div>
       <label class="check merge-opt" id="xlMergeOrigWrap"><input type="checkbox" id="xlMergeOrigChk" checked> 📚 여러 파일 합칠 때 ‘원본 파일’ 열 추가 (어느 파일에서 온 행인지 표시)</label>
       <details class="mini-fold" id="xlGuideFold">
-        <summary>파일 올리기 안내 보기 (여러 파일 합치기 · 한글 파일)</summary>
+        <summary>파일 올리기 안내 보기 (여러 파일 합치기 · 한글 글자 깨질 때)</summary>
         <div class="mini-fold-body">
           <p class="dz-note">한글 CSV(EUC-KR)도 글자가 깨지지 않게 자동으로 읽어요. 첫 줄은 제목(열 이름)으로 씁니다.<br><b>📚 여러 파일을 한꺼번에</b> 올리면 제목이 같은 열끼리 맞춰 자동으로 합쳐요 (예: 1월.xlsx ~ 12월.xlsx).<br>샘플에는 <b>표기가 다른 같은 주소 · 제각각 전화번호 · 섞인 날짜</b>가 들어 있어요.</p>
         </div>
@@ -900,7 +929,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     </div>
     <!-- v25.3: 자주 쓰는 작업 바로가기 — 업로드 카드 아래로 이동 -->
     <div class="quick-box">
-      <p class="quick-head">자주 하는 정리 — 파일을 올린 다음 버튼 하나로</p>
+      <p class="quick-head">먼저 파일 올리고, 아래 버튼으로 바로 정리</p>
       <div class="quick-start" id="xlQuickActions" role="group" aria-label="자주 쓰는 정리 바로 시작">
         <button class="quick-btn" id="xlQuickMergeBtn" type="button" title="여러 파일을 한 번에 골라 하나로 합칩니다 (합계 행은 빼고 합쳐요)">
           <span class="quick-ico" aria-hidden="true">📁</span>
@@ -915,7 +944,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
           <span class="quick-text"><strong>합계·평균 내기</strong><span>가로·세로 합계 자동</span></span>
         </button>
       </div>
-      <p class="hint quick-note" id="xlQuickNote" role="status">자주 하는 정리를 버튼 하나로 시작하세요 — 파일을 고르면 바로 안내합니다.</p>
+      <p class="hint quick-note" id="xlQuickNote" role="status">파일을 올리면 ‘중복 지우기’는 중복 찾기 칸으로, ‘합계·평균 내기’는 계산 칸으로 바로 이동해요.</p>
     </div>
     <details class="mini-fold" id="xlFeatureFold">
       <summary>지원 기능 12가지 보기 (합계·중복·주소·전화번호 정리 등)</summary>
@@ -6032,7 +6061,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     stepState.general.downloaded = false;
     $('xlFileInput').value = '';
     pendingQuickSection = '';
-    xlQuickNote('자주 하는 정리를 버튼 하나로 시작하세요 — 파일을 고르면 바로 안내합니다.');
+    xlQuickNote('파일을 올리면 ‘중복 지우기’는 중복 찾기 칸으로, ‘합계·평균 내기’는 계산 칸으로 바로 이동해요.');
     xlCloseDiffModal();
     showUploadView();
     updateSteps();
@@ -6075,6 +6104,20 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
       mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
     }
     scheduleTableHints();
+  }
+  // v25.4: 모바일 탭 바 오른쪽 끝 스크롤 힌트(›) — 더 넘길 탭이 있을 때만 보이고 끝까지 밀면 숨김
+  function initTabMoreHint() {
+    const tb = document.querySelector('.tabbar');
+    const wrap = $('xlTabWrap');
+    if (!tb || !wrap) return;
+    const upd = () => {
+      const atEnd = tb.scrollLeft + tb.clientWidth >= tb.scrollWidth - 2;
+      const noScroll = tb.scrollWidth <= tb.clientWidth + 2;
+      wrap.classList.toggle('tab-end', atEnd || noScroll);
+    };
+    tb.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    upd();
   }
 
   // ===================== 이벤트 연결 =====================
@@ -6323,6 +6366,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     initText();
     initReportButtons();
     initTableHints();
+    initTabMoreHint();
     paintSaveNotesInitial();
     updateSteps();
 
