@@ -725,17 +725,17 @@ def sc14(page):
           all(t in src for t in ["xlSummaryMismatches", "CSV_PURE_NUMBER_RE", "csvBrokenReason", "parseKoBigNumber", "PLAIN_NEG_NUMBER_RE", "xlScanAmbiguousDots", "'ROUND('", "xlFormulaZeroSkipped"]), "")
     check("v23 핵심 보존 — plainSummaryKind · xlRefreshShareColumns · xlExcelNumericCell · xlFormulaGuardSkipped · textLooksGarbled · xlApplyColFormulas · xlFix1904Btn · xlShareSummaryBtn",
           all(t in src for t in ["plainSummaryKind", "xlRefreshShareColumns", "xlExcelNumericCell", "xlFormulaGuardSkipped", "textLooksGarbled", "xlApplyColFormulas", "xlFix1904Btn", "xlShareSummaryBtn"]), "")
-    check("README — 배지 version-v24 · QA-15%20suites · v24 변경점 섹션 · v23 이력 유지 · 라이선스 배지",
-          "version-v24" in readme and "QA-15%20suites" in readme and "v24" in readme and "v23" in readme
+    check("README — 배지 version-v25/v24 · QA-16%20suites · v24 변경점 섹션 · v23 이력 유지 · 라이선스 배지",
+          ("version-v25" in readme or "version-v24" in readme) and "QA-16%20suites" in readme and "v24" in readme and "v23" in readme
           and all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo", "assets/demo-excelssak.gif"]), "")
     check("CHANGELOG — '## v24' 최신 항목 + v23·v22·v21·v1 이력 유지 + All Rights Reserved 문구",
           "## v24" in changelog and "## v23" in changelog and "## v22" in changelog and "## v21" in changelog and "## v1 " in changelog and "All Rights Reserved" in changelog, "")
     steps = re.findall(r"run:\s*python\s+(test_\w+\.py)", yml)
-    check("qa.yml — test_v24_claude_pack.py 스텝 추가 · 총 15개 스위트 실행",
-          "python test_v24_claude_pack.py" in yml and len(steps) == 15 and "test_v23_final_audit.py" in steps,
+    check("qa.yml — test_v24_claude_pack.py 스텝 유지 · v25 포함 총 16개 스위트 실행",
+          "python test_v24_claude_pack.py" in yml and len(steps) == 16 and "test_v23_final_audit.py" in steps,
           {"count": len(steps), "steps": steps})
-    check("qa.yml 스텝 순서 — 마지막 스텝이 v24 Claude Pack · v23 스텝도 유지 · 총 15개",
-          steps and steps[-1] == "test_v24_claude_pack.py" and "test_v23_final_audit.py" in steps and len(steps) == 15, steps)
+    check("qa.yml 스텝 순서 — 마지막 스텝이 v25 Retention Pack · v24 스텝도 유지 · 총 16개",
+          steps and steps[-1] == "test_v25_retention_pack.py" and "test_v24_claude_pack.py" in steps and len(steps) == 16, steps)
 
 
 def main():

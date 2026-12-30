@@ -911,7 +911,7 @@ def main():
                 # 문서·라이선스
                 readme = (BASE / "README.md").read_text(encoding="utf-8")
                 gcheck("README: 배지(QA·License·Live Demo·Version) + 3초 데모 GIF + 라이브 데모 버튼 + v18 킬러 기능 표",
-                       all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo", "assets/demo-excelssak.gif", "라이브 데모에서 바로 써보기", "내 작업 레시피", "표에서 바로 고치기", "엑셀에 바로 붙여넣기", "오류·누락만 보기"]) and ("version-v18" in readme or "version-v19" in readme or "version-v20" in readme or "version-v21" in readme or "version-v22" in readme or "version-v23" in readme or "version-v24" in readme), "")
+                       all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo", "assets/demo-excelssak.gif", "라이브 데모에서 바로 써보기", "내 작업 레시피", "표에서 바로 고치기", "엑셀에 바로 붙여넣기", "오류·누락만 보기"]) and ("version-v18" in readme or "version-v19" in readme or "version-v20" in readme or "version-v21" in readme or "version-v22" in readme or "version-v23" in readme or "version-v24" in readme or "version-v25" in readme), "")
                 gcheck("README 라이선스 섹션: All Rights Reserved · 무단 복제·재배포·상업적 이용 금지 · 향후 유료 기능 확장 권리 보호 문구",
                        "## 📄 라이선스 (License)" in readme and "All Rights Reserved" in readme and "무단 복제·재배포·상업적 이용은 금지" in readme and "향후 유료 기능 확장 시에도 권리를 보호합니다" in readme, "")
                 changelog = (BASE / "CHANGELOG.md").read_text(encoding="utf-8") if (BASE / "CHANGELOG.md").exists() else ""

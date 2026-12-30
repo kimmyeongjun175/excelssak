@@ -547,14 +547,14 @@ def sc08(page):
           all(t in src for t in ["plainSummaryKind", "isSummaryLikeRow", "xlRefreshShareColumns", "xlExcelNumericCell", "xlFormulaGuardSkipped", "textLooksGarbled", "'/SUM($'"]), "")
     check("v23 핵심 보존 — xlApplyColFormulas · formulaCols · xlFix1904Btn · xlShareSummaryBtn · xlLargeSkipWarning · looksLikeHtmlTable · result_share_copy",
           all(t in src for t in ["xlApplyColFormulas", "formulaCols", "xlFix1904Btn", "xlShareSummaryBtn", "xlLargeSkipWarning", "looksLikeHtmlTable", "result_share_copy"]), "")
-    check("README — 배지 version-v24 · QA-15%20suites · v23 변경점 이력 유지 · 기존 핵심 문구 유지 (v24 문서 갱신 반영)",
-          ("version-v24" in readme or "version-v23" in readme) and ("QA-15%20suites" in readme or "QA-14%20suites" in readme) and "v23" in readme
+    check("README — 배지 version-v25 · QA-16%20suites · v23 변경점 이력 유지 · 기존 핵심 문구 유지 (v24·v25 문서 갱신 반영)",
+          ("version-v25" in readme or "version-v24" in readme or "version-v23" in readme) and ("QA-16%20suites" in readme or "QA-15%20suites" in readme or "QA-14%20suites" in readme) and "v23" in readme
           and all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo", "assets/demo-excelssak.gif"]), "")
     check("CHANGELOG — '## v23' 이력 항목 + v22·v21·v1 이력 유지 + All Rights Reserved 문구",
           "## v23" in changelog and "## v22" in changelog and "## v21" in changelog and "## v1 " in changelog and "All Rights Reserved" in changelog, "")
     steps = re.findall(r"run:\s*python\s+(test_\w+\.py)", yml)
-    check("qa.yml — test_v23_final_audit.py 스텝 유지 · v24 포함 총 14~15개 스위트 실행",
-          "python test_v23_final_audit.py" in yml and len(steps) in (14, 15) and "test_v22_boss_pack.py" in steps,
+    check("qa.yml — test_v23_final_audit.py 스텝 유지 · v24·v25 포함 총 14~16개 스위트 실행",
+          "python test_v23_final_audit.py" in yml and len(steps) in (14, 15, 16) and "test_v22_boss_pack.py" in steps,
           {"count": len(steps), "steps": steps})
 
 
