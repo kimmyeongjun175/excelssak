@@ -2,6 +2,8 @@
 
 **엑셀·CSV 파일을 브라우저 안에서만 정리·계산하는 무료 웹 도구** — 업로드한 파일은 서버로 전송되지 않습니다(서버 전송 0%).
 
+> 🆕 **v25.1 (2026-12-30)** — **Microsoft Clarity**(프로젝트 `1011bhy1skk`) 익명 화면 클릭·동선 분석 연동. 관리자 **엄격한(Strict) 마스킹** + 주요 영역 `data-clarity-mask="true"`로 **파일 내용·입력값은 수집되지 않습니다**. 실제 서비스 주소에서만 로드되며 앱 동작에는 영향 없습니다.
+
 [![QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml/badge.svg)](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml)
 [![QA suites](https://img.shields.io/badge/QA-16%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
 [![Version](https://img.shields.io/badge/version-v25-0F766E.svg)](CHANGELOG.md)
@@ -383,11 +385,11 @@
 
 - 파일은 `File.arrayBuffer()`로 **브라우저 메모리에서만** 읽고, 어느 서버로도 전송하지 않습니다 (fetch/XHR 업로드 코드 없음).
 - 모든 계산·다운로드(XLSX 생성 포함)가 **클라이언트에서** 이뤄집니다. 표·스크린샷 어디에도 파일이 서버로 가지 않습니다.
-- 라이브러리는 SheetJS CDN에서 한 번만 불러오며(실패 시 백업 CDN 2곳), 그 외 파일을 보내는 외부 요청은 없습니다. 방문자 통계용으로 **익명 GA4**(`G-91T2HVEFFX`, googletagmanager.com, `anonymize_ip: true`)만 사용하며 페이지 조회 수만 셉니다 — **업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다**. **인터넷이 없으면 엑셀 읽기·다운로드가 안 된다는 한글 안내 배너**가 뜹니다.
+- 라이브러리는 SheetJS CDN에서 한 번만 불러오며(실패 시 백업 CDN 2곳), 그 외 파일을 보내는 외부 요청은 없습니다. 방문자 통계용으로 **익명 GA4**(`G-91T2HVEFFX`, googletagmanager.com, `anonymize_ip: true`)와 **Microsoft Clarity**(프로젝트 `1011bhy1skk`, clarity.ms)를 사용합니다. GA4는 페이지 조회 수만, Clarity는 **익명 화면 클릭·스크롤 동선만** 집계합니다 — Clarity 관리자 마스킹 모드는 **엄격한(Strict)**이고, 업로드 칸·미리보기 표·글 입력창 등 주요 영역에 `data-clarity-mask="true"`를 붙여 **파일 내용·입력값은 녹화되지 않습니다**. Clarity 스크립트는 실제 서비스 주소(`kimmyeongjun175.github.io`)에서만 로드되고, 차단·실패해도 앱은 그대로 동작합니다. **업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다**. **인터넷이 없으면 엑셀 읽기·다운로드가 안 된다는 한글 안내 배너**가 뜹니다.
 - **CDN 출처 · 보안 메모 (v8)**: 1순위 `https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js`(SheetJS 공식 CDN, 최신 안정 0.20.3) · 백업 ① `https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js` · 백업 ② `https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js`. 세 파일 모두 2026-12-29에 실제로 내려받아 **sha384 해시를 계산해 확인**한 `integrity`(SRI)와 `crossOrigin='anonymous'`를 붙였습니다(추측 해시 아님). 0.20.3은 공식 CDN에만 있고 cdnjs·unpkg·jsdelivr에는 404라, 공식 CDN 장애 시에만 구버전 0.18.5로 자동 폴백하고 README·화면에는 그 사실을 숨기지 않았습니다. 사내망에서 CDN을 막는다면 공식 다운로드를 같은 폴더에 두고 `SHEETJS_URLS`를 교체하세요. **공개 사이트의 HTML 소스는 누구나 볼 수 있으므로** 저장소를 Private으로 바꿔도 `index.html` 안의 설정·주석·기본값은 공개로 간주하세요(비밀번호·API 키·개인정보를 넣지 않음).
 - 파일 내용은 저장하지 않습니다. **설정값만** 이 브라우저의 `localStorage`(`doc-helper-settings-v1` 키)에 저장되고, 같은 기기·같은 브라우저에서만 불러옵니다(서버 전송 없음). 언제든 각 탭의 **설정 초기화** 버튼으로 지울 수 있고, **설정 백업**(JSON 파일 다운로드) · **설정 복원**(JSON 파일 선택)으로 직접 백업·이동도 할 수 있습니다(파일은 내려받기/선택 시에만 로컬에서 읽고 전송하지 않음).
 - 문자 발송은 **발송 목록을 만드는 데까지만** 합니다(실제 발송은 알리고·뿌리오 등에 업로드). 은행·쇼핑몰 계정 연동도 없습니다.
-- 페이지 하단 푸터에 `업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 수만 익명으로 셉니다) · 법적/세무 참고용(최종 신고·급여 지급 전 재확인 권장) · 문의: mydb75@gmail.com · 오류 신고`와 `무료 · 회원가입 없음 · 모든 계산은 이 기기 안에서 · 설정은 이 기기 안에만 저장됩니다`를 고정 표시합니다. (`mydb75@gmail.com` mailto 링크와 [이슈](https://github.com/kimmyeongjun175/excelssak/issues) ‘오류 신고’ 링크는 유지 — v17에서 `GA4`·`GitHub Issues`·`localStorage` 같은 개발자 용어를 쉬운 한글로 순화했습니다. v16에서 ‘개발자 연락처 추후 안내 (참고용 데모)’ 문구는 삭제했습니다.)
+- 페이지 하단 푸터에 `업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 수·화면 클릭 동선만 익명으로 셉니다 — 파일 내용·입력값은 마스킹되어 수집되지 않음) · 법적/세무 참고용(최종 신고·급여 지급 전 재확인 권장) · 문의: mydb75@gmail.com · 오류 신고`와 `무료 · 회원가입 없음 · 모든 계산은 이 기기 안에서 · 설정은 이 기기 안에만 저장됩니다`를 고정 표시합니다. (`mydb75@gmail.com` mailto 링크와 [이슈](https://github.com/kimmyeongjun175/excelssak/issues) ‘오류 신고’ 링크는 유지 — v17에서 `GA4`·`GitHub Issues`·`localStorage` 같은 개발자 용어를 쉬운 한글로 순화했습니다. v16에서 ‘개발자 연락처 추후 안내 (참고용 데모)’ 문구는 삭제했습니다.)
 
 
 ---

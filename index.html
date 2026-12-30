@@ -11,6 +11,18 @@
   gtag('js', new Date());
   gtag('config', 'G-91T2HVEFFX', { anonymize_ip: true });
 </script>
+<!-- Microsoft Clarity (엑셀싹 · 프로젝트 1011bhy1skk) — 방문자 수·화면 클릭 동선만 익명으로 집계.
+     개인정보 보호: Clarity 관리자 설정 '엄격한(Strict)' 마스킹 + 아래 주요 영역 data-clarity-mask="true" (파일 내용·입력값·미리보기 표 수집 안 함).
+     실제 서비스 주소(kimmyeongjun175.github.io)에서만 로드하며, clarity.ms가 차단·실패해도 앱 동작에는 영향 없음. -->
+<script type="text/javascript">
+  if (location.hostname === "kimmyeongjun175.github.io") {
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "1011bhy1skk");
+  }
+</script>
 <title>엑셀싹 — 무료 엑셀 정리·중복 제거·카톡 글 엑셀 변환·셀러 정산·급여 계산기</title>
 <meta name="description" content="엑셀·CSV 파일을 서버 전송 없이 브라우저 안에서 100% 무료로 정리하세요. 주소 중복 제거, 카톡·메모 글을 엑셀 표로 바꾸기, 스마트스토어·쿠팡 마진 정산, 학원 청구서·미수금 매칭, 알바 급여 계산기까지 가입 없이 바로 사용.">
 <meta name="keywords" content="엑셀 정리, 엑셀 중복 제거, 주소 중복 제거, 전화번호 정리, 날짜 형식 통일, 무료 엑셀 프로그램, CSV 정리, 스마트스토어 마진 계산, 쿠팡 마진 정산, 셀러 정산, 합배송, 학원 청구서, 학원 미수금, PT 수강료, 알바 급여 계산기, 주휴수당 계산, 매장 재고 발주, 엑셀 파일 비교, 브라우저 엑셀">
@@ -72,7 +84,7 @@
       "name": "올린 엑셀 파일이 외부 서버로 전송되나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "아니요, 모든 정리·계산은 내 컴퓨터/폰 브라우저 안에서만 처리됩니다."
+        "text": "아니요, 모든 정리·계산은 내 컴퓨터/폰 브라우저 안에서만 처리됩니다. (방문자 수와 화면 클릭 동선만 익명으로 집계하며, 파일 내용·입력값은 마스킹되어 수집되지 않습니다.)"
       }
     },
     {
@@ -805,12 +817,12 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         <p>파일을 끌어다 놓으면 바로 미리보기와 정리 도구가 열립니다.</p>
       </div>
       <div class="lock-badge" id="xlLockBadge"><span class="lock-ic" aria-hidden="true">🔒</span><span>올리신 파일은 외부로 전송되지 않고, 이 컴퓨터 안에서만 처리됩니다.</span></div>
-      <div class="dropzone" id="xlDropzone" tabindex="0" role="button" aria-label="엑셀 또는 엑셀표 파일을 끌어다 놓거나 눌러서 선택">
+      <div class="dropzone" id="xlDropzone" data-clarity-mask="true" tabindex="0" role="button" aria-label="엑셀 또는 엑셀표 파일을 끌어다 놓거나 눌러서 선택">
         <div class="dz-icon" aria-hidden="true">📊</div>
         <p class="dz-title">엑셀 파일(<code>.xlsx</code> · <code>.xls</code>) 또는 엑셀표 파일(<code>.csv</code>)을 여기로 끌어다 놓으세요</p>
         <p class="dz-or">또는</p>
         <button class="btn primary" id="xlFileBtn" type="button">파일 선택</button>
-        <input type="file" id="xlFileInput" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" multiple hidden>
+        <input type="file" id="xlFileInput" data-clarity-mask="true" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" multiple hidden>
         <p class="dz-note">한글 엑셀표(EUC-KR) 인코딩도 자동으로 읽어냅니다. 첫 번째 행은 머리글(열 이름)로 사용합니다.<br><b>📚 여러 파일을 한꺼번에</b> 올리거나 끌어다 놓으면 머리글이 같은 열끼리 맞춰 자동으로 합칩니다 (예: 1월.xlsx ~ 12월.xlsx · CSV 포함).<br>샘플에는 <b>표기가 다른 같은 주소 · 제각각 전화번호 · 섞인 날짜 형식</b>이 들어 있습니다.</p>
       </div>
       <label class="check merge-opt" id="xlMergeOrigWrap"><input type="checkbox" id="xlMergeOrigChk" checked> 📚 여러 파일을 합칠 때 ‘원본 파일’ 열 추가 (예: 1월.xlsx · 2월.xlsx — 어느 파일에서 온 행인지 표시)</label>
@@ -867,13 +879,13 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         <strong class="recipe-title">⚡ 내 작업 레시피</strong>
         <select id="recipeSelect" class="select recipe-select" aria-label="저장한 작업 레시피"></select>
         <button class="btn primary recipe-btn" id="recipeRunBtn" type="button" disabled>▶ 한 번에 실행</button>
-        <input type="text" id="recipeNameInput" class="input recipe-name" placeholder="레시피 이름 (예: 주간 주문 정리)" maxlength="30" autocomplete="off" aria-label="레시피 이름">
+        <input type="text" id="recipeNameInput" data-clarity-mask="true" class="input recipe-name" placeholder="레시피 이름 (예: 주간 주문 정리)" maxlength="30" autocomplete="off" aria-label="레시피 이름">
         <button class="btn soft recipe-btn" id="recipeSaveBtn" type="button">💾 이 작업 저장</button>
         <button class="btn ghost btn-danger recipe-btn" id="recipeDelBtn" type="button" disabled>삭제</button>
         <label class="check recipe-merge-opt" title="여러 파일을 함께 올릴 때 자동 병합(합계 행 제외)까지 이 레시피에 포함합니다"><input type="checkbox" id="recipeMergeChk"> 📚 파일 합치기 포함</label>
         <button class="btn ghost recipe-btn" id="recipeExportBtn" type="button" title="저장한 레시피를 JSON 파일로 백업합니다 (다른 PC로 옮기기)">⬇ 레시피 백업</button>
         <button class="btn ghost recipe-btn" id="recipeImportBtn" type="button" title="백업한 레시피 JSON 파일 불러오기">⬆ 불러오기</button>
-        <input type="file" id="recipeImportInput" accept=".json,application/json" hidden>
+        <input type="file" id="recipeImportInput" data-clarity-mask="true" accept=".json,application/json" hidden>
         <span class="recipe-privacy" id="recipePrivacyNote">🔒 이 기기 안에만 저장</span>
       </div>
       <div class="recipe-presets" id="recipePresets" role="group" aria-label="업종별 원클릭 레시피">
@@ -915,8 +927,8 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         <span class="hint" id="xlPreviewNote"></span>
       </div>
       <p class="hint" id="xlEditHint" hidden>✏️ 표의 칸을 <b>두 번 누르면</b>(휴대폰은 한 번 탭) 그 자리에서 바로 고칠 수 있어요. <b>Enter</b> 저장 · <b>Esc</b> 취소 · 고친 칸은 노란색으로 표시됩니다.</p>
-      <div class="table-wrap" id="xlPreviewWrap">
-        <table class="data-table" id="xlPreviewTable"></table>
+      <div class="table-wrap" id="xlPreviewWrap" data-clarity-mask="true">
+        <table class="data-table" id="xlPreviewTable" data-clarity-mask="true"></table>
       </div>
       <p class="legend" id="xlLegend" hidden><span class="legend-swatch" aria-hidden="true"></span> 노란색 = 중복으로 찾은 행 <span class="legend-swatch edit" aria-hidden="true"></span> 진한 노란색 = 직접 고치거나 가로 계산으로 채운 칸</p>
     </div>
@@ -1046,7 +1058,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           <button class="btn primary" id="dupFindBtn" type="button">중복 찾기</button>
           <button class="btn danger-outline" id="dupDelBtn" type="button" disabled>중복 행 삭제</button>
         </div>
-        <div class="dup-result" id="dupResult" aria-live="polite">
+        <div class="dup-result" id="dupResult" data-clarity-mask="true" aria-live="polite">
           <p class="hint">아직 중복을 찾지 않았습니다. ‘중복 찾기’를 눌러 주세요.</p>
         </div>
       </div>
@@ -1080,8 +1092,8 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
             <h3>찾아 바꾸기</h3>
             <p>입력한 글자를 찾아 새 글자로 모두 바꿉니다.</p>
             <div class="field-row">
-              <input type="text" id="xlFindInput" class="input" placeholder="찾을 내용" autocomplete="off">
-              <input type="text" id="xlReplaceInput" class="input" placeholder="바꿀 내용" autocomplete="off">
+              <input type="text" id="xlFindInput" data-clarity-mask="true" class="input" placeholder="찾을 내용" autocomplete="off">
+              <input type="text" id="xlReplaceInput" data-clarity-mask="true" class="input" placeholder="바꿀 내용" autocomplete="off">
             </div>
             <label class="check"><input type="checkbox" id="xlExactChk"> 셀 전체가 정확히 일치할 때만</label>
             <button class="btn soft" id="xlReplaceBtn" type="button">모두 바꾸기</button>
@@ -1112,7 +1124,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
                 </select>
               </label>
             </div>
-            <input type="text" id="fillCustomInput" class="input" placeholder="채울 값 입력 (예: 미정)" autocomplete="off" hidden>
+            <input type="text" id="fillCustomInput" data-clarity-mask="true" class="input" placeholder="채울 값 입력 (예: 미정)" autocomplete="off" hidden>
             <button class="btn soft" id="fillBtn" type="button">빈칸 채우기</button>
           </div>
         </div>
@@ -1141,7 +1153,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           <button class="btn soft" id="pivotDlXlsx" type="button">요약표 .xlsx</button>
           <button class="btn soft" id="pivotDlCsv" type="button">요약표 .csv</button>
         </div>
-        <div id="pivotResult" aria-live="polite" style="margin-top:12px"></div>
+        <div id="pivotResult" data-clarity-mask="true" aria-live="polite" style="margin-top:12px"></div>
         </div>
       </details>
 
@@ -1155,7 +1167,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         <p class="card-desc" style="margin-top:0">비교할 파일 B를 하나 더 올리고 양쪽 기준 열을 고르면 <b>공통 · A만 · B만</b>을 바로 나눠 줍니다.</p>
         <div class="btn-row" style="margin-bottom:12px">
           <button class="btn soft" id="cmpFileBtn" type="button">📎 비교할 파일 B 올리기</button>
-          <input type="file" id="cmpFileInput" accept=".xlsx,.xls,.csv" hidden>
+          <input type="file" id="cmpFileInput" data-clarity-mask="true" accept=".xlsx,.xls,.csv" hidden>
           <button class="btn ghost" id="cmpSampleBtn" type="button">샘플 비교 파일 적용</button>
           <span class="hint" id="cmpFileNote">파일 B를 아직 올리지 않았습니다.</span>
         </div>
@@ -1173,7 +1185,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           <button class="btn soft" id="cmpDlXlsx" type="button">결과 .xlsx</button>
           <button class="btn soft" id="cmpDlCsv" type="button">결과 .csv</button>
         </div>
-        <div id="cmpResult" aria-live="polite" style="margin-top:12px"></div>
+        <div id="cmpResult" data-clarity-mask="true" aria-live="polite" style="margin-top:12px"></div>
         </div>
       </details>
 
@@ -1223,7 +1235,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         </div>
         <p class="hint" id="xlOutName" style="margin-top:12px"></p>
         <!-- v22 TOP 5: 정리 결과 → 바로 공유 (파일 내용·개인정보 없이 행 수·정리 건수 요약만 복사) -->
-        <div class="xl-share-box" id="xlResultShareBox" style="margin-top:14px;padding:14px;border:1px dashed var(--primary);border-radius:14px;background:var(--surface-2)">
+        <div class="xl-share-box" id="xlResultShareBox" data-clarity-mask="true" style="margin-top:14px;padding:14px;border:1px dashed var(--primary);border-radius:14px;background:var(--surface-2)">
           <strong>📣 정리 결과 바로 공유</strong>
           <p class="hint" style="margin:6px 0 10px">파일 내용·파일명·개인정보는 하나도 넣지 않고, “몇 행을 어떻게 정리했는지” 요약 문구만 복사합니다. 팀원·상사에게 붙여넣기만 하면 됩니다.</p>
           <div class="btn-row">
@@ -1255,7 +1267,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       <div class="lock-badge" id="sellerLockBadge" style="margin-top:12px"><span class="lock-ic" aria-hidden="true">🔒</span><span>올리신 파일은 외부로 전송되지 않고, 이 컴퓨터 안에서만 처리됩니다.</span></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn primary" id="sellerFileBtn" type="button">주문서 올리기 (여러 개)</button>
-        <input type="file" id="sellerFileInput" accept=".xlsx,.xls,.csv" multiple hidden>
+        <input type="file" id="sellerFileInput" data-clarity-mask="true" accept=".xlsx,.xls,.csv" multiple hidden>
         <button class="btn soft" id="sellerSampleBtn" type="button">✨ 샘플 데이터로 체험 (2개 파일)</button>
         <button class="btn ghost btn-danger" id="sellerResetBtn" type="button" hidden>초기화</button>
       </div>
@@ -1269,7 +1281,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       </div>
     </div>
 
-    <div id="sellerResult" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div id="sellerResult" data-clarity-mask="true" hidden style="display:flex;flex-direction:column;gap:16px">
       <div class="stats-row">
         <div class="stat"><span class="stat-label">통합 주문</span><strong class="stat-value" id="sellerStatOrders">0</strong><span class="stat-sub">건 · 파일 <span id="sellerStatFiles">0</span>개</span></div>
         <div class="stat"><span class="stat-label">합배송·중복</span><strong class="stat-value" id="sellerStatDup">0</strong><span class="stat-sub">건 (노란색)</span></div>
@@ -1285,7 +1297,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
 
       <div class="card">
         <div class="card-head"><h2>📋 통합 주문 목록</h2><span class="hint" id="sellerOrderNote"></span></div>
-        <div class="table-wrap slim"><table class="data-table compact" id="sellerOrderTable"></table></div>
+        <div class="table-wrap slim"><table class="data-table compact" id="sellerOrderTable" data-clarity-mask="true"></table></div>
         <p class="legend" id="sellerLegend" hidden><span class="legend-swatch" aria-hidden="true"></span> 노란색 = 같은 수취인·같은 주소(합배송·중복 의심)</p>
         <div class="dup-result" style="margin-top:12px">
           <p class="ship-saving" id="sellerShipSaving">💰 합배송 예상 절약 배송비 0원</p>
@@ -1329,12 +1341,12 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         <div style="margin-top:16px">
           <div class="card-head"><h3 style="font-size:14px;font-weight:800;margin:0">🏷️ 상품별 원가표 <span class="dup-sub">(자동 저장)</span></h3><span class="hint" id="sellerCostMapNote">비워 두면 위 ‘원가(1개당)’을 사용합니다.</span></div>
           <p class="hint" style="margin-bottom:8px">상품명·옵션 단위로 매입 원가를 넣어 두면 다음에 다시 열어도 그대로 불러옵니다. 옵션 칸을 비우면 같은 상품명의 옵션 주문에 공통 원가로 적용됩니다. (이 브라우저에만 저장)</p>
-          <input type="search" id="sellerCostSearch" class="input" placeholder="상품명·옵션 검색..." style="max-width:260px;margin-bottom:8px;min-height:32px">
-          <div class="table-wrap slim"><table class="data-table compact" id="sellerCostTable"></table></div>
+          <input type="search" id="sellerCostSearch" data-clarity-mask="true" class="input" placeholder="상품명·옵션 검색..." style="max-width:260px;margin-bottom:8px;min-height:32px">
+          <div class="table-wrap slim"><table class="data-table compact" id="sellerCostTable" data-clarity-mask="true"></table></div>
         </div>
         <div style="margin-top:16px">
           <div class="card-head"><h3 style="font-size:14px;font-weight:800;margin:0">상품별 요약</h3><span class="hint">매출 내림차순</span></div>
-          <div class="table-wrap slim"><table class="data-table compact" id="sellerProductTable"></table></div>
+          <div class="table-wrap slim"><table class="data-table compact" id="sellerProductTable" data-clarity-mask="true"></table></div>
         </div>
       </div>
 
@@ -1397,13 +1409,13 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       <div class="lock-badge" id="acadLockBadge" style="margin-top:12px"><span class="lock-ic" aria-hidden="true">🔒</span><span>올리신 파일은 외부로 전송되지 않고, 이 컴퓨터 안에서만 처리됩니다.</span></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn primary" id="acadFileBtn" type="button">수강생·출결 엑셀 올리기</button>
-        <input type="file" id="acadFileInput" accept=".xlsx,.xls,.csv" hidden>
+        <input type="file" id="acadFileInput" data-clarity-mask="true" accept=".xlsx,.xls,.csv" hidden>
         <button class="btn soft" id="acadSampleBtn" type="button">✨ 샘플 데이터로 체험</button>
         <button class="btn ghost btn-danger" id="acadResetBtn" type="button" hidden>초기화</button>
       </div>
       <p class="hint" id="acadFileNote" style="margin-top:10px">열: 수강생 · 보호자 · 연락처 · 월 수강료 · 결석 횟수 (이름만 비슷하면 자동 인식)</p>
       <div class="set-grid">
-        <label class="field"><span>학원·샵 이름</span><input type="text" id="acadName" class="input" value="대진PT" autocomplete="off"></label>
+        <label class="field"><span>학원·샵 이름</span><input type="text" id="acadName" data-clarity-mask="true" class="input" value="대진PT" autocomplete="off"></label>
         <label class="field"><span>한 달 총 회차</span><input type="number" id="acadSessions" class="input" value="8" min="1" max="31" step="1"></label>
         <label class="field"><span>결석 처리</span>
           <select id="acadAbsentMode" class="select">
@@ -1412,7 +1424,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           </select>
         </label>
         <label class="field"><span>형제 할인 (%)</span><input type="number" id="acadDiscount" class="input" value="10" min="0" max="50" step="1"></label>
-        <label class="field" style="grid-column:1/-1"><span>입금자명에서 뗄 키워드 (쉼표로 구분)</span><input type="text" id="acadKeywords" class="input" value="어머님, 어머니, 엄마, 학부모, 보호자, 맘, 님" autocomplete="off"></label>
+        <label class="field" style="grid-column:1/-1"><span>입금자명에서 뗄 키워드 (쉼표로 구분)</span><input type="text" id="acadKeywords" data-clarity-mask="true" class="input" value="어머님, 어머니, 엄마, 학부모, 보호자, 맘, 님" autocomplete="off"></label>
         <label class="field"><span>입금액 허용 오차 (±원 · 0~10,000)</span><input type="number" id="acadAmountTol" class="input" value="1000" min="0" max="10000" step="100"></label>
         <label class="check" style="align-self:center"><input type="checkbox" id="acadTypo2Chk"> 이름 2글자 오타까지 유사매칭 <span class="dup-sub">(기본: 꺼짐 · 오탐 주의)</span></label>
       </div>
@@ -1425,7 +1437,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       </div>
     </div>
 
-    <div id="acadResult" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div id="acadResult" data-clarity-mask="true" hidden style="display:flex;flex-direction:column;gap:16px">
       <div class="stats-row">
         <div class="stat"><span class="stat-label">수강생</span><strong class="stat-value" id="acadStatStudents">0</strong><span class="stat-sub">명</span></div>
         <div class="stat"><span class="stat-label">청구 총액</span><strong class="stat-value" id="acadStatBill" style="font-size:19px">0</strong><span class="stat-sub">원</span></div>
@@ -1437,7 +1449,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         <div class="card-head"><h2>🧾 이번 달 청구 명세</h2>
           <label class="check"><input type="checkbox" id="acadOnlyMiss"> 미납·부분납만 보기</label>
         </div>
-        <div class="table-wrap slim"><table class="data-table compact" id="acadTable"></table></div>
+        <div class="table-wrap slim"><table class="data-table compact" id="acadTable" data-clarity-mask="true"></table></div>
         <p class="legend" id="acadLegend" hidden><span class="legend-swatch" style="background:var(--danger-soft);border-color:var(--danger-border)" aria-hidden="true"></span> 빨간색 = 미납·부분납 · <span class="badge warn">이월</span> = 다음 달로 넘긴 결석</p>
         <p class="hint" id="acadBillNote" style="margin-top:8px"></p>
       </div>
@@ -1448,7 +1460,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         <div class="lock-badge" id="acadBankLockBadge"><span class="lock-ic" aria-hidden="true">🔒</span><span>올리신 파일은 외부로 전송되지 않고, 이 컴퓨터 안에서만 처리됩니다.</span></div>
         <div class="btn-row">
           <button class="btn soft" id="acadBankBtn" type="button">은행 거래내역 엑셀 올리기</button>
-          <input type="file" id="acadBankInput" accept=".xlsx,.xls,.csv" hidden>
+          <input type="file" id="acadBankInput" data-clarity-mask="true" accept=".xlsx,.xls,.csv" hidden>
           <button class="btn ghost" id="acadBankSampleBtn" type="button">샘플 입금내역 적용</button>
         </div>
         <div class="dup-result" style="margin-top:12px">
@@ -1461,7 +1473,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       <div class="card">
         <div class="card-head"><h2>💬 대량 문자 발송용 목록</h2><span class="hint">알리고 · 뿌리오 등에 엑셀 업로드</span></div>
         <label class="field" style="margin-top:4px"><span>문자 문구 (사용 가능: {보호자} {학생} {금액} {결석} {이월} {학원} {미납})</span>
-          <textarea id="acadTpl" class="input" rows="2" style="min-height:64px;resize:vertical">[{학원}] {보호자} 어머님, {학생} 학생 이번 달 수강료는 {금액}원입니다. (결석 {결석}회 · 이월 {이월}회 반영)</textarea>
+          <textarea id="acadTpl" data-clarity-mask="true" class="input" rows="2" style="min-height:64px;resize:vertical">[{학원}] {보호자} 어머님, {학생} 학생 이번 달 수강료는 {금액}원입니다. (결석 {결석}회 · 이월 {이월}회 반영)</textarea>
         </label>
         <div class="field-row" style="margin-top:10px">
           <label class="field"><span>문자 발송 양식</span>
@@ -1556,12 +1568,12 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       <div class="lock-badge" id="storeInvLockBadge"><span class="lock-ic" aria-hidden="true">🔒</span><span>올리신 파일은 외부로 전송되지 않고, 이 컴퓨터 안에서만 처리됩니다.</span></div>
       <div class="btn-row">
         <button class="btn primary" id="storeSalesBtn" type="button">판매 내역 올리기</button>
-        <input type="file" id="storeSalesInput" accept=".xlsx,.xls,.csv" hidden>
+        <input type="file" id="storeSalesInput" data-clarity-mask="true" accept=".xlsx,.xls,.csv" hidden>
         <button class="btn primary" id="storeStockBtn" type="button">현재 재고 올리기</button>
-        <input type="file" id="storeStockInput" accept=".xlsx,.xls,.csv" hidden>
+        <input type="file" id="storeStockInput" data-clarity-mask="true" accept=".xlsx,.xls,.csv" hidden>
       </div>
       <p class="hint" id="storeFileList" style="margin-top:8px">판매 내역(날짜·상품·옵션·수량)과 현재 재고(상품·옵션·재고)를 각각 올려 주세요.</p>
-      <div id="storeInvResult" hidden style="margin-top:14px">
+      <div id="storeInvResult" data-clarity-mask="true" hidden style="margin-top:14px">
         <div class="set-grid">
           <label class="field"><span>최근 며칠 판매 기준 (일)</span><input type="number" id="storeDays" class="input" value="30" min="1" max="365" step="1"></label>
           <label class="field"><span>발주 후 입고까지 (일)</span><input type="number" id="storeLead" class="input" value="10" min="0" max="90" step="1"></label>
@@ -1573,7 +1585,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           <div class="stat"><span class="stat-label">악성 재고</span><strong class="stat-value" id="storeStatBad">0</strong><span class="stat-sub">90일 이상 안 팔림</span></div>
           <div class="stat stat-accent"><span class="stat-label">추천 발주</span><strong class="stat-value" id="storeStatOrder">0</strong><span class="stat-sub">개 (총 수량)</span></div>
         </div>
-        <div class="table-wrap slim" style="margin-top:12px"><table class="data-table compact" id="storeInvTable"></table></div>
+        <div class="table-wrap slim" style="margin-top:12px"><table class="data-table compact" id="storeInvTable" data-clarity-mask="true"></table></div>
         <div class="btn-row" style="margin-top:12px">
           <button class="btn primary" id="storeDlOrderXlsx" type="button">발주 추천 .xlsx</button>
           <button class="btn soft" id="storeDlOrderCsv" type="button">발주 추천 .csv</button>
@@ -1587,10 +1599,10 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       <div class="lock-badge" id="storePayLockBadge"><span class="lock-ic" aria-hidden="true">🔒</span><span>올리신 파일은 외부로 전송되지 않고, 이 컴퓨터 안에서만 처리됩니다.</span></div>
       <div class="btn-row">
         <button class="btn primary" id="storeAttBtn" type="button">출퇴근 기록 올리기</button>
-        <input type="file" id="storeAttInput" accept=".xlsx,.xls,.csv" hidden>
+        <input type="file" id="storeAttInput" data-clarity-mask="true" accept=".xlsx,.xls,.csv" hidden>
       </div>
       <p class="hint" id="storeAttFile" style="margin-top:8px">열: 이름 · 날짜 · 출근 · 퇴근 · 휴게(분, 선택)</p>
-      <div id="storePayResult" hidden style="margin-top:14px">
+      <div id="storePayResult" data-clarity-mask="true" hidden style="margin-top:14px">
         <div class="pay-standard" id="storePayStandard">
           <span class="badge info" id="storeWageYearBadge">2027년 최저임금 기준 · 시급 10,700원</span>
           <span class="badge info" id="storeInsYearBadge">2027년 4대보험 근로자 요율 기준</span>
@@ -1626,14 +1638,14 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           <div class="stat"><span class="stat-label">지급 총액</span><strong class="stat-value" id="storeStatGross" style="font-size:19px">0</strong><span class="stat-sub">원</span></div>
           <div class="stat stat-accent"><span class="stat-label">실지급 총액</span><strong class="stat-value" id="storeStatNet" style="font-size:19px">0</strong><span class="stat-sub">공제 반영</span></div>
         </div>
-        <div class="table-wrap slim" style="margin-top:12px"><table class="data-table compact" id="storePayTable"></table></div>
+        <div class="table-wrap slim" style="margin-top:12px"><table class="data-table compact" id="storePayTable" data-clarity-mask="true"></table></div>
         <div class="btn-row" style="margin-top:12px">
           <button class="btn primary" id="storeDlPayXlsx" type="button">급여대장 .xlsx</button>
           <button class="btn soft" id="storeDlPayCsv" type="button">급여대장 .csv</button>
         </div>
         <details style="margin-top:14px">
           <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--muted)">일별 근무 상세 보기</summary>
-          <div class="table-wrap slim" style="margin-top:8px"><table class="data-table compact" id="storeDayTable"></table></div>
+          <div class="table-wrap slim" style="margin-top:8px"><table class="data-table compact" id="storeDayTable" data-clarity-mask="true"></table></div>
         </details>
       </div>
     </div>
@@ -1665,27 +1677,27 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       </div>
       <label class="field" style="margin-top:12px">
         <span>여기에 글을 붙여넣으세요 (한 줄에 한 명 · 키-값 여러 줄도 가능)</span>
-        <textarea id="textInput" class="input text-area" rows="8" placeholder="예) 김철수 010-1234-5678 서울 강남구 30000&#10;이름: 이영희 / 전화: 010-9876-5432 / 주소: 경기 시흥시 / 금액: 5만원&#10;박지민 010-5555-1234 부산 해운대구 3만5천원 2개" aria-label="엑셀로 바꿀 글 입력"></textarea>
+        <textarea id="textInput" data-clarity-mask="true" class="input text-area" rows="8" placeholder="예) 김철수 010-1234-5678 서울 강남구 30000&#10;이름: 이영희 / 전화: 010-9876-5432 / 주소: 경기 시흥시 / 금액: 5만원&#10;박지민 010-5555-1234 부산 해운대구 3만5천원 2개" aria-label="엑셀로 바꿀 글 입력"></textarea>
       </label>
       <div class="btn-row" style="margin-top:12px">
         <button class="btn soft" id="textSampleBtn" type="button">✨ 카톡 주문 예시 넣기</button>
         <button class="btn ghost btn-danger" id="textClearBtn" type="button">지우기</button>
       </div>
-      <div class="dropzone txt-dropzone" id="textDropzone" tabindex="0" role="button" aria-label="txt 파일을 끌어다 놓거나 눌러서 선택">
+      <div class="dropzone txt-dropzone" id="textDropzone" data-clarity-mask="true" tabindex="0" role="button" aria-label="txt 파일을 끌어다 놓거나 눌러서 선택">
         <span class="txt-dz-icon" aria-hidden="true">📂</span>
         <div class="txt-dz-body">
           <p class="dz-title">.txt 파일 올리기</p>
           <p class="dz-note">카톡 “대화 내용 내보내기” .txt · 메모장 목록 .txt를 여기로 끌어다 놓거나 눌러서 고르세요. 한글(EUC-KR) 파일도 자동으로 읽고, 최대 5MB까지 올릴 수 있어요. 파일은 외부로 전송되지 않습니다.</p>
         </div>
         <button class="btn soft" id="textFileBtn" type="button">📂 .txt 파일 올리기</button>
-        <input type="file" id="textFileInput" accept=".txt,.text,text/plain" hidden>
+        <input type="file" id="textFileInput" data-clarity-mask="true" accept=".txt,.text,text/plain" hidden>
       </div>
       <p class="hint" id="textFileNote" style="margin-top:8px" hidden></p>
       <p class="hint" id="textHonestNote" style="margin-top:10px">※ 사진·자유로운 줄글 AI 변환이 아니라, 명단·주문 목록처럼 패턴 있는 텍스트를 칸별로 자동 정리합니다.</p>
       <p class="hint" id="textInputNote" style="margin-top:4px">줄바꿈으로 여러 줄을 넣으면 한 줄이 한 건(한 행)이 됩니다. 한 줄에 여러 명을 붙여 썼으면 휴대폰·이메일을 기준으로 이름 앞에서 자동으로 나눠요. 공백 · 쉼표(,) · 탭 · 슬래시(/) · 파이프(|) 어느 구분자로 나눠 써도 알아서 칸을 나눕니다.</p>
     </div>
 
-    <div id="textResult" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div id="textResult" data-clarity-mask="true" hidden style="display:flex;flex-direction:column;gap:16px">
       <div class="stats-row">
         <div class="stat"><span class="stat-label">정리된 건수</span><strong class="stat-value" id="textStatCount">0</strong><span class="stat-sub">줄(건)</span></div>
         <div class="stat"><span class="stat-label">금액 합계</span><strong class="stat-value" id="textStatSum" style="font-size:19px">0</strong><span class="stat-sub">원</span></div>
@@ -1699,7 +1711,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
           <button class="btn soft btn-xs text-filter-btn is-on" id="textFilterAllBtn" type="button" data-text-filter="all" aria-pressed="true">전체 보기</button>
           <button class="btn soft btn-xs text-filter-btn" id="textIssueFilterBtn" type="button" data-text-filter="issues" aria-pressed="false">오류·누락만 보기 (0건)</button>
         </div>
-        <div class="table-wrap slim"><table class="data-table compact" id="textTable"></table></div>
+        <div class="table-wrap slim"><table class="data-table compact" id="textTable" data-clarity-mask="true"></table></div>
         <p class="hint" id="textPreviewMore" style="margin-top:8px"></p>
         <p class="hint" id="textDetectNote" style="margin-top:4px"></p>
         <div class="btn-row" style="margin-top:12px">
@@ -1720,7 +1732,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     </details>
     <details class="faq-item">
       <summary>올린 엑셀 파일이 외부 서버로 전송되나요?</summary>
-      <p>아니요, 모든 정리·계산은 내 컴퓨터/폰 브라우저 안에서만 처리됩니다.</p>
+      <p>아니요, 모든 정리·계산은 내 컴퓨터/폰 브라우저 안에서만 처리됩니다. (방문자 수와 화면 클릭 동선만 익명으로 집계하며, 파일 내용·입력값은 마스킹되어 수집되지 않습니다.)</p>
     </details>
     <details class="faq-item">
       <summary>어떤 작업을 할 수 있나요?</summary>
@@ -1731,7 +1743,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 수만 익명으로 셉니다) · 법적/세무 참고용(최종 신고·급여 지급 전 재확인 권장) · 문의: <a href="mailto:mydb75@gmail.com">mydb75@gmail.com</a> · <a href="https://github.com/kimmyeongjun175/excelssak/issues" target="_blank" rel="noopener noreferrer">오류 신고</a></p>
+    <p>업로드한 엑셀·CSV 파일은 외부 서버로 전송되지 않습니다 (방문자 수·화면 클릭 동선만 익명으로 셉니다 — 파일 내용·입력값은 마스킹되어 수집되지 않음) · 법적/세무 참고용(최종 신고·급여 지급 전 재확인 권장) · 문의: <a href="mailto:mydb75@gmail.com">mydb75@gmail.com</a> · <a href="https://github.com/kimmyeongjun175/excelssak/issues" target="_blank" rel="noopener noreferrer">오류 신고</a></p>
     <p class="footer-sub">무료 · 회원가입 없음 · 모든 계산은 이 기기 안에서 · 설정은 이 기기 안에만 저장됩니다</p>
   </div>
 </footer>
@@ -1752,7 +1764,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
   </div>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<input type="file" id="settingsImportInput" accept=".json,application/json" hidden>
+<input type="file" id="settingsImportInput" data-clarity-mask="true" accept=".json,application/json" hidden>
 <div id="printArea" aria-hidden="true"></div>
 <noscript><div style="padding:20px;text-align:center">이 도구를 사용하려면 JavaScript를 켜 주세요.</div></noscript>
 
@@ -6489,7 +6501,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     const rows = Array.from(groups.values()).sort((a, b) => b.sum - a.sum || b.count - a.count || a.label.localeCompare(b.label, 'ko'));
     pivotRows = rows;
     const totalSum = rows.reduce((s, r) => s + r.sum, 0);
-    let html = '<div class="table-wrap slim"><table class="data-table compact"><thead><tr><th>그룹</th><th class="num">건수</th><th class="num">합계</th><th class="num">평균</th><th class="num">비중</th></tr></thead><tbody>';
+    let html = '<div class="table-wrap slim"><table class="data-table compact" data-clarity-mask="true"><thead><tr><th>그룹</th><th class="num">건수</th><th class="num">합계</th><th class="num">평균</th><th class="num">비중</th></tr></thead><tbody>';
     rows.slice(0, 60).forEach((r) => {
       const avg = r.n ? r.sum / r.n : null;
       const share = totalSum ? (r.sum / totalSum * 100) : 0;
@@ -6628,7 +6640,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     if (cmp.filter === 'all' || cmp.filter === 'common') r.common.forEach((c) => rows.push({ kind: '공통', key: c.label, a: cmpLine(xl.headers, xl.data[c.a]), b: cmpLine(cmp.headers, cmp.data[c.b]) }));
     if (cmp.filter === 'all' || cmp.filter === 'a') r.aOnly.forEach((c) => rows.push({ kind: 'A만', key: c.label, a: cmpLine(xl.headers, xl.data[c.a]), b: '—' }));
     if (cmp.filter === 'all' || cmp.filter === 'b') r.bOnly.forEach((c) => rows.push({ kind: 'B만', key: c.label, a: '—', b: cmpLine(cmp.headers, cmp.data[c.b]) }));
-    html += '<div class="table-wrap slim"><table class="data-table compact"><thead><tr><th>구분</th><th>기준값</th><th>A 파일 내용</th><th>B 파일 내용</th></tr></thead><tbody>';
+    html += '<div class="table-wrap slim"><table class="data-table compact" data-clarity-mask="true"><thead><tr><th>구분</th><th>기준값</th><th>A 파일 내용</th><th>B 파일 내용</th></tr></thead><tbody>';
     if (!rows.length) html += '<tr><td class="empty-cell" colspan="4">해당하는 행이 없습니다.</td></tr>';
     rows.slice(0, 200).forEach((row) => {
       const cls = row.kind === 'A만' ? ' class="row-warn"' : '';
@@ -8032,7 +8044,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       const placeholder = fb ? ('공통 ' + fmtNum(cm[e.product]) + '원') : '1개당 원가';
       html += '<tr><td title="' + escapeHtml(e.product) + '">' + escapeHtml(truncate(e.product, 24)) + '</td>' +
         '<td>' + (e.option ? escapeHtml(truncate(e.option, 18)) : '<span class="dup-sub">—</span>') + '</td>' +
-        '<td class="num"><input type="number" class="input cost-input" min="0" step="100" data-cost-product="' + escapeHtml(e.key) + '" data-cost-name="' + escapeHtml(e.product) + '" data-cost-option="' + escapeHtml(e.option) + '" value="' + escapeHtml(String(v)) + '" placeholder="' + escapeHtml(placeholder) + '" aria-label="' + escapeHtml(e.key) + ' 원가"></td>' +
+        '<td class="num"><input type="number" class="input cost-input" data-clarity-mask="true" min="0" step="100" data-cost-product="' + escapeHtml(e.key) + '" data-cost-name="' + escapeHtml(e.product) + '" data-cost-option="' + escapeHtml(e.option) + '" value="' + escapeHtml(String(v)) + '" placeholder="' + escapeHtml(placeholder) + '" aria-label="' + escapeHtml(e.key) + ' 원가"></td>' +
         '<td><span class="' + badgeCls + '">' + badgeText + '</span></td></tr>';
     });
     html += '</tbody>';

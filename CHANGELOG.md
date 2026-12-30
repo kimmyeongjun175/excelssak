@@ -3,6 +3,16 @@
 > 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/) 스타일 · 버전은 최신이 위.
 > 라이선스: **All Rights Reserved** — 무단 복제·수정·재배포·상업적 이용 금지 ([`LICENSE`](LICENSE) · [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
+## v25.1 — Microsoft Clarity 익명 화면 분석 연동 (2026-12-30)
+
+### Added
+- **Microsoft Clarity** 프로젝트 `1011bhy1skk` 연동 — `<head>`에 공식 비동기 스니펫 추가(실제 서비스 주소 `kimmyeongjun175.github.io`에서만 로드 · 차단·실패 시에도 앱 무영향 · GA4 `G-91T2HVEFFX` 문구 그대로 유지). 방문자 수·화면 클릭·스크롤 동선만 익명으로 집계합니다.
+- **마스킹** — Clarity 관리자 설정 **엄격한(Strict) 마스킹** + 업로드 칸(`input[type=file]` 11개 · 드롭존 `xlDropzone`/`textDropzone`) · 미리보기 표(`xlPreviewTable`·`textTable`·`sellerOrderTable` 등 9개 + 동적 피벗·비교 표) · 글 입력창(`textInput`·`acadTpl`) · 결과 영역(`xlPreviewWrap`·`dupResult`·`pivotResult`·`cmpResult`·`xlResultShareBox`·`sellerResult`·`acadResult`·`storeInvResult`·`storePayResult`·`textResult`) · 찾기/바꾸기·원가 입력칸에 `data-clarity-mask="true"` — 파일 내용·입력값은 수집되지 않습니다.
+- **개인정보 문구** — 푸터·FAQ(화면 + JSON-LD)에 ‘방문자 수·화면 클릭 동선만 익명으로 셉니다 — 파일 내용·입력값은 마스킹되어 수집되지 않음’ 반영.
+
+### Unchanged
+- GA4 `G-91T2HVEFFX` · SEO 메타·JSON-LD 구조 · `LICENSE = All Rights Reserved` · QA 16 suites(로컬 전부 PASS · `test_text2excel_20.py`·`test_v17_4060_ux.py`는 바뀐 푸터 문구 기대값만 갱신).
+
 ## v25 — 리텐션 TOP 3 + 실전 지저분한 파일 5종 1원 대조 (2026-12-30)
 
 ### Added

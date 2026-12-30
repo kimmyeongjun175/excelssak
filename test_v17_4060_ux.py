@@ -490,7 +490,7 @@ def sc07(page):
         ldTypes: ld.map(x => x['@type'])
       };
     }""")
-    check("푸터에 ‘(방문자 수만 익명으로 셉니다)’", "(방문자 수만 익명으로 셉니다)" in info["text"], info["text"])
+    check("푸터에 ‘(방문자 수·화면 클릭 동선만 익명으로 셉니다 — 파일 내용·입력값은 마스킹되어 수집되지 않음)’", "(방문자 수·화면 클릭 동선만 익명으로 셉니다 — 파일 내용·입력값은 마스킹되어 수집되지 않음)" in info["text"], info["text"])
     check("푸터에 ‘설정은 이 기기 안에만 저장됩니다’ · localStorage 없음",
           "설정은 이 기기 안에만 저장됩니다" in info["text"] and "localStorage" not in info["text"], info["text"])
     check("푸터에 GA4·GitHub Issues 없음", "GA4" not in info["text"] and "GitHub Issues" not in info["text"], info["text"])
