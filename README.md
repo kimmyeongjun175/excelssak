@@ -3,14 +3,22 @@
 **엑셀·CSV 파일을 브라우저 안에서만 정리·계산하는 무료 웹 도구** — 업로드한 파일은 서버로 전송되지 않습니다(서버 전송 0%).
 
 [![QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml/badge.svg)](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml)
-[![QA suites](https://img.shields.io/badge/QA-14%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
-[![Version](https://img.shields.io/badge/version-v23-0F766E.svg)](CHANGELOG.md)
+[![QA suites](https://img.shields.io/badge/QA-15%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
+[![Version](https://img.shields.io/badge/version-v24-0F766E.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-C81E1E.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-kimmyeongjun175.github.io%2Fexcelssak-0F766E.svg)](https://kimmyeongjun175.github.io/excelssak/)
 
 [![엑셀싹 3초 데모 — 샘플 불러오기 → 가로 합계·평균 → 표에서 바로 고치기 → 카톡 한 줄 3명 분리 → 엑셀에 바로 붙여넣기](assets/demo-excelssak.gif)](https://kimmyeongjun175.github.io/excelssak/)
 
 ### [▶ 라이브 데모에서 바로 써보기](https://kimmyeongjun175.github.io/excelssak/) — 설치·회원가입·결제 0원
+
+| 🚀 v24 클로드 TOP 5 (N1~N7 · 함정 #51~#60) | 한 줄 설명 |
+|---|---|
+| 🛡️ **원본 요약 행 보호 (N1·N2)** | 자동 재계산은 **📊 행만** — 사용자가 올린 일반 `합계`·`총계`·`소계` 행은 절대 덮어쓰지 않음 · 엑셀 수식은 데이터 계산값과 일치(±0.005)할 때만 쓰고 불일치(`총계 11000` VAT 포함 등)면 **원본 값 유지 + '합계 불일치' 기록/리포트** · 중간 `소계`가 있으면 **정렬 중단** |
+| 📚 **병합·빈칸 채우기 보호 (N3·N7)** | 파일 병합 시 `원본 파일` 열을 붙이기 **전에** 합계 행을 제외(두 파일 합계 12,000 → **6,000**) · 빈칸 채우기(직전값·0)가 요약 행을 건너뛰어 이중 합산 3,000→6,000 방지 |
+| 🔢 **CSV 음수 왕복·정밀도 (N4·#53·#57)** | CSV 불러오기에서 순수 숫자만 숫자로(`-5000` → 숫자 · `00123`·16자리·`1E5`는 문자열) → CSV·xlsx 왕복에서 음수가 글자로 남지 않음 · 찾아바꾸기로 생긴 문자열 음수 `'-600` 아포스트로피 제거 · `1E5` 과학표기는 코드로 취급 |
+| 💰 **큰 한글 금액 파서 (N5·#54·#55·#56)** | 억→만→천·백·십 구간 파서 — `3천만원`·`5백만원`·`1억2천만원`·`1천만원`·`3백만원` 정상 합산 · `3,000건`·`5장`·`약 3만원` 지원 · `1.500원`은 소수로 읽되 경고 배너 · `(1)`·`(2)` 목록 번호는 음수로 안 읽음 |
+| 🧮 **평균 수식 일치 + 위장 .csv 차단 (N6·#51·#52·#58·#59·#60)** | `0 제외` 평균은 수식 대신 값 · 반올림 옵션은 `ROUND(AVERAGE(…), n)` · 번호 열 앞 `[3, 합계, 6000]`·`누계`·`TOTAL`·`총 매출 합계` 감지 · 1904 폴백에서 직접 입력한 날짜 보호 · PNG를 `.csv`로 위장한 파일 **차단**(단일·병합 두 경로) · 원본 합계 행과 `📊 합계` 중복 공존 방지 |
 
 | 🚀 v23 최종본 — 합동 극악 감사(B1~B9) 수정 | 한 줄 설명 |
 |---|---|
@@ -60,7 +68,7 @@
 
 [🌐 라이브 데모](https://kimmyeongjun175.github.io/excelssak/) · [📮 이슈·문의](https://github.com/kimmyeongjun175/excelssak/issues) · [📄 LICENSE](LICENSE) · [📝 CHANGELOG](CHANGELOG.md) · [🤝 CONTRIBUTING](CONTRIBUTING.md)
 
-![엑셀싹 v23 최종본 대표 화면](preview-v23-pc.png)
+![엑셀싹 v24 최종본 대표 화면](preview-v24-pc.png)
 
 ### 문제 → 해결 → 검증 (3줄 요약)
 
@@ -93,9 +101,9 @@
 
 - `index.html` — 앱 전체(단일 파일, 모든 기능 포함)
 - `README.md` · `LICENSE` · `CHANGELOG.md` · `CONTRIBUTING.md` · `assets/demo-excelssak.gif` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-v16-row-avg.png` · `preview-v16-multiline*.png` · `preview-v17-row-avg.png` · `preview-v17-multiline-mobile.png` · `preview-v18-recipe-inline.png` · `preview-v18-missing-filter.png` · `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png` · `preview-live-pages.png`
-- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py`
-- 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md` · `qa-v16-user-bugs-report.md` · `qa-v17-4060-ux-report.md` · `qa-v18-killer-features-report.md`
-- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 14개 스위트)
+- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py` · `test_v19_evil_10.py` · `test_v20_ceo_pack.py` · `test_v21_formula_pack.py` · `test_v22_boss_pack.py` · `test_v23_final_audit.py` · `test_v24_claude_pack.py`
+- 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md` · `qa-v16-user-bugs-report.md` · `qa-v17-4060-ux-report.md` · `qa-v18-killer-features-report.md` · `qa-v23-final-audit-report.md` · `qa-v24-claude-pack-report.md`
+- 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 15개 스위트)
 - 오픈소스 관리: `.github/ISSUE_TEMPLATE/bug_report.md` · `.github/ISSUE_TEMPLATE/feature_request.md` · `.github/PULL_REQUEST_TEMPLATE.md`
 
 > 임시/프롬프트/백업 파일(`_*.txt`, `_*.py`, `review-*.md`, `ideas-*.md`, `advice-*.md`, 구버전 `preview-v3~v10*.png`, 캡처 스크립트)은 저장소에 올리지 않습니다.

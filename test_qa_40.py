@@ -496,11 +496,12 @@ def sc07(page):
 
     name, path = download(page, "#xlDlCsvBtn", "07csv")
     got = read_csv_rows(path)
-    exp = [["내용"]] + [["'" + s] for s in danger] + [["정상"]]
-    check("CSV 다운로드: 수식 시작 문자 6종 모두 앞에 ' 붙음", got == exp, {"exp": exp, "got": got})
+    # v24 #57: 문자열이 된 순수 음수('-2')는 아포스트로피 없이 그대로 — 수식성 값(=CMD·+1+1·@SUM·HYPERLINK·\t=1+1)만 ' 접두사
+    exp = [["내용"]] + [[(s if s == "-2" else "'" + s)] for s in danger] + [["정상"]]
+    check("CSV 다운로드: 수식성 5종은 앞에 ' 붙음 · 순수 음수 '-2'는 v24부터 그대로(-2)", got == exp, {"exp": exp, "got": got})
     check("CSV 일반 텍스트 '정상'은 그대로", got[-1][0] == "정상", got[-1][0])
     raw = Path(path).read_bytes().decode("utf-8-sig")
-    check("CSV 원문에 =CMD·@SUM·HYPERLINK가 수식 시작 형태로 남지 않음", "\n=CMD" not in raw and "\n+1+1" not in raw and "\n@SUM" not in raw and "\n-2" not in raw, raw[:120].replace("\r\n", " / "))
+    check("CSV 원문에 =CMD·@SUM·HYPERLINK·+1+1가 수식 시작 형태로 남지 않음", "\n=CMD" not in raw and "\n+1+1" not in raw and "\n@SUM" not in raw and "\n=HYPERLINK" not in raw, raw[:120].replace("\r\n", " / "))
 
 
 @scenario("08", "엑셀 정리", "완전히 빈 행·공백만 있는 행 + 상단 3줄 제목 행 자동 머리글 감지")

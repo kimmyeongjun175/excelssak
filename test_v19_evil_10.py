@@ -865,8 +865,9 @@ def sc06(page):
     wsv = wb_v.worksheets[0]
     rep = report_rows_of(wb)
     print("리포트:", {k: rp(rep, k) for k in ["원본 행 수", "결과 행 수", "수정된 칸 수", "· 가로 계산(합계·평균)", "적용한 정리 단계 (레시피 로그)"]})
-    check("다운로드 — 데이터 r1(2행) 평균 15·합 30(진짜 수식 =AVERAGE(B2,C2,D2)·=SUM(B2,C2,D2) + 캐시 값) / r5(6행) 합 1334 / r6(7행) 빈칸 / 리포트 가로 계산 10칸·결과 7행",
-          ws.cell(row=2, column=5).value == "=AVERAGE(B2,C2,D2)" and ws.cell(row=2, column=6).value == "=SUM(B2,C2,D2)"
+    # v24 N6: '0 제외' 옵션에서 참조 칸에 0이 있는 행(r1)은 Excel AVERAGE(0 포함)와 달라지므로 수식 대신 값 15로 저장 · 합계 수식은 기존대로
+    check("다운로드 — 데이터 r1(2행) 평균 15(0 제외라 v24부터 수식 대신 값)·합 30(=SUM(B2,C2,D2) 수식 + 캐시 값) / r5(6행) 합 1334 / r6(7행) 빈칸 / 리포트 가로 계산 10칸·결과 7행",
+          ws.cell(row=2, column=5).value == 15 and ws.cell(row=2, column=6).value == "=SUM(B2,C2,D2)"
           and wsv.cell(row=2, column=5).value == 15 and wsv.cell(row=2, column=6).value == 30 and wsv.cell(row=6, column=6).value == 1334
           and wsv.cell(row=7, column=5).value is None and wsv.cell(row=7, column=6).value is None
           and rp(rep, "· 가로 계산(합계·평균)") == 10 and rp(rep, "결과 행 수") == 7,

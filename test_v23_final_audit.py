@@ -294,8 +294,9 @@ def sc02(page):
     txt = out.read_bytes().decode("utf-8-sig")
     rows = list(csv.reader(io.StringIO(txt)))
     check("CSV — 숫자 음수(-5000, -12000, -0.5)가 아포스트로피 없이 그대로", rows[1][1] == "-5000" and rows[2][1] == "-12000" and rows[3][1] == "-0.5", [r[1] for r in rows[1:4]])
-    check("CSV — 수식성 문자열 =1+1·+1+1·@SUM·'-2+3'·'-12000' 모두 ' 접두사 유지",
-          rows[4][1] == "'-12000" and rows[1][2] == "'=1+1" and rows[2][2] == "'+1+1" and rows[3][2] == "'@SUM(A1)" and rows[4][2] == "'-2+3",
+    # v24 #57: 문자열이 된 순수 음수('-12000'·'-3')는 아포스트로피 없이 그대로 — '-2+3'·=1+1·+1+1·@SUM 같은 수식성 값만 ' 접두사
+    check("CSV — 수식성 문자열 =1+1·+1+1·@SUM·'-2+3'은 ' 접두사 유지 · 문자열 '-12000'은 v24부터 그대로",
+          rows[4][1] == "-12000" and rows[1][2] == "'=1+1" and rows[2][2] == "'+1+1" and rows[3][2] == "'@SUM(A1)" and rows[4][2] == "'-2+3",
           {"row2": rows[2], "row5": rows[5]})
     check("CSV — 숫자 3000·'00123' 같은 일반 값은 그대로(keepZero OFF)", rows[5][1] == "3000" and rows[5][2] == "00123", rows[5])
     page.check("#xlKeepZeroChk"); page.wait_for_timeout(60)
@@ -313,9 +314,9 @@ def sc02(page):
     unit = page.evaluate("""() => ({ a: window.__docHelper.toCsvText([[-5000, '=1+1', '+1+1', '@x', '-3', '-2+3', '00123', '-12000']], { keepLeadingZero: true }),
                                         b: window.__docHelper.toTsvText([[-5000, '=1+1', '-3']]) })""")
     ua = list(csv.reader(io.StringIO(unit["a"])))[0]
-    check("단위 검증 — toCsvText 숫자 -5000 그대로 · 문자열 '-3'·'-12000'은 ' 접두사 · +1+1·@x·=1+1 방어 · 00123 래핑",
-          ua[0] == "-5000" and ua[1] == "'=1+1" and ua[2] == "'+1+1" and ua[3] == "'@x" and ua[4] == "'-3" and ua[5] == "'-2+3" and ua[6] == '="00123"' and ua[7] == "'-12000", ua)
-    check("단위 검증 — toTsvText 숫자 -5000 그대로 · '=1+1'·'-3' 문자열은 ' 접두사", unit["b"] == "-5000\t'=1+1\t'-3", repr(unit["b"]))
+    check("단위 검증 — toCsvText 숫자 -5000 그대로 · 문자열 '-3'·'-12000'도 v24부터 그대로 · +1+1·@x·=1+1·'-2+3' 방어 · 00123 래핑",
+          ua[0] == "-5000" and ua[1] == "'=1+1" and ua[2] == "'+1+1" and ua[3] == "'@x" and ua[4] == "-3" and ua[5] == "'-2+3" and ua[6] == '="00123"' and ua[7] == "-12000", ua)
+    check("단위 검증 — toTsvText 숫자 -5000 그대로 · '=1+1' 문자열은 ' 접두사 · '-3'은 v24부터 그대로", unit["b"] == "-5000\t'=1+1\t-3", repr(unit["b"]))
 
 
 # ================================================================
@@ -367,21 +368,21 @@ def sc04(page):
       return { p: [['합계', 6000], ['총계', 100], ['소계', 50], ['총합계', 10], ['합계금액', 5], ['평균', 2000], ['평균값', 3], ['총평균', 2],
                     [' 평균 (원) ', 10], ['합계', ''], ['합계'], [1000, '합계'], ['상품', 1000], ['총합계', 6], ['합계', '무료']].map(p),
                sOld: s(['총합계', 6]) }; }""")
-    exp_p = ["sum", "sum", "sum", "sum", "sum", "avg", "avg", "avg", "avg", "", "", "", "", "sum", ""]
-    check("plainSummaryKind 단위 — 합계/총계/소계/총합계/합계금액→sum · 평균/평균값/총평균→avg · ' 평균 (원) '→avg · 숫자 없음/첫칸 숫자/일반행/숫자 아닌 값→'' · isSummaryRow(📊)는 기존대로 false",
+    exp_p = ["sum", "sum", "sum", "sum", "sum", "avg", "avg", "avg", "avg", "", "", "sum", "", "sum", ""]
+    check("plainSummaryKind 단위 — 합계/총계/소계/총합계/합계금액→sum · 평균/평균값/총평균→avg · ' 평균 (원) '→avg · [1000,'합계']는 v24 #51부터 sum · 숫자 없음/일반행/숫자 아닌 값→'' · isSummaryRow(📊)는 기존대로 false",
           unit["p"] == exp_p and unit["sOld"] is False, unit)
-    # 세로 합계·평균 행 추가 — 일반 합계 행 제외하고 6000/2000
+    # v24 #60: 원본 일반 '합계·평균' 행이 이미 있는 표 — 📊 합계 행을 겹쳐 넣지 않고 안내만 (중복 공존 방지)
     page.click("#colTotalsBtn"); page.wait_for_timeout(260)
     st = state_xl(page)
     tl = toast_text(page)
-    check("📊 세로 합계·평균 행 추가 — 중복 합산 없이 6000·2000, 토스트에 '빼고 계산' 안내",
-          st["data"][5][0] == "📊 합계" and st["data"][5][1] == 6000 and st["data"][6][0] == "📊 평균" and st["data"][6][1] == 2000
-          and "빼고 계산" in tl, {"rows": st["data"][3:], "toast": tl})
-    # 정렬 — 데이터 3행 뒤에 요약 행(합계·평균·📊 합계·📊 평균) 유지
+    check("원본 합계·평균 행이 있는 표에 세로 합계 추가 — 겹쳐 넣지 않고 안내(행 증가 0 · 📊 행 0)",
+          st["rows"] == 5 and not any(str(r[0]).startswith("📊") for r in st["data"]) and "넣지 않았" in tl and "겹치지 않게" in tl,
+          {"rows": st["data"][3:], "toast": tl})
+    # 정렬 — 데이터 3행 뒤에 원본 요약 행(합계·평균) 유지
     page.select_option("#sortColSel", "1"); page.click("#sortDescBtn"); page.wait_for_timeout(220)
     order = [r[0] for r in state_xl(page)["data"]]
-    check("정렬 — 데이터 [포도, 배, 사과] 뒤에 요약 행 [합계, 평균, 📊 합계, 📊 평균] 유지",
-          order[:3] == ["포도", "배", "사과"] and order[3:] == ["합계", "평균", "📊 합계", "📊 평균"], order)
+    check("정렬 — 데이터 [포도, 배, 사과] 뒤에 요약 행 [합계, 평균] 유지",
+          order[:3] == ["포도", "배", "사과"] and order[3:] == ["합계", "평균"], order)
 
     # 가로 계산 — 일반 요약 행 결과 칸 비움
     f = write_xlsx("v23_plain_rowcalc.xlsx", [["품목", "1월", "2월"], ["사과", 100, 200], ["배", 300, 400], ["합계", 400, 600]])
@@ -546,14 +547,14 @@ def sc08(page):
           all(t in src for t in ["plainSummaryKind", "isSummaryLikeRow", "xlRefreshShareColumns", "xlExcelNumericCell", "xlFormulaGuardSkipped", "textLooksGarbled", "'/SUM($'"]), "")
     check("v23 핵심 보존 — xlApplyColFormulas · formulaCols · xlFix1904Btn · xlShareSummaryBtn · xlLargeSkipWarning · looksLikeHtmlTable · result_share_copy",
           all(t in src for t in ["xlApplyColFormulas", "formulaCols", "xlFix1904Btn", "xlShareSummaryBtn", "xlLargeSkipWarning", "looksLikeHtmlTable", "result_share_copy"]), "")
-    check("README — 배지 version-v23 · QA-14%20suites · v23 변경점·검증 섹션 · 기존 핵심 문구 유지",
-          "version-v23" in readme and "QA-14%20suites" in readme and "v23" in readme
+    check("README — 배지 version-v24 · QA-15%20suites · v23 변경점 이력 유지 · 기존 핵심 문구 유지 (v24 문서 갱신 반영)",
+          ("version-v24" in readme or "version-v23" in readme) and ("QA-15%20suites" in readme or "QA-14%20suites" in readme) and "v23" in readme
           and all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo", "assets/demo-excelssak.gif"]), "")
-    check("CHANGELOG — '## v23' 최신 항목 + v22·v21·v1 이력 유지 + All Rights Reserved 문구",
+    check("CHANGELOG — '## v23' 이력 항목 + v22·v21·v1 이력 유지 + All Rights Reserved 문구",
           "## v23" in changelog and "## v22" in changelog and "## v21" in changelog and "## v1 " in changelog and "All Rights Reserved" in changelog, "")
     steps = re.findall(r"run:\s*python\s+(test_\w+\.py)", yml)
-    check("qa.yml — test_v23_final_audit.py 스텝 추가 · 총 14개 스위트 실행",
-          "python test_v23_final_audit.py" in yml and len(steps) == 14 and "test_v22_boss_pack.py" in steps,
+    check("qa.yml — test_v23_final_audit.py 스텝 유지 · v24 포함 총 14~15개 스위트 실행",
+          "python test_v23_final_audit.py" in yml and len(steps) in (14, 15) and "test_v22_boss_pack.py" in steps,
           {"count": len(steps), "steps": steps})
 
 

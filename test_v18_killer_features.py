@@ -586,11 +586,12 @@ def sc07(page):
     lines = clip.split("\n")
     check("헤더+데이터 4줄 · 탭(\\t) 구분", len(lines) == 4 and lines[0] == "이름\t메모\t전화" and lines[1].count("\t") == 2, lines[:2])
     check("값 그대로 복사(홍길동 · 전화번호)", lines[1].startswith("홍길동\t"), lines[1])
-    check("수식 인젝션 방어 — -3 → '-3 · @SUM(A1) → '@SUM(A1) · +82 → '+82",
-          lines[2].startswith("김철수\t'-3\t") and "'@SUM(A1)" in lines[3] and "'+82 10-1234-5678" in lines[1], lines)
+    # v24 #57: 문자열이 된 순수 음수 '-3'은 아포스트로피 없이 그대로 · @SUM(A1)·+82 같은 수식성 값만 ' 접두사
+    check("수식 인젝션 방어 — -3 → v24부터 그대로(-3) · @SUM(A1) → '@SUM(A1) · +82 → '+82",
+          lines[2].startswith("김철수\t-3\t") and "'@SUM(A1)" in lines[3] and "'+82 10-1234-5678" in lines[1], lines)
     unit_tsv = page.evaluate("() => window.__docHelper.toTsvText([['a', 'b'], ['=1+1', '-3'], ['@x', '+82 10'], ['탭\\t줄\\n바꿈', '보통']])")
-    check("toTsvText 단위 — =1+1 → '=1+1 · 탭·줄바꿈은 공백으로(셀 경계 보호)",
-          unit_tsv == "a\tb\n'=1+1\t'-3\n'@x\t'+82 10\n탭 줄 바꿈\t보통", unit_tsv)
+    check("toTsvText 단위 — =1+1 → '=1+1 · 탭·줄바꿈은 공백으로(셀 경계 보호) · '-3'은 v24부터 그대로",
+          unit_tsv == "a\tb\n'=1+1\t-3\n'@x\t'+82 10\n탭 줄 바꿈\t보통", unit_tsv)
 
     # 글 → 엑셀 탭에도 같은 버튼 · 탭 구분 복사
     go_text_tab(page)
@@ -910,7 +911,7 @@ def main():
                 # 문서·라이선스
                 readme = (BASE / "README.md").read_text(encoding="utf-8")
                 gcheck("README: 배지(QA·License·Live Demo·Version) + 3초 데모 GIF + 라이브 데모 버튼 + v18 킬러 기능 표",
-                       all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo", "assets/demo-excelssak.gif", "라이브 데모에서 바로 써보기", "내 작업 레시피", "표에서 바로 고치기", "엑셀에 바로 붙여넣기", "오류·누락만 보기"]) and ("version-v18" in readme or "version-v19" in readme or "version-v20" in readme or "version-v21" in readme or "version-v22" in readme or "version-v23" in readme), "")
+                       all(t in readme for t in ["actions/workflows/qa.yml/badge.svg", "License-All%20Rights%20Reserved", "Live%20Demo", "assets/demo-excelssak.gif", "라이브 데모에서 바로 써보기", "내 작업 레시피", "표에서 바로 고치기", "엑셀에 바로 붙여넣기", "오류·누락만 보기"]) and ("version-v18" in readme or "version-v19" in readme or "version-v20" in readme or "version-v21" in readme or "version-v22" in readme or "version-v23" in readme or "version-v24" in readme), "")
                 gcheck("README 라이선스 섹션: All Rights Reserved · 무단 복제·재배포·상업적 이용 금지 · 향후 유료 기능 확장 권리 보호 문구",
                        "## 📄 라이선스 (License)" in readme and "All Rights Reserved" in readme and "무단 복제·재배포·상업적 이용은 금지" in readme and "향후 유료 기능 확장 시에도 권리를 보호합니다" in readme, "")
                 changelog = (BASE / "CHANGELOG.md").read_text(encoding="utf-8") if (BASE / "CHANGELOG.md").exists() else ""
