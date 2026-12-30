@@ -866,6 +866,35 @@ html[data-theme="dark"] .rc-id-tag{background:#3a1a1a;color:#fca5a5;border-color
 #xlMergeOrigWrap.merge-single input{margin-top:1px;width:12px;height:12px}
 button[aria-busy="true"]::after{content:"";display:inline-block;width:12px;height:12px;margin-left:6px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:busySpin .7s linear infinite;vertical-align:-2px}
 button[aria-busy="true"]{cursor:progress}
+/* ===== v25.6: 첫 화면 — 고객 문제 3개 입구 · 전/후 비교 이미지 ===== */
+.problem-box{min-width:0}
+.problem-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.problem-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--primary-border);background:var(--surface);color:var(--text);font-family:inherit;font-size:14px;font-weight:800;letter-spacing:-.02em;line-height:1.25;word-break:keep-all;text-align:center;cursor:pointer;box-shadow:var(--shadow-sm);transition:background .15s,border-color .15s,transform .05s;min-width:0}
+.problem-btn:hover{border-color:var(--primary);background:var(--primary-soft)}
+.problem-btn:active{transform:translateY(1px)}
+.problem-btn:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+.problem-btn .pb-ico{font-size:17px;line-height:1;flex:none}
+.ba-card{padding:14px 16px 16px;border-color:var(--primary-border);background:linear-gradient(180deg,var(--primary-soft) 0%,var(--surface) 46%)}
+.ba-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ba-head h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.ba-example{font-size:11.5px;font-weight:800;color:var(--primary-strong);background:var(--surface);border:1px solid var(--primary-border);border-radius:999px;padding:2px 9px}
+.ba-sub{font-size:12.5px;color:var(--hint-text);font-weight:700;word-break:keep-all}
+.ba-img{display:block;width:100%;max-width:1000px;height:auto;margin:0 auto;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
+@media (max-width:640px){
+  .problem-row{gap:6px}
+  .problem-btn{flex-direction:column;gap:1px;min-height:52px;padding:5px 4px;font-size:12px;line-height:1.2;border-radius:12px}
+  .problem-btn .pb-ico{font-size:17px}
+  .ba-card{padding:12px 12px 14px}
+  .ba-head{gap:6px;margin-bottom:6px}
+  .ba-head h3{font-size:14.5px}
+  .ba-sub{font-size:11.5px}
+  .ba-example{font-size:11px;padding:1px 8px}
+}
+.head-break{display:inline}
+@media (max-width:640px){.head-break{display:block}}
+html.large-ui .problem-btn{font-size:15.5px}
+html.large-ui .ba-head h3{font-size:18px}
+html.large-ui .ba-sub{font-size:14.5px}
 </style>
 </head>
 <body>
@@ -922,10 +951,24 @@ button[aria-busy="true"]{cursor:progress}
 
   <!-- 1) 업로드 전 화면 (v25.3: 파일 올리는 칸을 맨 위로 — 첫 화면 다이어트) -->
   <section id="uploadView" class="view" aria-labelledby="uploadTitle">
+    <!-- v25.6: 고객 문제 3개 입구 — 첫 화면 맨 위에서 탭 전환·샘플 체험으로 바로 연결 -->
+    <div class="problem-box" id="xlProblemEntries" role="group" aria-label="어떤 정리가 필요하세요? 고객별 바로 시작">
+      <div class="problem-row">
+        <button class="problem-btn" id="xlEntryText" type="button" data-entry="text" title="카톡 주문·명단 글을 붙여넣으면 엑셀 표로 바꿔요">
+          <span class="pb-ico" aria-hidden="true">💬</span><span class="pb-txt">카톡 주문→엑셀</span>
+        </button>
+        <button class="problem-btn" id="xlEntryDup" type="button" data-entry="dup" title="샘플로 중복 주소·전화를 찾아 지우는 화면을 바로 보여줘요">
+          <span class="pb-ico" aria-hidden="true">🧹</span><span class="pb-txt">중복 주소·전화 삭제</span>
+        </button>
+        <button class="problem-btn" id="xlEntryBiz" type="button" data-entry="biz" title="셀러 주문통합·마진 탭을 열어요 (학원·매장은 위 탭에서)">
+          <span class="pb-ico" aria-hidden="true">📦</span><span class="pb-txt">셀러·학원·매장 계산</span>
+        </button>
+      </div>
+    </div>
     <div class="card upload-card">
       <div class="upload-head">
-        <h2 id="uploadTitle">엑셀 중복 지우고, 여러 파일 하나로</h2>
-        <p>엑셀·CSV 파일, 합계·평균까지 자동으로. 설치·가입 없이</p>
+        <h2 id="uploadTitle">카톡 주문·중복 주소·셀러 정산, <span class="head-break">엑셀 한 번에 정리</span></h2>
+        <p>엑셀·CSV 정리·합계, <span class="head-break">셀러 마진·학원 청구·매장 발주·급여까지</span></p>
       </div>
       <div class="dropzone" id="xlDropzone" data-clarity-mask="true" tabindex="0" role="button" aria-label="엑셀 또는 CSV 파일을 끌어다 놓거나 눌러서 선택">
         <div class="dz-icon" aria-hidden="true">📊</div>
@@ -945,6 +988,15 @@ button[aria-busy="true"]{cursor:progress}
           <p class="dz-note">한글 CSV(EUC-KR)도 글자가 깨지지 않게 자동으로 읽어요. 첫 줄은 제목(열 이름)으로 씁니다.<br><b>📚 여러 파일을 한꺼번에</b> 올리면 제목이 같은 열끼리 맞춰 자동으로 합쳐요 (예: 1월.xlsx ~ 12월.xlsx).<br>샘플에는 <b>표기가 다른 같은 주소 · 제각각 전화번호 · 섞인 날짜</b>가 들어 있어요.</p>
         </div>
       </details>
+    </div>
+    <!-- v25.6: 전/후 비교 이미지 — 실제 샘플(XL_SAMPLE)을 실제 앱으로 돌린 결과 캡처(v25-6-before-after.png, 1000×498) -->
+    <div class="card ba-card" id="xlBeforeAfter">
+      <div class="ba-head">
+        <h3>이렇게 바뀝니다</h3>
+        <span class="ba-example" id="xlBeforeAfterExample">예시</span>
+        <span class="ba-sub" id="xlBeforeAfterNote">샘플 주문내역 그대로 · 빈 행 2개·중복 4건 지우고 공백 정리 → 14행에서 8행</span>
+      </div>
+      <img class="ba-img" id="xlBeforeAfterImg" src="v25-6-before-after.png" width="1000" height="498" loading="lazy" decoding="async" alt="엑셀싹 예시 전/후 비교: 샘플 주문내역 14행(빈 행·중복 행 노란색)이 정리 후 8행으로 바뀐 실제 앱 화면 (행 6건 삭제 · 합계 597,000원→351,000원 · 수정 셀 4칸)">
     </div>
     <!-- v25.3: 자주 쓰는 작업 바로가기 — 업로드 카드 아래로 이동 -->
     <div class="quick-box">
@@ -2432,6 +2484,45 @@ button[aria-busy="true"]{cursor:progress}
       try { dz.scrollIntoView({ behavior: 'auto', block: 'center' }); } catch (e) {}
       dz.classList.add('dragover');
       setTimeout(() => dz.classList.remove('dragover'), 1500);
+    }
+  }
+
+  // ===================== v25.6: 고객 문제 3개 입구 (첫 화면) =====================
+  function xlEntryAction(ev) {
+    const btn = ev && ev.currentTarget ? ev.currentTarget : null;
+    const kind = btn ? btn.getAttribute('data-entry') : '';
+    if (!kind) return;
+    trackEvent('entry_click', { entry: kind });
+    if (kind === 'text') {
+      // 💬 카톡 주문→엑셀: 글 → 엑셀 탭으로 전환하고 입력칸으로 안내
+      switchTab('text');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      const ta = $('textInput');
+      if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) { try { ta.focus(); } catch (e2) {} } }
+      toast('📝 글 → 엑셀 탭을 열었어요. 카톡 주문을 붙여넣어 보세요.');
+      return;
+    }
+    if (kind === 'dup') {
+      // 🧹 중복 주소·전화 삭제: 파일이 이미 있으면 중복 찾기 칸으로, 없으면 샘플로 바로 체험
+      switchTab('general');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      const wv = $('workView');
+      if (xl.headers.length > 0 && wv && !wv.hidden) {
+        xlScrollToWorkCard('xlDupCard');
+        toast('🔍 중복 찾기 칸으로 이동했어요. ‘중복 찾기’를 눌러 보세요.');
+        return;
+      }
+      pendingQuickSection = 'dup';
+      loadSampleExcel();
+      try { xlFindDups(); } catch (e) {}
+      return;
+    }
+    if (kind === 'biz') {
+      // 📦 셀러·학원·매장 계산: 셀러 탭으로 전환 (학원·매장은 위 탭에서 한 번 더)
+      switchTab('seller');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      toast('📦 셀러 주문통합·마진 탭을 열었어요. 학원·매장은 위 탭에서 고를 수 있어요.');
+      return;
     }
   }
 
@@ -6292,6 +6383,8 @@ button[aria-busy="true"]{cursor:progress}
     if ($('xlQuickMergeBtn')) $('xlQuickMergeBtn').addEventListener('click', () => xlQuickAction('merge'));
     if ($('xlQuickDupBtn')) $('xlQuickDupBtn').addEventListener('click', () => xlQuickAction('dup'));
     if ($('xlQuickSumBtn')) $('xlQuickSumBtn').addEventListener('click', () => xlQuickAction('sum'));
+    // v25.6: 고객 문제 3개 입구 (카톡 주문→엑셀 · 중복 주소·전화 삭제 · 셀러·학원·매장 계산)
+    ['xlEntryText', 'xlEntryDup', 'xlEntryBiz'].forEach((id) => { if ($(id)) $(id).addEventListener('click', xlEntryAction); });
 
     // 드래그 & 드롭 (화면 어디에나)
     let dragDepth = 0;

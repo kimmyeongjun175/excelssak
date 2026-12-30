@@ -53,8 +53,10 @@ def static_checks():
     view = src[i_card:i_upload_end]
     check("정적: 일반 첫 화면에 '엑셀표' 없음 · 'CSV' 사용 · 자물쇠 배지 #xlLockBadge 삭제",
           "엑셀표" not in view and "CSV" in view and "xlLockBadge" not in src, "")
-    check("정적: 첫 화면 제목 '엑셀 중복 지우고, 여러 파일 하나로'(v25.4) · 부제 '엑셀·CSV 파일, 합계·평균까지 자동으로. 설치·가입 없이' · 큰 [📂 파일 선택] · [✨ 파일 없이 샘플로 10초 체험]",
-          "엑셀 중복 지우고, 여러 파일 하나로" in view and "엑셀·CSV 파일, 합계·평균까지 자동으로. 설치·가입 없이" in view
+    # v25.6: 첫 화면 제목·부제가 기능 범위를 보이게 교체됨(제목 검사만 v25.6 문구로 갱신 · 버튼 검사는 그대로)
+    check("정적: 첫 화면 제목 '카톡 주문·중복 주소·셀러 정산, 엑셀 한 번에 정리'(v25.6) · 부제 '엑셀·CSV 정리·합계, 셀러 마진·학원 청구·매장 발주·급여까지' · 큰 [📂 파일 선택] · [✨ 파일 없이 샘플로 10초 체험]",
+          "카톡 주문·중복 주소·셀러 정산," in view and "엑셀 한 번에 정리" in view
+          and "엑셀·CSV 정리·합계," in view and "셀러 마진·학원 청구·매장 발주·급여까지" in view
           and '>📂 파일 선택</button>' in view and "✨ 파일 없이 샘플로 10초 체험" in view, "")
     check("정적: 단계 바 #xlSteps 초기 hidden · showUploadView에서 숨김 · showWorkView에서 표시",
           re.search(r'<ol class="steps" id="xlSteps"[^>]*hidden>', src) is not None
@@ -74,8 +76,8 @@ def static_checks():
           '"1011bhy1skk"' in src and src.count("G-91T2HVEFFX") >= 3 and 'rel="canonical" href="https://kimmyeongjun175.github.io/excelssak/"' in src
           and '"@type": "FAQPage"' in src and '"@type": "WebApplication"' in src
           and "all rights reserved" in lic.lower() and len(re.findall(r"run:\s*python\s+test_\w+\.py", yml)) == 16, "")
-    check("문서 — README v25.4 이력·현재 배지(version-v25.4 또는 version-v25.5) · CHANGELOG '## v25.4'가 v25.3보다 최신",
-          "v25.4" in readme and ("version-v25.4" in readme or "version-v25.5" in readme) and "QA-16%20suites" in readme
+    check("문서 — README v25.4 이력·현재 배지(version-v25.4·v25.5·v25.6 중 하나) · CHANGELOG '## v25.4'가 v25.3보다 최신",
+          "v25.4" in readme and any(v in readme for v in ("version-v25.4", "version-v25.5", "version-v25.6")) and "QA-16%20suites" in readme
           and "## v25.4" in changelog and changelog.index("## v25.4") < changelog.index("## v25.3"), "")
 
 

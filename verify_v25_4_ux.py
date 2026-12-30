@@ -51,10 +51,11 @@ def static_checks():
     i_upload_end = src.index("</section>", i_card)
     view = src[i_card:i_upload_end]
 
-    check("정적 ① — 이득형 제목 '엑셀 중복 지우고, 여러 파일 하나로' · 부제 '엑셀·CSV 파일, 합계·평균까지 자동으로. 설치·가입 없이' (구 제목 '엑셀 · CSV 파일 올리기' 제거)",
-          '<h2 id="uploadTitle">엑셀 중복 지우고, 여러 파일 하나로</h2>' in view
-          and '<p>엑셀·CSV 파일, 합계·평균까지 자동으로. 설치·가입 없이</p>' in view
-          and "엑셀 · CSV 파일 올리기" not in src, "")
+    # v25.6: 첫 화면 제목·부제가 기능 범위를 보이게 교체됨(제목·부제 문구 검사만 v25.6으로 갱신 · 나머지 검사 그대로)
+    check("정적 ① — 기능 범위 제목 '카톡 주문·중복 주소·셀러 정산, 엑셀 한 번에 정리' · 부제 '엑셀·CSV 정리·합계, 셀러 마진·학원 청구·매장 발주·급여까지' (구 제목 '엑셀 · CSV 파일 올리기'·좁은 제목 '엑셀 중복 지우고…' 제거)",
+          '<h2 id="uploadTitle">카톡 주문·중복 주소·셀러 정산, <span class="head-break">엑셀 한 번에 정리</span></h2>' in view
+          and '<p>엑셀·CSV 정리·합계, <span class="head-break">셀러 마진·학원 청구·매장 발주·급여까지</span></p>' in view
+          and "엑셀 · CSV 파일 올리기" not in src and "엑셀 중복 지우고, 여러 파일 하나로" not in src, "")
     check("정적 ② — [📂 파일 선택] 바로 아래 [✨ 파일 없이 샘플로 10초 체험] · 모바일 같은 너비(280px)·뚜렷한 테두리 버튼 · '또는 파일을 여기로 끌어다 놓으세요' 모바일 숨김",
           '>📂 파일 선택</button>' in view and '>✨ 파일 없이 샘플로 10초 체험</button>' in view
           and view.index('id="xlFileBtn"') < view.index('id="xlSampleBtn"')
@@ -87,8 +88,8 @@ def static_checks():
           and 'rel="canonical" href="https://kimmyeongjun175.github.io/excelssak/"' in src
           and '"@type": "FAQPage"' in src and '"@type": "WebApplication"' in src
           and "all rights reserved" in lic.lower() and len(re.findall(r"run:\s*python\s+test_\w+\.py", yml)) == 16, "")
-    check("문서 — README v25.4 이력·현재 배지(version-v25.4 또는 version-v25.5 · QA-16%20suites) · CHANGELOG '## v25.4'가 v25.3보다 최신",
-          "v25.4" in readme and ("version-v25.4" in readme or "version-v25.5" in readme) and "QA-16%20suites" in readme
+    check("문서 — README v25.4 이력·현재 배지(version-v25.4·v25.5·v25.6 중 하나 · QA-16%20suites) · CHANGELOG '## v25.4'가 v25.3보다 최신",
+          "v25.4" in readme and any(v in readme for v in ("version-v25.4", "version-v25.5", "version-v25.6")) and "QA-16%20suites" in readme
           and "verify_v25_4_ux.py" in readme and "v25-4-after-firstview-pc.png" in readme
           and "## v25.4" in changelog and changelog.index("## v25.4") < changelog.index("## v25.3"), "")
 
@@ -155,7 +156,7 @@ def browser_checks():
             pc = pg.evaluate(MEASURE_JS)
             pg.screenshot(path=str(BASE / "v25-4-after-firstview-pc.png"))
             check("PC 1440×900 — 이득형 제목·부제 정확 · 업로드 카드 y<260 · [📂 파일 선택]·[✨ 파일 없이 샘플로 10초 체험] 모두 첫 화면 안",
-                  pc["titleText"] == "엑셀 중복 지우고, 여러 파일 하나로" and pc["subText"] == "엑셀·CSV 파일, 합계·평균까지 자동으로. 설치·가입 없이"
+                  pc["titleText"] == "카톡 주문·중복 주소·셀러 정산, 엑셀 한 번에 정리" and pc["subText"] == "엑셀·CSV 정리·합계, 셀러 마진·학원 청구·매장 발주·급여까지"
                   and pc["card"]["y"] < 260 and pc["fileBtn"]["bottom"] <= 900 and pc["sampleBtn"]["vis"] and pc["sampleBtn"]["bottom"] <= 900,
                   (pc["titleText"], pc["card"]["y"], pc["sampleBtn"]))
             check("PC — 안심 배지: '🔒 내 파일은 밖으로 나가지 않아요 · 무료 · 가입 없음' + '서버로 전송되지 않고…' 한 줄 · keep-all · 배지 안에 들어옴",
@@ -189,8 +190,8 @@ def browser_checks():
             mp.wait_for_timeout(450)
             mob = mp.evaluate(MEASURE_JS)
             mp.screenshot(path=str(BASE / "v25-4-after-firstview-mobile.png"))
-            check("모바일 390×844 — 제목 한 줄·부제 한 줄(keep-all) · 업로드 카드 y<300 · 파일 버튼·샘플 버튼 모두 844px 안",
-                  mob["titleText"] == "엑셀 중복 지우고, 여러 파일 하나로" and mob["title"]["h"] <= 34 and mob["title"]["right"] <= 390
+            check("모바일 390×844 — 제목 두 줄(keep-all, v25.6 기능 범위 제목) · 업로드 카드 y<300 · 파일 버튼·샘플 버튼 모두 844px 안",
+                  mob["titleText"] == "카톡 주문·중복 주소·셀러 정산, 엑셀 한 번에 정리" and mob["title"]["h"] <= 60 and mob["title"]["right"] <= 390
                   and mob["card"]["y"] < 300 and mob["fileBtn"]["bottom"] <= 844 and mob["sampleBtn"]["bottom"] <= 844,
                   (mob["title"], mob["sub"], mob["card"]["y"], mob["sampleBtn"]))
             check("모바일 — '또는 파일을 여기로 끌어다 놓으세요' 숨김 · 샘플 버튼이 파일 버튼과 같은 너비(±2px)·바로 아래(간격 ≤14px)·높이 ≥48",

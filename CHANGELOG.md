@@ -3,6 +3,32 @@
 > 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/) 스타일 · 버전은 최신이 위.
 > 라이선스: **All Rights Reserved** — 무단 복제·수정·재배포·상업적 이용 금지 ([`LICENSE`](LICENSE) · [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
+## v25.6 — 첫 화면 개편: 기능 범위 제목 · 고객 문제 3개 입구 · 전/후 비교 이미지 (2026-12-30)
+
+### Changed (첫 화면)
+- **제목이 기능 범위를 보이게** — `엑셀 중복 지우고, 여러 파일 하나로` → **`카톡 주문·중복 주소·셀러 정산, 엑셀 한 번에 정리`** · 부제 `엑셀·CSV 정리·합계, 셀러 마진·학원 청구·매장 발주·급여까지`. 모바일(≤640px)은 `.head-break`로 `카톡 주문·중복 주소·셀러 정산,` / `엑셀 한 번에 정리` 두 줄로 깔끔하게 나누고 PC는 한 줄.
+- **고객 문제 3개 입구** (`#xlProblemEntries` · `.problem-btn`) — 첫 화면 맨 위(업로드 카드 바로 위) 3칸 칩 한 줄:
+  - 💬 `카톡 주문→엑셀` → 📝 글 → 엑셀 탭으로 전환하고 입력칸(`#textInput`)으로 포커스.
+  - 🧹 `중복 주소·전화 삭제` → 파일이 없으면 샘플(`XL_SAMPLE`)을 불러와 **중복 찾기까지 바로 실행**(중복 4건 · 노란색 7행)하고 중복 찾기 칸으로 이동. 이미 파일이 있으면 그 칸으로 이동만.
+  - 📦 `셀러·학원·매장 계산` → 📦 셀러 주문통합·마진 탭으로 전환(학원·매장은 위 탭 안내 토스트).
+  - 모바일 390px: 3칸 한 줄(아이콘 위·글자 아래) · 칩 최소 높이 52px · 가로 스크롤 0.
+  - GA4 `entry_click` 커스텀 이벤트(`entry: text|dup|biz`).
+- **전/후 비교 이미지 1장** (`#xlBeforeAfter`) — 업로드 카드 아래·자주 쓰는 정리 위에 `이렇게 바뀝니다 [예시]` 카드 추가.
+  - `v25-6-before-after.png` (1000×498 · 46,541 B · PNG 128색 · 200KB 이하) — **실제 샘플(`XL_SAMPLE`)을 실제 앱에서 그대로 돌려 캡처**: 샘플 불러오기 → 중복 찾기(노란색) → 중복 행 삭제 → 빈 행 삭제 → 앞뒤 공백 제거 후 미리보기 표(`#xlPreviewWrap`)와 저장 전 확인창 머리글(`#xlDiffHeadline`)을 스크린샷해 합성. 가짜 데이터 0.
+  - 실제 결과: **14행 → 8행** · 행 6건 삭제 · 합계 597,000원 → 351,000원 · 수정 셀 4칸 (중복 행 4건 · 빈 행 2개 · 앞뒤 공백 4칸).
+  - `<img id="xlBeforeAfterImg" width="1000" height="498" loading="lazy" decoding="async" alt="…">` · 카드에 `예시` 표기.
+- **첫 화면 순서**: 고객 문제 3개 입구 → 업로드 카드(제목·파일 선택·샘플 체험) → 전/후 비교 이미지 → 자주 쓰는 정리 3버튼 → 지원 기능 12가지(접힘) → FAQ·푸터 프라이버시. 상단 보안 배지(`🔒 내 파일은 밖으로 나가지 않아요 · 무료 · 가입 없음`)와 탭 5개는 그대로.
+- **넣지 않은 것**: 후기(쓸 사람이 없음) · 만든 사람 소개(개인정보 노출 위험) · 별도 도메인(비용).
+
+### Tests & Docs
+- `verify_v25_6_firstview.py`(신규) — 헤드라인 교체 · 문제 3개 입구 존재/동작 · 전/후 이미지(파일 존재·≤200KB·alt·width/height·lazy) · 모바일 `[📂 파일 선택]`·`[✨ 샘플 체험]` 첫 화면 위치·문서 높이 회귀 방지 · Strict 마스킹 유지 · 후기·개인정보 0건.
+- `v25-6-after-pc.png` / `v25-6-after-mobile.png`(라이브 스크린샷) · `capture_v25_6_live.py`.
+- `verify_v25_3_firstview.py`·`verify_v25_4_ux.py`는 제목·부제 문구 검사만 v25.6으로 갱신(기능 검사 무변경), `verify_v25_5_screenrec_fixes.py`는 README 배지 검사만 v25.6 허용.
+- **기존 16 suites + `check_seo_v12.py` + `verify_clarity_v25_1.py` + `verify_v25_2_loading.py` + `verify_v25_3_firstview.py` + `verify_v25_4_ux.py` + `verify_v25_5_screenrec_fixes.py` + `verify_v25_6_firstview.py` 전부 PASS**.
+
+### Unchanged
+- Clarity `1011bhy1skk`(Strict · `data-clarity-mask="true"` 46곳 유지) · GA4 `G-91T2HVEFFX` · canonical/JSON-LD/FAQ · `LICENSE = All Rights Reserved` · qa.yml 16 suites 무변경.
+
 ## v25.5 — 화면 녹화 분석(제미나이 Plus) 수정: 전화번호 평균 오염 차단 · 저장 전 확인창 정합성 · 쉬운 UX (2026-12-30)
 
 ### Fixed (🔴 치명)

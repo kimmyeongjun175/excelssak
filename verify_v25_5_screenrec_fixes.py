@@ -118,8 +118,8 @@ def static_checks():
           and '"@type": "FAQPage"' in src and '"@type": "WebApplication"' in src
           and "all rights reserved" in lic.lower() and "MIT" not in lic.replace("LIMITED", "")
           and len(re.findall(r"run:\s*python\s+test_\w+\.py", yml)) == 16, "")
-    check("문서 — README v25.5 반영(version-v25.5 · verify_v25_5_screenrec_fixes.py · v25-5-after) · CHANGELOG '## v25.5' 최신 + v25.4 이력 유지",
-          "v25.5" in readme and "version-v25.5" in readme and "verify_v25_5_screenrec_fixes.py" in readme
+    check("문서 — README v25.5 반영(version-v25.5 또는 이후 version-v25.6 · verify_v25_5_screenrec_fixes.py · v25-5-after) · CHANGELOG '## v25.5' + v25.4 이력 유지",
+          "v25.5" in readme and ("version-v25.5" in readme or "version-v25.6" in readme) and "verify_v25_5_screenrec_fixes.py" in readme
           and "v25-5-after" in readme
           and "## v25.5" in changelog and "## v25.4" in changelog
           and changelog.index("## v25.5") < changelog.index("## v25.4") < changelog.index("## v25.3"), "")
