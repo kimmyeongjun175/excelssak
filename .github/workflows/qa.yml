@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   qa:
-    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화 + v18 킬러 기능 + v19 성장 패키지 + v19 사악한 함정 10 + v20 사장님 TOP5·함정20 + v21 수식보존·요약행차단·함정30 + v22 음수한글·피벗차단·가로수식·공유카드 + v23 합동극악감사 B1~B9 최종본 + v24 클로드 TOP5 N1~N7·함정51~60)
+    name: 엑셀싹 QA (함정 40 + 극악 15 + 글→엑셀 20 + v14 + v15 extreme + v16 사용자 버그 + v17 4060 간편화 + v18 킬러 기능 + v19 성장 패키지 + v19 사악한 함정 10 + v20 사장님 TOP5·함정20 + v21 수식보존·요약행차단·함정30 + v22 음수한글·피벗차단·가로수식·공유카드 + v23 합동극악감사 B1~B9 최종본 + v24 클로드 TOP5 N1~N7·함정51~60 + v25 리텐션 TOP3·실전 5파일 1원 대조)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -74,3 +74,6 @@ jobs:
 
       - name: v24 Claude Pack — 클로드 v23 심사 TOP 5 (N1~N7 · 함정 #51~#60) 원본 요약 행 보호 + 병합·빈칸 보호 + CSV 숫자 왕복 + 한글 큰 금액 파서 + 평균 수식 일치 + 위장 .csv 차단
         run: python test_v24_claude_pack.py
+
+      - name: v25 Retention Pack — 리텐션 TOP 3 (병합 포함 원클릭 레시피 + JSON 백업/불러오기 · 저장 전 전후 확인 diff 영수증/모달 · 첫 화면 큰 버튼 3개) + 실전 지저분한 파일 5종 원본 합계 1원 대조 + 모바일 390px
+        run: python test_v25_retention_pack.py
