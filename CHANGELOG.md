@@ -3,6 +3,17 @@
 > 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/) 스타일 · 버전은 최신이 위.
 > 라이선스: **All Rights Reserved** — 무단 복제·수정·재배포·상업적 이용 금지 ([`LICENSE`](LICENSE) · [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
+## v25.2 — 로딩 중 오버레이 · 단계별 문구 추가 (2026-12-30)
+
+### Added
+- **공통 로딩 오버레이 `#xlBusyOverlay`** — 화면 중앙 카드 + 회전 스피너 + **현재 단계 문구** + 보조 문구(`잠깐만 기다려 주세요 — 브라우저 안에서 처리 중이라 화면이 멈춘 게 아니에요`). `role="status"` · `aria-live="polite"` · `data-clarity-mask="true"`(Clarity 수집 대상 아님) · 다크 모드·글씨 크게 모드 대응 · 모바일 390px 오버플로 0.
+- **`withLoading(msg, fn, btn)` 헬퍼** — 동기식 XLSX 파싱·내보내기가 메인 스레드를 잡기 전에 `requestAnimationFrame → setTimeout(30)`으로 로딩 화면을 먼저 실제로 그린 뒤 작업 실행. **`try/finally`로 예외가 나도 오버레이·버튼 잠금을 무조건 원복**(영구 먹통 방지). 너무 빨리 끝나도 “작동됐구나”를 알 수 있게 최소 노출 `BUSY_MIN_MS = 220ms`. 실행 중에는 같은 작업 중복 실행 무시 + 클릭한 버튼 `disabled`(실행 취소·레시피·중복 삭제처럼 스스로 disabled 상태를 관리하는 버튼 제외).
+- **단계별 문구 전수 연결** — ① 파일 업로드·드롭·다중 추가: `파일 읽는 중… (파일명 / n개 중 m번째)` ② 파일 합치기·병합: `여러 파일 합치는 중…` ③ 중복 찾기·삭제·공백 정리·빈 행·정렬·찾아 바꾸기·빈칸 채우기·형식 통일·원클릭 레시피: `표 정리하는 중…` ④ 합계·평균·비중·가로 계산·세로 합계·피벗·두 파일 비교: `계산하는 중…` ⑤ 엑셀(.xlsx)·CSV·TSV 저장: `엑셀 파일 만드는 중…` · `CSV 파일 만드는 중…` · `복사하는 중…` ⑥ 글 → 엑셀 탭(.txt 업로드 · 긴 글 변환 `글 → 엑셀 변환하는 중…`) · 셀러 정산 · 학원 청구·미납 · 매장 발주·급여 파일 처리와 다운로드 · 리포트 카드(이미지·인쇄).
+- **`verify_v25_2_loading.py`**(독립 검증 · qa.yml 16 suites 는 변경하지 않음) — 오버레이 실제 표시(`display:flex`·문구·스피너 회전)·완료 후 정상 숨김, 깨진 파일·예외 시 `finally` 닫힘, 업로드·병합·정리·계산·다운로드·각 탭 문구, 모바일 390×844 카드 오버플로 0 · `preview-v25-2-loading.png`.
+
+### Unchanged
+- Microsoft Clarity `1011bhy1skk`(Strict 마스킹) · GA4 `G-91T2HVEFFX` · SEO 메타·JSON-LD · `LICENSE = All Rights Reserved` · qa.yml 16 suites(기존 스위트 변경 0).
+
 ## v25.1 — Microsoft Clarity 익명 화면 분석 연동 (2026-12-30)
 
 ### Added

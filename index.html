@@ -743,6 +743,17 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
   .txt-dropzone{padding:12px}
   .txt-dropzone .btn{width:100%}
 }
+/* v25.2: 공통 로딩 오버레이 — 파일 읽기·정리·계산·저장 단계 안내 */
+.busy-overlay{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,20,18,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.busy-overlay[hidden]{display:none}
+.busy-card{width:100%;max-width:420px;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:20px;box-shadow:var(--shadow);padding:26px 22px;text-align:center}
+.busy-spinner{width:48px;height:48px;margin:0 auto 14px;border:5px solid var(--primary-soft);border-top-color:var(--primary);border-radius:50%;animation:busySpin .8s linear infinite}
+@keyframes busySpin{to{transform:rotate(360deg)}}
+.busy-title{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text);line-height:1.4;overflow-wrap:anywhere}
+.busy-sub{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted);font-weight:600}
+html.large-ui .busy-title{font-size:21px}
+html.large-ui .busy-sub{font-size:15px}
+@media (prefers-reduced-motion: reduce){.busy-spinner{animation-duration:1.8s}}
 </style>
 </head>
 <body>
@@ -1764,6 +1775,14 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
   </div>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!-- v25.2: 공통 로딩 오버레이 — 모든 파일 읽기·정리·계산·저장 단계에서 표시 (화면 중앙 카드 + 스피너 + 단계 문구) -->
+<div id="xlBusyOverlay" class="busy-overlay" role="status" aria-live="polite" aria-atomic="true" data-clarity-mask="true" hidden>
+  <div class="busy-card">
+    <div class="busy-spinner" aria-hidden="true"></div>
+    <p class="busy-title" id="xlBusyTitle">처리 중…</p>
+    <p class="busy-sub" id="xlBusySub">잠깐만 기다려 주세요 — 브라우저 안에서 처리 중이라 화면이 멈춘 게 아니에요</p>
+  </div>
+</div>
 <input type="file" id="settingsImportInput" data-clarity-mask="true" accept=".json,application/json" hidden>
 <div id="printArea" aria-hidden="true"></div>
 <noscript><div style="padding:20px;text-align:center">이 도구를 사용하려면 JavaScript를 켜 주세요.</div></noscript>
@@ -2114,6 +2133,69 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     el.className = 'toast toast-show' + (type === 'error' ? ' toast-error' : '');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.classList.remove('toast-show'); }, type === 'error' ? 5000 : 3000);
+  }
+
+  // ===================== v25.2: 공통 로딩 오버레이 + withLoading =====================
+  // 동기식 XLSX 파싱/내보내기는 메인 스레드를 잡아 화면이 멈춘 것처럼 보입니다.
+  // → 무거운 작업 직전에 오버레이를 실제로 먼저 그린 뒤(requestAnimationFrame + 30ms) 실행하고,
+  //    예외가 나더라도 finally에서 오버레이를 무조건 닫습니다(영구 먹통 방지).
+  const BUSY_MIN_MS = 220; // 너무 빨리 끝나도 "작동됐구나"를 알 수 있게 최소 노출(180~250ms)
+  const BUSY_APP_MANAGED_DISABLED = ['xlUndoTopBtn', 'recipeRunBtn', 'recipeDelBtn', 'dupDelBtn'];
+  let busyActive = 0; // 실제로 작업이 실행 중인 동안에만 1 — 그 사이 중복 클릭·중복 실행을 무시한다
+  let busyGen = 0; // 오버레이 세대 — 새 작업이 시작되면 이전 작업의 지연 숨김을 무시한다
+  let busyShownAt = 0;
+  function busyNextPaint() {
+    // 브라우저가 로딩 화면을 페인트할 기회를 먼저 준다 (동기 작업이 메인 스레드를 잡기 전에)
+    return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 30)));
+  }
+  function busyUpdate(msg) {
+    const ov = $('xlBusyOverlay');
+    const title = $('xlBusyTitle');
+    if (ov && !ov.hidden && title && msg) title.textContent = msg;
+  }
+  function busyShow(msg) {
+    const ov = $('xlBusyOverlay');
+    const title = $('xlBusyTitle');
+    if (title) title.textContent = msg || '처리 중…';
+    if (ov) ov.hidden = false;
+    busyShownAt = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  }
+  function busyHide() {
+    const ov = $('xlBusyOverlay');
+    if (ov) ov.hidden = true;
+  }
+  async function withLoading(msg, fn, btn) {
+    if (busyActive > 0) return undefined; // 같은 작업이 이미 실행 중이면 중복 실행 무시(더블클릭 방지)
+    busyActive = 1;
+    const myGen = ++busyGen;
+    let lockBtn = btn && btn.nodeType === 1 ? btn : null;
+    // 스스로 disabled 상태를 관리하는 버튼(실행 취소·레시피·중복 삭제)은 건드리지 않음 — 오버레이가 클릭을 막아 줌
+    if (lockBtn && (BUSY_APP_MANAGED_DISABLED.indexOf(lockBtn.id) !== -1 || lockBtn.classList.contains('js-undo'))) lockBtn = null;
+    let wasDisabled = null;
+    if (lockBtn) {
+      wasDisabled = lockBtn.disabled;
+      lockBtn.disabled = true;
+      lockBtn.setAttribute('aria-busy', 'true');
+    }
+    busyShow(msg);
+    let result;
+    try {
+      await busyNextPaint(); // 로딩 화면이 먼저 그려짐 시간을 준다
+      result = await fn();
+      return result;
+    } finally {
+      if (lockBtn) {
+        lockBtn.disabled = wasDisabled === true;
+        lockBtn.removeAttribute('aria-busy');
+      }
+      // 실행은 끝났으니 새 작업은 바로 받을 수 있게 하고(그러면 새 작업이 오버레이를 이어서 표시),
+      // 최소 노출 시간만큼은 로딩 화면을 유지한 뒤 이 세대가 아직 최신일 때만 닫는다.
+      busyActive = 0;
+      const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      const waitMs = BUSY_MIN_MS - (now - busyShownAt);
+      if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
+      if (busyGen === myGen) busyHide();
+    }
   }
 
   // ===================== v19: GA4 커스텀 이벤트 (파일 내용·파일명 절대 미전송) =====================
@@ -5574,6 +5656,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       }
     }
     let fakeXls = false;
+    busyUpdate('파일 읽는 중… (' + name + ')');
     try {
       const buf = await file.arrayBuffer();
       fakeXls = ext !== 'csv' && looksLikeHtmlTable(buf); // v22 TOP 4 (#38): 확장자만 .xls인 HTML 표
@@ -5762,7 +5845,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     if (!ensureXlsx()) return;
     try {
       const parts = [];
-      for (const f of supported) {
+      for (let fi = 0; fi < supported.length; fi++) {
+        const f = supported[fi];
+        busyUpdate('파일 읽는 중… (' + (f.name || '파일') + ' · ' + (fi + 1) + '/' + supported.length + ')');
         try {
           const t = await readTableFile(f);
           if (!t.headers.length) { toast('‘' + f.name + '’ 파일에서 표를 찾지 못해 건너뛰었습니다.', 'error'); continue; }
@@ -5792,6 +5877,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         return;
       }
       const addOrig = !$('xlMergeOrigChk') || $('xlMergeOrigChk').checked;
+      busyUpdate('여러 파일 합치는 중… (' + parts.length + '개 파일)');
       const res = applyMergedParts(parts, { addOrigCol: addOrig });
       xl._is1904 = false;
       // v20: 병합 파일마다 발견한 데이터 안내(병합 셀·숨긴 행/열·수식 결과 없음)를 모아 표시
@@ -5919,7 +6005,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     $('xlFileInput').addEventListener('change', (e) => {
       const files = e.target.files ? Array.from(e.target.files) : [];
       e.target.value = '';
-      if (files.length) handleExcelFiles(files);
+      if (files.length) withLoading('파일 읽는 중…', () => handleExcelFiles(files));
     });
     $('xlSampleBtn').addEventListener('click', loadSampleExcel);
     // v25 TOP 3: 첫 화면 큰 버튼 3개 (파일 합치기 · 중복 지우기 · 합계·평균 내기)
@@ -5962,20 +6048,22 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       const dropList = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
       // v15: '글 → 엑셀' 탭에 .xlsx/.csv를 떨어뜨리면 다른 탭 로직으로 넘기지 않고 안내만 띄운다
       if (f && textPanelActive()) {
-        if (TEXT_FILE_EXT_RE.test(String(f.name || ''))) handleTextFile(f);
+        if (TEXT_FILE_EXT_RE.test(String(f.name || ''))) withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => handleTextFile(f));
         else toast('이 탭에서는 .txt 파일만 올릴 수 있어요. 엑셀 파일은 [엑셀 정리] 탭에서 올려 주세요.', 'error');
         return;
       }
       // v19: 여러 파일 드래그&드롭 → 자동 병합
-      if (dropList.length) handleExcelFiles(dropList);
+      if (dropList.length) withLoading('파일 읽는 중…', () => handleExcelFiles(dropList));
     });
 
     // 파일바
     $('xlSheetSel').addEventListener('change', (e) => {
       const name = e.target.value;
       if (xl.book && name && name !== xl.sheetName) {
-        loadSheet(name);
-        toast('‘' + name + '’ 시트로 전환했습니다.');
+        withLoading('파일 읽는 중… (' + name + ' 시트)', () => {
+          loadSheet(name);
+          toast('‘' + name + '’ 시트로 전환했습니다.');
+        });
       }
     });
     $('xlResetBtn').addEventListener('click', resetToUpload);
@@ -5994,14 +6082,14 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       const el = $(id);
       if (el) el.addEventListener('change', renderRowCalcNote);
     });
-    $('rowCalcApplyBtn').addEventListener('click', rowCalcApply);
+    $('rowCalcApplyBtn').addEventListener('click', (e) => withLoading('계산하는 중… (가로 합계·평균)', rowCalcApply, e.currentTarget));
     // v20: 열 계산기(단가×수량·비중%·할인율) + 세로 합계·평균 행
     ['colCalcModeSel', 'colCalcASel', 'colCalcOpSel', 'colCalcBSel', 'pctShareSel', 'pctAmtSel', 'pctRateSel'].forEach((id) => {
       const el = $(id);
       if (el) el.addEventListener('change', () => { updateColCalcUI(); renderColCalcNote(); });
     });
-    if ($('colCalcApplyBtn')) $('colCalcApplyBtn').addEventListener('click', colCalcRun);
-    if ($('colTotalsBtn')) $('colTotalsBtn').addEventListener('click', colTotalsInsert);
+    if ($('colCalcApplyBtn')) $('colCalcApplyBtn').addEventListener('click', (e) => withLoading('계산하는 중…', colCalcRun, e.currentTarget));
+    if ($('colTotalsBtn')) $('colTotalsBtn').addEventListener('click', (e) => withLoading('계산하는 중… (세로 합계·평균)', colTotalsInsert, e.currentTarget));
     // v16: 엑셀 정리 화면에서 Ctrl+Z(맥 Cmd+Z)로도 실행 취소 — 글 입력칸에 타이핑 중이 아닐 때만
     document.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
@@ -6034,34 +6122,34 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       renderDupResult();
       renderXlPreview();
     });
-    $('dupFindBtn').addEventListener('click', xlFindDups);
-    $('dupDelBtn').addEventListener('click', xlDeleteDups);
+    $('dupFindBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (중복 찾기)', xlFindDups, e.currentTarget));
+    $('dupDelBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (중복 삭제)', xlDeleteDups, e.currentTarget));
 
     // 정리·편집
-    $('xlTrimBtn').addEventListener('click', xlTrim);
-    $('xlBlankRowsBtn').addEventListener('click', xlRemoveBlankRows);
-    $('sortAscBtn').addEventListener('click', () => xlSort(1));
-    $('sortDescBtn').addEventListener('click', () => xlSort(-1));
-    $('xlReplaceBtn').addEventListener('click', xlReplace);
-    $('xlFindInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') xlReplace(); });
-    $('xlReplaceInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') xlReplace(); });
+    $('xlTrimBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (공백 정리)', xlTrim, e.currentTarget));
+    $('xlBlankRowsBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (빈 행 삭제)', xlRemoveBlankRows, e.currentTarget));
+    $('sortAscBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (오름차순 정렬)', () => xlSort(1), e.currentTarget));
+    $('sortDescBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (내림차순 정렬)', () => xlSort(-1), e.currentTarget));
+    $('xlReplaceBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (찾아 바꾸기)', xlReplace, e.currentTarget));
+    $('xlFindInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') withLoading('표 정리하는 중… (찾아 바꾸기)', xlReplace, $('xlReplaceBtn')); });
+    $('xlReplaceInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') withLoading('표 정리하는 중… (찾아 바꾸기)', xlReplace, $('xlReplaceBtn')); });
     $('fillModeSel').addEventListener('change', () => {
       $('fillCustomInput').hidden = $('fillModeSel').value !== 'custom';
     });
-    $('fillBtn').addEventListener('click', xlFillBlanks);
+    $('fillBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (빈칸 채우기)', xlFillBlanks, e.currentTarget));
 
     // 다운로드
-    $('xlDlXlsxBtn').addEventListener('click', xlDownloadXlsx);
-    $('xlDlCsvBtn').addEventListener('click', xlDownloadCsv);
-    $('xlCopyTsvBtn').addEventListener('click', xlCopyTsv);
+    $('xlDlXlsxBtn').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중…', xlDownloadXlsx, e.currentTarget));
+    $('xlDlCsvBtn').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중…', xlDownloadCsv, e.currentTarget));
+    $('xlCopyTsvBtn').addEventListener('click', (e) => withLoading('복사하는 중… (엑셀에 붙여넣기)', xlCopyTsv, e.currentTarget));
     // v22 TOP 4·5: Mac(1904) 원클릭 날짜 보정 · 정리 결과 요약 공유 복사
-    if ($('xlFix1904Btn')) $('xlFix1904Btn').addEventListener('click', xlFix1904Dates);
-    if ($('xlShareSummaryBtn')) $('xlShareSummaryBtn').addEventListener('click', xlCopyShareSummary);
+    if ($('xlFix1904Btn')) $('xlFix1904Btn').addEventListener('click', (e) => withLoading('표 정리하는 중… (날짜 보정)', xlFix1904Dates, e.currentTarget));
+    if ($('xlShareSummaryBtn')) $('xlShareSummaryBtn').addEventListener('click', (e) => withLoading('복사하는 중… (결과 요약)', xlCopyShareSummary, e.currentTarget));
     // v25 TOP 2: 저장 전 전후 확인창(모달) · 확인창 옵션 체크박스
     if ($('xlDiffConfirmChk')) $('xlDiffConfirmChk').addEventListener('change', () => xlSetDiffConfirm($('xlDiffConfirmChk').checked));
     if ($('xlDiffPreviewBtn')) $('xlDiffPreviewBtn').addEventListener('click', () => { if (!xl.headers.length) { toast('먼저 파일을 불러와 주세요.', 'error'); return; } xlOpenDiffModal('xlsx'); });
-    if ($('xlDiffSaveXlsx')) $('xlDiffSaveXlsx').addEventListener('click', () => xlDiffModalSave('xlsx'));
-    if ($('xlDiffSaveCsv')) $('xlDiffSaveCsv').addEventListener('click', () => xlDiffModalSave('csv'));
+    if ($('xlDiffSaveXlsx')) $('xlDiffSaveXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중…', () => xlDiffModalSave('xlsx'), e.currentTarget));
+    if ($('xlDiffSaveCsv')) $('xlDiffSaveCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중…', () => xlDiffModalSave('csv'), e.currentTarget));
     if ($('xlDiffClose')) $('xlDiffClose').addEventListener('click', xlCloseDiffModal);
     if ($('xlDiffCancel')) $('xlDiffCancel').addEventListener('click', xlCloseDiffModal);
     if ($('xlDiffModal')) $('xlDiffModal').addEventListener('click', (e) => { if (e.target === $('xlDiffModal')) xlCloseDiffModal(); });
@@ -6077,7 +6165,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       if (mc) mc.checked = rec ? !!rec.merge : false; // v25: 선택한 레시피의 병합 포함 상태 표시
       renderRecipeBar();
     });
-    $('recipeRunBtn').addEventListener('click', recipeRun);
+    $('recipeRunBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (레시피 실행)', recipeRun, e.currentTarget));
     $('recipeSaveBtn').addEventListener('click', recipeSave);
     $('recipeDelBtn').addEventListener('click', recipeDelete);
     $('recipeNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); recipeSave(); } });
@@ -6087,7 +6175,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     if ($('recipeImportInput')) $('recipeImportInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) recipeImportFile(f);
+      if (f) withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => recipeImportFile(f));
     });
     renderRecipeBar();
     { const mc0 = $('recipeMergeChk'); const r0 = recipeState.list.find((r) => r.name === recipeState.selName); if (mc0 && r0) mc0.checked = !!r0.merge; }
@@ -6095,33 +6183,36 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     const presetBox = $('recipePresets');
     if (presetBox) presetBox.addEventListener('click', (e) => {
       const b = e.target && e.target.closest ? e.target.closest('[data-preset]') : null;
-      if (b) presetRun(b.getAttribute('data-preset'));
+      if (b) {
+        const pid = b.getAttribute('data-preset');
+        withLoading('표 정리하는 중… (원클릭 레시피)', () => presetRun(pid), b);
+      }
     });
 
     // 형식 통일 · 피벗 · 두 파일 비교
-    $('fmtPhoneBtn').addEventListener('click', () => xlFormat('phone'));
-    $('fmtDateBtn').addEventListener('click', () => xlFormat('date'));
-    ['pivotKeySel', 'pivotKey2Sel', 'pivotValSel'].forEach((id) => $(id).addEventListener('change', renderPivot));
-    $('pivotDlXlsx').addEventListener('click', () => {
+    $('fmtPhoneBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (전화번호 형식 통일)', () => xlFormat('phone'), e.currentTarget));
+    $('fmtDateBtn').addEventListener('click', (e) => withLoading('표 정리하는 중… (날짜 형식 통일)', () => xlFormat('date'), e.currentTarget));
+    ['pivotKeySel', 'pivotKey2Sel', 'pivotValSel'].forEach((id) => $(id).addEventListener('change', () => withLoading('계산하는 중… (그룹별 요약)', renderPivot)));
+    $('pivotDlXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중…', () => {
       const aoa = pivotAoa();
       if (!aoa) { toast('먼저 요약표를 만들어 주세요.', 'error'); return; }
       downloadAoaXlsx([{ name: '그룹별요약', aoa: aoa }], '그룹별요약.xlsx');
-    });
-    $('pivotDlCsv').addEventListener('click', () => {
+    }, e.currentTarget));
+    $('pivotDlCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중…', () => {
       const aoa = pivotAoa();
       if (!aoa) { toast('먼저 요약표를 만들어 주세요.', 'error'); return; }
       downloadAoaCsv(aoa, '그룹별요약.csv');
-    });
+    }, e.currentTarget));
     $('cmpFileBtn').addEventListener('click', () => $('cmpFileInput').click());
     $('cmpFileInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) cmpLoadFile(f);
+      if (f) withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => cmpLoadFile(f));
     });
     $('cmpSampleBtn').addEventListener('click', cmpUseSample);
-    $('cmpRunBtn').addEventListener('click', cmpRun);
-    $('cmpDlXlsx').addEventListener('click', () => cmpDownload('xlsx'));
-    $('cmpDlCsv').addEventListener('click', () => cmpDownload('csv'));
+    $('cmpRunBtn').addEventListener('click', (e) => withLoading('계산하는 중… (두 파일 비교)', cmpRun, e.currentTarget));
+    $('cmpDlXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중…', () => cmpDownload('xlsx'), e.currentTarget));
+    $('cmpDlCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중…', () => cmpDownload('csv'), e.currentTarget));
     $('cmpResult').addEventListener('click', (e) => {
       const b = e.target.closest('[data-cmp-filter]');
       if (!b || !cmp.result) return;
@@ -6143,7 +6234,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     updateSteps();
 
     window.__docHelperReady = loadXlsxLib();
-    window.__docHelper = { xl: xl, settings: settings, academy: academy, seller: seller, store: store, reportModel: reportModel, renderReportCanvas: renderReportCanvas, reportColors: reportColors, sellerSaving: sellerSaving, acadTolerance: acadTolerance, refreshTableHints: refreshTableHints, textState: textState, parseTextToRows: parseTextToRows, textEvalAmount: textEvalAmount, recipeState: recipeState, recipeRun: recipeRun, textRowIssues: textRowIssues, xlStartCellEdit: xlStartCellEdit, toTsvText: toTsvText, presetRecipes: PRESET_RECIPES, presetRun: presetRun, xlReportAoa: xlReportAoa, xlAmbiguousIssues: xlAmbiguousIssues, switchTab: switchTab, activeTabId: activeTabId, trackEvent: trackEvent, parseIntLike: parseIntLike, parsePercentLike: parsePercentLike, toHalfWidth: toHalfWidth, cleanInvisible: cleanInvisible, mergeHeaderKey: mergeHeaderKey, HEADER_SYNONYMS: HEADER_SYNONYMS, safeSheetName: safeSheetName, rowCalcApplyFormula: rowCalcApplyFormula, rowCalcApplyShare: rowCalcApplyShare, rowCalcApplyDiscount: rowCalcApplyDiscount, colTotalsInsert: colTotalsInsert, colCalcRun: colCalcRun, xlSheetNotices: xlSheetNotices, isSummaryRow: isSummaryRow, summaryRowKind: summaryRowKind, plainSummaryKind: plainSummaryKind, isSummaryLikeRow: isSummaryLikeRow, summaryLikeKind: summaryLikeKind, xlRefreshShareColumns: xlRefreshShareColumns, xlColumnFormulaSafe: xlColumnFormulaSafe, xlSummaryRowsAtBottom: xlSummaryRowsAtBottom, textLooksGarbled: textLooksGarbled, xlFinishCellEdit: xlFinishCellEdit, toCsvText: toCsvText, xlChanged: xlChanged, xlSort: xlSort, xlApplySummaryFormulas: xlApplySummaryFormulas, xlApplyColFormulas: xlApplyColFormulas, xlColFormulaText: xlColFormulaText, xlInvalidateFormulasForColumns: xlInvalidateFormulasForColumns, xlShareSummaryText: xlShareSummaryText, xlCopyShareSummary: xlCopyShareSummary, xlFix1904Dates: xlFix1904Dates, sheetjsHandlesDate1904: sheetjsHandlesDate1904, shiftIsoDateByDays: shiftIsoDateByDays, looksLikeHtmlTable: looksLikeHtmlTable, HTML_XLS_NOTICE: HTML_XLS_NOTICE, XML_PATCH_MAX_BYTES: XML_PATCH_MAX_BYTES, isXmlTooLargeForPatch: isXmlTooLargeForPatch, xlDeleteDups: xlDeleteDups, xlReplace: xlReplace, cellEditActive: () => !!cellEdit, csvCoerceCellValue: csvCoerceCellValue, csvBrokenReason: csvBrokenReason, parseKoBigNumber: parseKoBigNumber, parseKoSmallSection: parseKoSmallSection, plainSummaryLabelKind: plainSummaryLabelKind, isPlainNegativeNumberText: isPlainNegativeNumberText, xlDotAmbiguousNotice: xlDotAmbiguousNotice, xlScanAmbiguousDots: xlScanAmbiguousDots, xlFillBlanks: xlFillBlanks, xlTakeBaseline: xlTakeBaseline, xlComputeDiff: xlComputeDiff, xlDiffSummaryText: xlDiffSummaryText, xlDiffConfirmOn: xlDiffConfirmOn, xlOpenDiffModal: xlOpenDiffModal, xlDiffModalSave: xlDiffModalSave, xlDiffConfirmKey: DIFF_CONFIRM_KEY, recipeExport: recipeExport, recipeExportPayload: recipeExportPayload, recipeImportText: recipeImportText, recipeImportFile: recipeImportFile, xlQuickAction: xlQuickAction, xlScrollToWorkCard: xlScrollToWorkCard };
+    window.__docHelper = { xl: xl, settings: settings, academy: academy, seller: seller, store: store, reportModel: reportModel, renderReportCanvas: renderReportCanvas, reportColors: reportColors, sellerSaving: sellerSaving, acadTolerance: acadTolerance, refreshTableHints: refreshTableHints, textState: textState, parseTextToRows: parseTextToRows, textEvalAmount: textEvalAmount, recipeState: recipeState, recipeRun: recipeRun, textRowIssues: textRowIssues, xlStartCellEdit: xlStartCellEdit, toTsvText: toTsvText, presetRecipes: PRESET_RECIPES, presetRun: presetRun, xlReportAoa: xlReportAoa, xlAmbiguousIssues: xlAmbiguousIssues, switchTab: switchTab, activeTabId: activeTabId, trackEvent: trackEvent, parseIntLike: parseIntLike, parsePercentLike: parsePercentLike, toHalfWidth: toHalfWidth, cleanInvisible: cleanInvisible, mergeHeaderKey: mergeHeaderKey, HEADER_SYNONYMS: HEADER_SYNONYMS, safeSheetName: safeSheetName, rowCalcApplyFormula: rowCalcApplyFormula, rowCalcApplyShare: rowCalcApplyShare, rowCalcApplyDiscount: rowCalcApplyDiscount, colTotalsInsert: colTotalsInsert, colCalcRun: colCalcRun, xlSheetNotices: xlSheetNotices, isSummaryRow: isSummaryRow, summaryRowKind: summaryRowKind, plainSummaryKind: plainSummaryKind, isSummaryLikeRow: isSummaryLikeRow, summaryLikeKind: summaryLikeKind, xlRefreshShareColumns: xlRefreshShareColumns, xlColumnFormulaSafe: xlColumnFormulaSafe, xlSummaryRowsAtBottom: xlSummaryRowsAtBottom, textLooksGarbled: textLooksGarbled, xlFinishCellEdit: xlFinishCellEdit, toCsvText: toCsvText, xlChanged: xlChanged, xlSort: xlSort, xlApplySummaryFormulas: xlApplySummaryFormulas, xlApplyColFormulas: xlApplyColFormulas, xlColFormulaText: xlColFormulaText, xlInvalidateFormulasForColumns: xlInvalidateFormulasForColumns, xlShareSummaryText: xlShareSummaryText, xlCopyShareSummary: xlCopyShareSummary, xlFix1904Dates: xlFix1904Dates, sheetjsHandlesDate1904: sheetjsHandlesDate1904, shiftIsoDateByDays: shiftIsoDateByDays, looksLikeHtmlTable: looksLikeHtmlTable, HTML_XLS_NOTICE: HTML_XLS_NOTICE, XML_PATCH_MAX_BYTES: XML_PATCH_MAX_BYTES, isXmlTooLargeForPatch: isXmlTooLargeForPatch, xlDeleteDups: xlDeleteDups, xlReplace: xlReplace, cellEditActive: () => !!cellEdit, csvCoerceCellValue: csvCoerceCellValue, csvBrokenReason: csvBrokenReason, parseKoBigNumber: parseKoBigNumber, parseKoSmallSection: parseKoSmallSection, plainSummaryLabelKind: plainSummaryLabelKind, isPlainNegativeNumberText: isPlainNegativeNumberText, xlDotAmbiguousNotice: xlDotAmbiguousNotice, xlScanAmbiguousDots: xlScanAmbiguousDots, xlFillBlanks: xlFillBlanks, xlTakeBaseline: xlTakeBaseline, xlComputeDiff: xlComputeDiff, xlDiffSummaryText: xlDiffSummaryText, xlDiffConfirmOn: xlDiffConfirmOn, xlOpenDiffModal: xlOpenDiffModal, xlDiffModalSave: xlDiffModalSave, xlDiffConfirmKey: DIFF_CONFIRM_KEY, recipeExport: recipeExport, recipeExportPayload: recipeExportPayload, recipeImportText: recipeImportText, recipeImportFile: recipeImportFile, xlQuickAction: xlQuickAction, xlScrollToWorkCard: xlScrollToWorkCard, withLoading: withLoading, busyUpdate: busyUpdate, busyShow: busyShow, busyHide: busyHide, BUSY_MIN_MS: BUSY_MIN_MS };
   }
 
   // ============================================================
@@ -7290,7 +7381,19 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     // 실제로 타이핑하면 입력칸 내용이 기준(대용량 파일 메모리 원문은 해제)
     textState.fullText = null;
     clearTimeout(textInputTimer);
-    textInputTimer = setTimeout(() => { textInputTimer = 0; onTextInput(); }, 180);
+    textInputTimer = setTimeout(() => {
+      textInputTimer = 0;
+      const ta = $('textInput');
+      const bigText = textState.fullText == null && ta && (ta.value || '').length >= 1500;
+      // v25.2: 긴 카톡·메모 글 변환은 메인 스레드를 잡을 수 있어 로딩 오버레이와 함께 실행
+      if (bigText && busyActive === 0) {
+        withLoading('글 → 엑셀 변환하는 중…', onTextInput);
+      } else if (bigText) {
+        textInputTimer = setTimeout(() => { textInputTimer = 0; onTextInput(); }, 260);
+      } else {
+        onTextInput();
+      }
+    }, 180);
   }
   function onTextInput() {
     if (textInputTimer) { clearTimeout(textInputTimer); textInputTimer = 0; }
@@ -7363,7 +7466,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     el.textContent = msg || '';
     el.hidden = !msg;
   }
-  function handleTextFile(file) {
+  async function handleTextFile(file) {
     const ta = $('textInput');
     if (!file || !ta) return;
     const name = String(file.name || '');
@@ -7379,57 +7482,66 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       toast('빈 파일이에요. 내용이 있는 .txt 파일을 올려 주세요.', 'error');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      // v15: PNG·ZIP·exe 같은 바이너리를 .txt로 이름만 바꿔 올린 경우 제어문자 비율로 거부(UTF-16 BOM은 예외)
-      const headBytes = new Uint8Array(reader.result).subarray(0, 4096);
-      const utf16Bom = headBytes.length >= 2 && ((headBytes[0] === 0xFF && headBytes[1] === 0xFE) || (headBytes[0] === 0xFE && headBytes[1] === 0xFF));
-      if (!utf16Bom && headBytes.length > 0) {
-        let ctrlCnt = 0;
-        for (let hi = 0; hi < headBytes.length; hi++) { const hb = headBytes[hi]; if (hb < 9 || (hb > 13 && hb < 32)) ctrlCnt++; }
-        if (ctrlCnt / headBytes.length > 0.02) {
-          toast('글자 파일이 아닌 것 같아요. 메모장에서 UTF-8로 저장한 .txt를 올려 주세요.', 'error');
-          return;
-        }
-      }
-      let out;
-      try { out = textDecodeFileBytes(reader.result); } catch (err) {
-        toast('파일을 읽지 못했어요. .txt 파일인지 확인해 주세요.', 'error');
+    let buf;
+    try {
+      buf = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error('파일을 읽지 못했어요.'));
+        reader.readAsArrayBuffer(file);
+      });
+    } catch (err) {
+      toast('파일을 읽지 못했어요. .txt 파일인지 확인해 주세요.', 'error');
+      return;
+    }
+    // v15: PNG·ZIP·exe 같은 바이너리를 .txt로 이름만 바꿔 올린 경우 제어문자 비율로 거부(UTF-16 BOM은 예외)
+    const headBytes = new Uint8Array(buf).subarray(0, 4096);
+    const utf16Bom = headBytes.length >= 2 && ((headBytes[0] === 0xFF && headBytes[1] === 0xFE) || (headBytes[0] === 0xFE && headBytes[1] === 0xFF));
+    if (!utf16Bom && headBytes.length > 0) {
+      let ctrlCnt = 0;
+      for (let hi = 0; hi < headBytes.length; hi++) { const hb = headBytes[hi]; if (hb < 9 || (hb > 13 && hb < 32)) ctrlCnt++; }
+      if (ctrlCnt / headBytes.length > 0.02) {
+        toast('글자 파일이 아닌 것 같아요. 메모장에서 UTF-8로 저장한 .txt를 올려 주세요.', 'error');
         return;
       }
-      const text = String(out.text || '').replace(/^\uFEFF/, '');
-      if (!text.trim()) {
-        toast('빈 파일이에요. 내용이 있는 .txt 파일을 올려 주세요.', 'error');
-        return;
-      }
-      // v23 B7: 깨진 인코딩(UTF-16 BOM만 달고 실제로는 다른 바이트 등)을 조용히 주문 1건처럼 올리지 않음
-      if (textLooksGarbled(text)) {
-        toast('글자가 깨진 것 같아요. UTF-8이나 EUC-KR로 다시 저장한 .txt를 올려 주세요.', 'error');
-        setTextFileNote('⚠️ ' + name + ' 파일의 글자가 깨져 보여 불러오지 않았어요. 메모장에서 인코딩을 UTF-8 또는 EUC-KR로 저장한 뒤 다시 올려 주세요.');
-        return;
-      }
-      // v15 P5: 직접 입력한 글이 있으면 확인 후에만 파일 내용으로 바꿈
-      if (ta.value.trim() && ta.value !== textState.fileText && ta.value !== TEXT_SAMPLE
-          && !window.confirm('입력칸의 글을 파일 내용으로 바꿀까요? 지금 글은 되돌릴 수 없어요.')) return;
-      // v15: 아주 큰 파일은 textarea에 넣지 않고 메모리에서 바로 파싱(브라우저 textarea 레이아웃 프리징 방지)
-      if (text.length > TEXT_BIG_CHARS) {
-        ta.value = '';
-        textState.fileText = '';
-        textState.fullText = text;
-      } else {
-        textState.fullText = null;
-        ta.value = text;
-        textState.fileText = ta.value;
-      }
-      onTextInput();
-      const lineCount = text.replace(/\r\n?/g, '\n').split('\n').filter((l) => l.trim() !== '').length;
-      const encLabel = textEncLabel(out.enc);
-      setTextFileNote('📂 ' + name + ' 불러옴 · ' + encLabel + ' · ' + lineCount + '줄 → ' + textState.rows.length + '건 정리' + (textState.fullText != null ? ' · 파일이 커서 입력칸에는 표시하지 않았어요(표·다운로드에는 전체 반영)' : ''));
-      trackEvent('file_upload', { upload_mode: 'single', tab: 'text', file_count: 1 });
-      toast('📂 ' + name + ' 파일을 불러왔어요 (' + encLabel + ' · ' + lineCount + '줄). 표를 확인해 보세요.');
-    };
-    reader.onerror = () => toast('파일을 읽지 못했어요. .txt 파일인지 확인해 주세요.', 'error');
-    reader.readAsArrayBuffer(file);
+    }
+    let out;
+    try { out = textDecodeFileBytes(buf); } catch (err) {
+      toast('파일을 읽지 못했어요. .txt 파일인지 확인해 주세요.', 'error');
+      return;
+    }
+    const text = String(out.text || '').replace(/^\uFEFF/, '');
+    if (!text.trim()) {
+      toast('빈 파일이에요. 내용이 있는 .txt 파일을 올려 주세요.', 'error');
+      return;
+    }
+    // v23 B7: 깨진 인코딩(UTF-16 BOM만 달고 실제로는 다른 바이트 등)을 조용히 주문 1건처럼 올리지 않음
+    if (textLooksGarbled(text)) {
+      toast('글자가 깨진 것 같아요. UTF-8이나 EUC-KR로 다시 저장한 .txt를 올려 주세요.', 'error');
+      setTextFileNote('⚠️ ' + name + ' 파일의 글자가 깨져 보여 불러오지 않았어요. 메모장에서 인코딩을 UTF-8 또는 EUC-KR로 저장한 뒤 다시 올려 주세요.');
+      return;
+    }
+    // v15 P5: 직접 입력한 글이 있으면 확인 후에만 파일 내용으로 바꿈
+    if (ta.value.trim() && ta.value !== textState.fileText && ta.value !== TEXT_SAMPLE
+        && !window.confirm('입력칸의 글을 파일 내용으로 바꿀까요? 지금 글은 되돌릴 수 없어요.')) return;
+    // v25.2: 변환(파싱) 단계 안내
+    busyUpdate('글 → 엑셀 변환하는 중… (' + name + ')');
+    // v15: 아주 큰 파일은 textarea에 넣지 않고 메모리에서 바로 파싱(브라우저 textarea 레이아웃 프리징 방지)
+    if (text.length > TEXT_BIG_CHARS) {
+      ta.value = '';
+      textState.fileText = '';
+      textState.fullText = text;
+    } else {
+      textState.fullText = null;
+      ta.value = text;
+      textState.fileText = ta.value;
+    }
+    onTextInput();
+    const lineCount = text.replace(/\r\n?/g, '\n').split('\n').filter((l) => l.trim() !== '').length;
+    const encLabel = textEncLabel(out.enc);
+    setTextFileNote('📂 ' + name + ' 불러옴 · ' + encLabel + ' · ' + lineCount + '줄 → ' + textState.rows.length + '건 정리' + (textState.fullText != null ? ' · 파일이 커서 입력칸에는 표시하지 않았어요(표·다운로드에는 전체 반영)' : ''));
+    trackEvent('file_upload', { upload_mode: 'single', tab: 'text', file_count: 1 });
+    toast('📂 ' + name + ' 파일을 불러왔어요 (' + encLabel + ' · ' + lineCount + '줄). 표를 확인해 보세요.');
   }
   function initText() {
     const ta = $('textInput');
@@ -7455,9 +7567,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       $('textFileInput').value = '';
       ta.focus();
     });
-    $('textDlXlsx').addEventListener('click', () => textDownload('xlsx'));
-    $('textDlCsv').addEventListener('click', () => textDownload('csv'));
-    $('textCopyTsvBtn').addEventListener('click', textCopyTsv);
+    $('textDlXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중…', () => textDownload('xlsx'), e.currentTarget));
+    $('textDlCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중…', () => textDownload('csv'), e.currentTarget));
+    $('textCopyTsvBtn').addEventListener('click', (e) => withLoading('복사하는 중… (엑셀에 붙여넣기)', textCopyTsv, e.currentTarget));
     // v18: 오류·누락만 보기 필터
     $('textFilterBar').addEventListener('click', (e) => {
       const b = e.target && e.target.closest ? e.target.closest('[data-text-filter]') : null;
@@ -7480,7 +7592,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     fi.addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) handleTextFile(f);
+      if (f) withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => handleTextFile(f));
     });
     const hasFiles = (e) => e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1;
     dz.addEventListener('dragenter', (e) => { if (hasFiles(e)) { e.preventDefault(); e.stopPropagation(); dz.classList.add('dragover'); } });
@@ -7491,7 +7603,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       e.preventDefault(); e.stopPropagation();
       dz.classList.remove('dragover');
       const f = e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) handleTextFile(f);
+      if (f) withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => handleTextFile(f));
     });
     onTextInput();
   }
@@ -7665,7 +7777,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     $('sellerFileInput').addEventListener('change', (e) => {
       const files = e.target.files ? Array.from(e.target.files) : [];
       e.target.value = '';
-      if (files.length) { trackEvent('file_upload', { upload_mode: files.length > 1 ? 'multiple' : 'single', tab: 'seller', file_count: files.length }); sellerAddFiles(files); }
+      if (files.length) { trackEvent('file_upload', { upload_mode: files.length > 1 ? 'multiple' : 'single', tab: 'seller', file_count: files.length }); withLoading('파일 읽는 중… (' + (files[0].name || '주문서') + (files.length > 1 ? ' 외 ' + (files.length - 1) + '개' : '') + ')', () => sellerAddFiles(files)); }
     });
     $('sellerSampleBtn').addEventListener('click', sellerLoadSample);
     $('sellerSampleBtn').addEventListener('click', () => trackEvent('sample_load', { tab: 'seller' }));
@@ -7691,10 +7803,10 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     $('sellerCostSearch').addEventListener('input', sellerApplyCostFilter);
     $('sellerSettingsReset').addEventListener('click', sellerResetSettings);
     sellerUpdateCarrierUI();
-    $('sellerDlShipXlsx').addEventListener('click', () => sellerDownloadShip('xlsx'));
-    $('sellerDlShipCsv').addEventListener('click', () => sellerDownloadShip('csv'));
-    $('sellerDlSettleXlsx').addEventListener('click', () => sellerDownloadSettle('xlsx'));
-    $('sellerDlSettleCsv').addEventListener('click', () => sellerDownloadSettle('csv'));
+    $('sellerDlShipXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중… (발송 양식)', () => sellerDownloadShip('xlsx'), e.currentTarget));
+    $('sellerDlShipCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중… (발송 양식)', () => sellerDownloadShip('csv'), e.currentTarget));
+    $('sellerDlSettleXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중… (셀러 정산)', () => sellerDownloadSettle('xlsx'), e.currentTarget));
+    $('sellerDlSettleCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중… (셀러 정산)', () => sellerDownloadSettle('csv'), e.currentTarget));
   }
 
   // v9: 셀러 마진 입력 120ms 디바운스 — 키 입력마다 전체 표 innerHTML을 다시 그리지 않는다
@@ -7726,7 +7838,9 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
   async function sellerAddFiles(files) {
     if (!ensureXlsx()) return;
     try {
-      for (const f of files) {
+      for (let fi = 0; fi < files.length; fi++) {
+        const f = files[fi];
+        busyUpdate('파일 읽는 중… (' + (f.name || '파일') + (files.length > 1 ? ' · ' + (fi + 1) + '/' + files.length : '') + ')');
         const t = await readTableFile(f);
         if (!t.headers.length) continue;
         seller.files.push({ name: t.name, short: shortFileName(t.name), headers: t.headers, data: t.data, map: detectColumns(t.headers, SELLER_FIELDS, { priority: true }) });
@@ -8379,7 +8493,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     $('acadFileInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'academy', file_count: 1 }); acadAddFile(f); }
+      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'academy', file_count: 1 }); withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => acadAddFile(f)); }
     });
     $('acadSampleBtn').addEventListener('click', acadLoadSample);
     $('acadSampleBtn').addEventListener('click', () => trackEvent('sample_load', { tab: 'academy' }));
@@ -8388,7 +8502,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     $('acadBankInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'academy', file_count: 1 }); acadAddBank(f); }
+      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'academy', file_count: 1 }); withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => acadAddBank(f)); }
     });
     $('acadBankSampleBtn').addEventListener('click', acadLoadBankSample);
     const acadFields = { acadName: 'name', acadSessions: 'sessions', acadAbsentMode: 'absentMode', acadDiscount: 'discount', acadKeywords: 'keywords', acadAmountTol: 'amountTol' };
@@ -8419,15 +8533,15 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     });
     $('acadSettingsReset').addEventListener('click', acadResetSettings);
     $('acadOnlyMiss').addEventListener('change', acadRenderTable);
-    $('acadCopyBtn').addEventListener('click', acadCopy);
-    $('acadDlBillXlsx').addEventListener('click', () => acadDownload('bill', 'xlsx'));
-    $('acadDlBillCsv').addEventListener('click', () => acadDownload('bill', 'csv'));
-    $('acadDlMissXlsx').addEventListener('click', () => acadDownload('miss', 'xlsx'));
-    $('acadDlMissCsv').addEventListener('click', () => acadDownload('miss', 'csv'));
-    $('acadDlSmsXlsx').addEventListener('click', () => acadDownload('sms', 'xlsx'));
-    $('acadDlSmsCsv').addEventListener('click', () => acadDownload('sms', 'csv'));
-    $('acadDlUnpaidSmsXlsx').addEventListener('click', () => acadDownloadUnpaidSms('xlsx'));
-    $('acadDlUnpaidSmsCsv').addEventListener('click', () => acadDownloadUnpaidSms('csv'));
+    $('acadCopyBtn').addEventListener('click', (e) => withLoading('복사하는 중… (문자 발송 목록)', acadCopy, e.currentTarget));
+    $('acadDlBillXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중… (청구명세)', () => acadDownload('bill', 'xlsx'), e.currentTarget));
+    $('acadDlBillCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중… (청구명세)', () => acadDownload('bill', 'csv'), e.currentTarget));
+    $('acadDlMissXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중… (미납자)', () => acadDownload('miss', 'xlsx'), e.currentTarget));
+    $('acadDlMissCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중… (미납자)', () => acadDownload('miss', 'csv'), e.currentTarget));
+    $('acadDlSmsXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중… (문자발송)', () => acadDownload('sms', 'xlsx'), e.currentTarget));
+    $('acadDlSmsCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중… (문자발송)', () => acadDownload('sms', 'csv'), e.currentTarget));
+    $('acadDlUnpaidSmsXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중… (미수금 문자)', () => acadDownloadUnpaidSms('xlsx'), e.currentTarget));
+    $('acadDlUnpaidSmsCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중… (미수금 문자)', () => acadDownloadUnpaidSms('csv'), e.currentTarget));
     // v8: 확인 대기 행의 [승인→완납] 버튼 — 사용자가 승인해야 완납으로 전환
     $('acadResult').addEventListener('click', (e) => {
       const btn = e.target && e.target.closest ? e.target.closest('.acad-approve-btn') : null;
@@ -8467,6 +8581,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
 
   async function acadAddFile(file) {
     try {
+      busyUpdate('파일 읽는 중… (' + (file.name || '수강생 파일') + ')');
       const t = await readTableFile(file);
       if (!t.headers.length) { toast('표를 찾지 못했습니다.', 'error'); return; }
       academy.headers = t.headers;
@@ -8480,6 +8595,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       $('acadMatchSummary').textContent = '아직 입금내역을 올리지 않았습니다.';
       $('acadBankNote').textContent = '거래내역을 올리면 입금자명으로 자동 매칭합니다.';
       $('acadBankMapNote').textContent = '';
+      busyUpdate('계산하는 중… (수강료 계산)');
       acadBuild();
       toast('수강생 ' + academy.data.length + '명을 불러왔습니다.');
     } catch (err) {
@@ -8520,6 +8636,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
 
   async function acadAddBank(file) {
     try {
+      busyUpdate('파일 읽는 중… (' + (file.name || '입금내역') + ')');
       const t = await readTableFile(file);
       if (!t.headers.length) { toast('표를 찾지 못했습니다.', 'error'); return; }
       const map = acadDetectBankMap(t.headers);
@@ -8533,6 +8650,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       academy.matched = false;
       $('acadBankNote').textContent = t.name + ' · 입금 ' + academy.payments.length + '건';
       $('acadBankMapNote').textContent = acadBankMapText(t.headers, map);
+      busyUpdate('계산하는 중… (입금 매칭)');
       acadBuild();
       toast('입금내역 ' + academy.payments.length + '건을 읽었습니다.');
     } catch (err) {
@@ -9210,17 +9328,17 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     $('storeSalesInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'store', file_count: 1 }); storeAddSales(f); }
+      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'store', file_count: 1 }); withLoading('파일 읽는 중… (' + (f.name || '판매내역') + ')', () => storeAddSales(f)); }
     });
     $('storeStockInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'store', file_count: 1 }); storeAddStock(f); }
+      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'store', file_count: 1 }); withLoading('파일 읽는 중… (' + (f.name || '재고현황') + ')', () => storeAddStock(f)); }
     });
     $('storeAttInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'store', file_count: 1 }); storeAddAtt(f); }
+      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'store', file_count: 1 }); withLoading('파일 읽는 중… (' + (f.name || '출퇴근기록') + ')', () => storeAddAtt(f)); }
     });
     $('storeSampleBtn').addEventListener('click', storeLoadSample);
     $('storeSampleBtn').addEventListener('click', () => trackEvent('sample_load', { tab: 'store' }));
@@ -9269,10 +9387,10 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
     updateStorePayTypeUI();
     updateStoreSizeUI();
     updateStoreWageYearUI();
-    $('storeDlOrderXlsx').addEventListener('click', () => storeDownloadInv('xlsx'));
-    $('storeDlOrderCsv').addEventListener('click', () => storeDownloadInv('csv'));
-    $('storeDlPayXlsx').addEventListener('click', () => storeDownloadPay('xlsx'));
-    $('storeDlPayCsv').addEventListener('click', () => storeDownloadPay('csv'));
+    $('storeDlOrderXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중… (발주 추천)', () => storeDownloadInv('xlsx'), e.currentTarget));
+    $('storeDlOrderCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중… (발주 추천)', () => storeDownloadInv('csv'), e.currentTarget));
+    $('storeDlPayXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중… (급여대장)', () => storeDownloadPay('xlsx'), e.currentTarget));
+    $('storeDlPayCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중… (급여대장)', () => storeDownloadPay('csv'), e.currentTarget));
   }
 
   // v8: 2027년 기준 안내 · 3.3% 경고 · 4대보험 요율 구성 · 5인 이상/미만 안내
@@ -9399,6 +9517,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
         daysNotice = ' 날짜 열이 없어 현재 기준 일수(' + ($('storeDays').value || '30') + '일)로 계산합니다 — 기준 일수를 확인해 주세요.';
       }
       storeRefreshFileList();
+      busyUpdate('계산하는 중… (발주 추천)');
       storeBuildInv();
       toast('판매 내역 ' + rows.length + '건을 불러왔습니다.' + daysNotice);
     } catch (err) {
@@ -9423,6 +9542,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       store.stock = rows;
       store.stockName = t.name;
       storeRefreshFileList();
+      busyUpdate('계산하는 중… (품절 예상)');
       storeBuildInv();
       toast('재고 ' + rows.length + '개 옵션을 불러왔습니다.');
     } catch (err) {
@@ -9453,6 +9573,7 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       store.att = rows;
       store.attName = t.name;
       storeRefreshFileList();
+      busyUpdate('계산하는 중… (급여 계산)');
       storeBuildPay();
       toast('출퇴근 기록 ' + rows.length + '건을 불러왔습니다.');
     } catch (err) {
@@ -10081,8 +10202,8 @@ html.large-ui .txt-dropzone .dz-note{font-size:14.5px}
       const el = $(id);
       if (!el) return;
       el.addEventListener('click', () => {
-        if (id.indexOf('Print') !== -1) printReportCard(map[id]);
-        else downloadReportCard(map[id]);
+        if (id.indexOf('Print') !== -1) withLoading('인쇄 준비하는 중…', () => printReportCard(map[id]), el);
+        else withLoading('리포트 이미지 만드는 중…', () => downloadReportCard(map[id]), el);
       });
     });
   }

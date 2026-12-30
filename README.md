@@ -2,17 +2,24 @@
 
 **엑셀·CSV 파일을 브라우저 안에서만 정리·계산하는 무료 웹 도구** — 업로드한 파일은 서버로 전송되지 않습니다(서버 전송 0%).
 
-> 🆕 **v25.1 (2026-12-30)** — **Microsoft Clarity**(프로젝트 `1011bhy1skk`) 익명 화면 클릭·동선 분석 연동. 관리자 **엄격한(Strict) 마스킹** + 주요 영역 `data-clarity-mask="true"`로 **파일 내용·입력값은 수집되지 않습니다**. 실제 서비스 주소에서만 로드되며 앱 동작에는 영향 없습니다.
+> 🆕 **v25.2 (2026-12-30)** — **파일 처리·정리·계산·저장 로딩 오버레이** 추가. 파일을 올리고 기다릴 때 화면 중앙에 회전 스피너 + 현재 단계 문구(`파일 읽는 중…` · `여러 파일 합치는 중…` · `표 정리하는 중…` · `계산하는 중…` · `엑셀 파일 만드는 중…`)를 띄워 지금 작동 중인지 한눈에 보여 줍니다. 동기 작업 전에 화면을 먼저 그려 멈춘 게 아니라는 걸 알리고, 예외가 나도 `finally`로 무조건 닫힙니다.
+>
+> v25.1 — **Microsoft Clarity**(프로젝트 `1011bhy1skk`) 익명 화면 클릭·동선 분석 연동. 관리자 **엄격한(Strict) 마스킹** + 주요 영역 `data-clarity-mask="true"`로 **파일 내용·입력값은 수집되지 않습니다**. 실제 서비스 주소에서만 로드되며 앱 동작에는 영향 없습니다.
 
 [![QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml/badge.svg)](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml)
 [![QA suites](https://img.shields.io/badge/QA-16%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
-[![Version](https://img.shields.io/badge/version-v25-0F766E.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v25.2-0F766E.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-C81E1E.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-kimmyeongjun175.github.io%2Fexcelssak-0F766E.svg)](https://kimmyeongjun175.github.io/excelssak/)
 
 [![엑셀싹 3초 데모 — 샘플 불러오기 → 가로 합계·평균 → 표에서 바로 고치기 → 카톡 한 줄 3명 분리 → 엑셀에 바로 붙여넣기](assets/demo-excelssak.gif)](https://kimmyeongjun175.github.io/excelssak/)
 
 ### [▶ 라이브 데모에서 바로 써보기](https://kimmyeongjun175.github.io/excelssak/) — 설치·회원가입·결제 0원
+
+| ⏳ v25.2 로딩 중 오버레이 · 단계 문구 | 한 줄 설명 |
+|---|---|
+| ⏳ **공통 로딩 오버레이** | 파일 업로드·병합·정리·계산·다운로드·카톡 글 변환·셀러 정산·학원/매장 파일 처리까지 전 단계에 화면 중앙 카드 + 회전 스피너 + **현재 단계 문구** + 보조 문구(`잠깐만 기다려 주세요 — 브라우저 안에서 처리 중이라 화면이 멈춘 게 아니에요`) · `try/finally`로 예외에도 무조건 닫힘 · 최소 노출 220ms · 클릭한 버튼 `disabled`로 더블클릭 방지 |
+| 📝 **단계별 문구** | `파일 읽는 중… (파일명 / n개 중 m번째)` · `여러 파일 합치는 중…` · `표 정리하는 중…` · `계산하는 중…` · `엑셀 파일 만드는 중…` / `CSV 파일 만드는 중…` / `복사하는 중…` · `글 → 엑셀 변환하는 중…` · `파일 읽는 중… (시트)` · 리포트 카드 · 모바일 390px 오버플로 0 (`verify_v25_2_loading.py` · `preview-v25-2-loading.png`) |
 
 | 🚀 v25 리텐션 TOP 3 + 실전 지저분한 파일 5종 1원 대조 | 한 줄 설명 |
 |---|---|
@@ -77,6 +84,8 @@
 
 [🌐 라이브 데모](https://kimmyeongjun175.github.io/excelssak/) · [📮 이슈·문의](https://github.com/kimmyeongjun175/excelssak/issues) · [📄 LICENSE](LICENSE) · [📝 CHANGELOG](CHANGELOG.md) · [🤝 CONTRIBUTING](CONTRIBUTING.md)
 
+![엑셀싹 v25.2 로딩 중 오버레이](preview-v25-2-loading.png)
+
 ![엑셀싹 v25 대표 화면](preview-v25-pc.png)
 
 ![엑셀싹 v24 최종본 대표 화면](preview-v24-pc.png)
@@ -112,7 +121,7 @@
 
 - `index.html` — 앱 전체(단일 파일, 모든 기능 포함)
 - `README.md` · `LICENSE` · `CHANGELOG.md` · `CONTRIBUTING.md` · `assets/demo-excelssak.gif` · `preview-v11-*.png` · `preview-v13-text2excel*.png` · `preview-v14-text2excel*.png` · `preview-v15-text2excel*.png` · `preview-v16-row-avg.png` · `preview-v16-multiline*.png` · `preview-v17-row-avg.png` · `preview-v17-multiline-mobile.png` · `preview-v18-recipe-inline.png` · `preview-v18-missing-filter.png` · `preview-v19-merge-report.png` · `preview-v19-presets-mobile.png` · `preview-live-pages.png`
-- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py` · `test_v19_evil_10.py` · `test_v20_ceo_pack.py` · `test_v21_formula_pack.py` · `test_v22_boss_pack.py` · `test_v23_final_audit.py` · `test_v24_claude_pack.py` · `test_v25_retention_pack.py`
+- 검증 스크립트: `test_v3.py` · `test_v4.py` · `test_v5.py` · `test_v6.py` · `test_v8.py` · `test_v9.py` · `test_qa_40.py` · `test_ultra_15.py` · `test_text2excel_20.py` · `test_text2excel_v14.py` · `test_text2excel_extreme.py` · `test_v16_user_bugs.py` · `test_v17_4060_ux.py` · `test_v18_killer_features.py` · `test_v19_growth_pack.py` · `test_v19_evil_10.py` · `test_v20_ceo_pack.py` · `test_v21_formula_pack.py` · `test_v22_boss_pack.py` · `test_v23_final_audit.py` · `test_v24_claude_pack.py` · `test_v25_retention_pack.py` · `verify_clarity_v25_1.py` · `verify_v25_2_loading.py`
 - 검증 리포트: `qa-40-report.md` · `qa-ultra-15-report.md` · `qa-text2excel-20-report.md` · `qa-text2excel-v14-report.md` · `qa-text2excel-extreme-report.md` · `qa-v16-user-bugs-report.md` · `qa-v17-4060-ux-report.md` · `qa-v18-killer-features-report.md` · `qa-v23-final-audit-report.md` · `qa-v24-claude-pack-report.md` · `qa-v25-retention-pack-report.md`
 - 자동 테스트: `.github/workflows/qa.yml` (GitHub Actions — push/PR on `main`, 16개 스위트)
 - 오픈소스 관리: `.github/ISSUE_TEMPLATE/bug_report.md` · `.github/ISSUE_TEMPLATE/feature_request.md` · `.github/PULL_REQUEST_TEMPLATE.md`
