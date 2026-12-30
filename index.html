@@ -323,8 +323,9 @@ html[data-theme="dark"] #textDetectNote{color:#5EEAD4}
 .data-table td{padding:8px 12px;border-bottom:1px solid var(--border);white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;background:var(--surface);font-variant-numeric:tabular-nums}
 .data-table tbody tr:last-child td{border-bottom:none}
 .data-table tbody tr:hover td{background:var(--row-hover)}
-.data-table .row-num{color:var(--muted);font-size:12px;text-align:right;background:var(--th-bg);position:sticky;left:0;min-width:46px;font-variant-numeric:tabular-nums}
+.data-table .row-num{color:var(--muted);font-size:12px;text-align:right;background:var(--th-bg);position:sticky;left:0;min-width:46px;font-variant-numeric:tabular-nums;border-right:1px solid var(--border-strong);box-shadow:2px 0 6px rgba(0,0,0,.06);padding-right:10px}
 .data-table th.row-num{z-index:3}
+.data-table td:not(.row-num),.data-table th:not(.row-num){padding-left:14px}
 .data-table tbody tr:hover td.row-num{background:var(--th-bg)}
 .data-table tr.dup-row td{background:var(--dup-bg)}
 .data-table tr.dup-row td.row-num{background:var(--dup-bg);color:var(--dup-text);font-weight:800}
@@ -366,10 +367,11 @@ html[data-theme="dark"] #textDetectNote{color:#5EEAD4}
 .diff-receipt.has-changes .diff-headline{color:var(--primary-strong)}
 .diff-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .diff-list li{font-size:13px;color:var(--hint-text);line-height:1.5;word-break:break-word}
-.modal-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(8,20,18,.58);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(8,20,18,.80);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal-card{background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:20px;box-shadow:var(--shadow);width:560px;max-width:100%;max-height:86vh;overflow:auto;padding:20px}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .modal-head h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
+#xlDiffClose{min-width:44px;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .modal-body{margin-top:12px}
 .modal-skip{margin-top:12px;font-size:13px;color:var(--hint-text);font-weight:700}
 .modal-actions{margin-top:14px}
@@ -574,9 +576,10 @@ html.large-ui .acad-pending-line{font-size:13.5px}
 .notice p{margin-top:3px}
 
 /* toast */
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:#132A27;color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:999;max-width:calc(100vw - 32px);text-align:center}
+.toast{position:fixed;left:50%;top:76px;bottom:auto;transform:translate(-50%,-10px);background:#132A27;color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:1300;max-width:calc(100vw - 32px);text-align:center}
 .toast.toast-show{opacity:.96;transform:translate(-50%,0)}
 .toast.toast-error{background:#b91c1c}
+@media (max-width: 640px){.toast{top:58px;font-size:13px;padding:10px 16px}}
 
 /* footer */
 .site-footer{margin-top:44px;padding:24px 0 36px;border-top:1px solid var(--border);background:transparent}
@@ -843,10 +846,26 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
   .trust-text{flex-direction:column;gap:1px}
   .trust-text strong{font-size:11.5px}
   .trust-text span{font-size:11px}
-  .tabbar{-webkit-mask-image:linear-gradient(to right,#000 93%,transparent 100%);mask-image:linear-gradient(to right,#000 93%,transparent 100%)}
-  .tab-more{display:flex;align-items:center;justify-content:flex-end;position:absolute;right:2px;top:50%;transform:translateY(-50%);height:34px;width:30px;padding-right:4px;font-size:20px;font-weight:900;line-height:1;color:var(--hint-text);background:linear-gradient(to right,rgba(0,0,0,0),var(--track) 50%);border-radius:0 12px 12px 0;pointer-events:none;transition:opacity .15s}
+  .tabbar{-webkit-mask-image:linear-gradient(to right,#000 93%,transparent 100%);mask-image:linear-gradient(to right,#000 93%,transparent 100%);padding-right:30px}
+  .tab-more{display:flex;align-items:center;justify-content:flex-end;position:absolute;right:2px;top:50%;transform:translateY(-50%);height:34px;width:26px;padding-right:4px;font-size:20px;font-weight:900;line-height:1;color:var(--hint-text);background:linear-gradient(to right,rgba(0,0,0,0),var(--track) 45%);border-radius:0 12px 12px 0;pointer-events:none;transition:opacity .15s}
   .tabbar-wrap.tab-end .tab-more{opacity:0}
 }
+/* ===== v25.5: 화면녹화 분석 수정 — 식별자 배지·레시피 접힘·원본파일 축소·버튼 스피너 ===== */
+.rc-id-tag{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+html[data-theme="dark"] .rc-id-tag{background:#3a1a1a;color:#fca5a5;border-color:#7f2d2d}
+#recipeBar.recipe-collapsed .recipe-select,#recipeBar.recipe-collapsed #recipeRunBtn,#recipeBar.recipe-collapsed #recipeDelBtn,#recipeBar.recipe-collapsed .recipe-name,#recipeBar.recipe-collapsed .recipe-merge-opt,#recipeBar.recipe-collapsed #recipeExportBtn,#recipeBar.recipe-collapsed #recipeImportBtn,#recipeBar.recipe-collapsed .recipe-privacy{position:absolute;left:0;top:0;width:1px;height:1px;min-height:0;max-height:1px;margin:0;padding:0;border:0;overflow:hidden;opacity:0;pointer-events:none;clip:rect(0 0 0 0)}
+#recipeBar.recipe-collapsed #recipePresets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#recipeBar.recipe-collapsed #recipePresets .recipe-presets-label{grid-column:1 / -1}
+#recipeBar.recipe-collapsed #recipePresets .preset-btn{flex:none;min-height:40px;padding:6px 8px;font-size:12.5px}
+#recipeBar.recipe-collapsed #recipeStepsNote{display:none}
+#recipeBar.recipe-collapsed .recipe-line{position:relative;gap:6px}
+#recipeBar.recipe-collapsed .recipe-title{flex:0 1 auto}
+#recipeBar.recipe-collapsed .recipe-btn{flex:0 0 auto;min-height:34px;padding:6px 10px;font-size:12.5px}
+#recipeToggleBtn{margin-left:auto;font-size:12px;padding:4px 10px;flex:none;min-height:32px}
+#xlMergeOrigWrap.merge-single{font-size:11px;opacity:.55;padding:0;margin-top:2px}
+#xlMergeOrigWrap.merge-single input{margin-top:1px;width:12px;height:12px}
+button[aria-busy="true"]::after{content:"";display:inline-block;width:12px;height:12px;margin-left:6px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:busySpin .7s linear infinite;vertical-align:-2px}
+button[aria-busy="true"]{cursor:progress}
 </style>
 </head>
 <body>
@@ -1007,6 +1026,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
         <button class="btn ghost recipe-btn" id="recipeImportBtn" type="button" title="백업한 레시피 JSON 파일 불러오기">⬆ 불러오기</button>
         <input type="file" id="recipeImportInput" data-clarity-mask="true" accept=".json,application/json" hidden>
         <span class="recipe-privacy" id="recipePrivacyNote">🔒 이 기기 안에만 저장</span>
+        <button class="btn ghost btn-xs" id="recipeToggleBtn" type="button" hidden>저장한 레시피 없음 · 펼치기</button>
       </div>
       <div class="recipe-presets" id="recipePresets" role="group" aria-label="업종별 원클릭 레시피">
         <span class="recipe-presets-label">⚡ 업종별 원클릭 레시피</span>
@@ -2118,6 +2138,8 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     let s = cleanInvisible(toHalfWidth(v)).replace(/\u2212/g, '-').trim();
     if (!s) return null;
     if (/%\s*$/.test(s)) return null;
+    // v25.5: 앞자리 '0'으로 시작하는 8자리 이상 순수 숫자(전화번호·송장·계좌번호 등 식별자)는 숫자로 파싱하지 않음
+    if (/^0\d{7,}$/.test(s)) return null;
     let neg = false;
     // v22: '(1.234,56)원' · '(3만5천원)' · '(₩10,000)' — 괄호 밖 한글 단위가 붙어도 회계 음수로 읽음
     const pm = s.match(/^\((.*)\)\s*(?:원|회|개|명|분|일|건|장)?$/);
@@ -2243,7 +2265,13 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     el.textContent = message;
     el.className = 'toast toast-show' + (type === 'error' ? ' toast-error' : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.classList.remove('toast-show'); }, type === 'error' ? 5000 : 3000);
+    // v25.5: 하단 입력창을 가리지 않게 상단 헤더 아래로 이동 · 2초 자동 닫힘(오류는 3.5초)
+    toastTimer = setTimeout(() => { el.classList.remove('toast-show'); }, type === 'error' ? 3500 : 2000);
+  }
+  // v25.5: 토스트가 떠 있을 때 아무 곳이나 탭하면 즉시 닫힘 (pointer-events:none 유지 — 뒤 버튼 클릭 방해 없음)
+  function dismissToast() {
+    const el = $('toast');
+    if (el && el.classList.contains('toast-show')) { el.classList.remove('toast-show'); clearTimeout(toastTimer); }
   }
 
   // ===================== v25.2: 공통 로딩 오버레이 + withLoading =====================
@@ -2284,6 +2312,8 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     const slow = $('xlBusySlow');
     if (slow) slow.hidden = true;
   }
+  // v25.5: 1,000행 이하 단순 정리(빈 행 삭제·중복 찾기/삭제)는 화면을 덮는 모달 대신 버튼 스피너만 사용
+  const LIGHT_LOADING_RE = /(빈 행 삭제|중복 찾기|중복 삭제)/;
   async function withLoading(msg, fn, btn) {
     if (busyActive > 0) return undefined; // 같은 작업이 이미 실행 중이면 중복 실행 무시(더블클릭 방지)
     busyActive = 1;
@@ -2297,24 +2327,28 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
       lockBtn.disabled = true;
       lockBtn.setAttribute('aria-busy', 'true');
     }
-    busyShow(msg);
+    const useLight = !!(xl && xl.data && xl.data.length <= 1000 && LIGHT_LOADING_RE.test(String(msg || '')));
+    if (!useLight) busyShow(msg);
     let result;
     try {
-      await busyNextPaint(); // 로딩 화면이 먼저 그려짐 시간을 준다
+      if (!useLight) await busyNextPaint(); // 로딩 화면이 먼저 그려짐 시간을 준다
       result = await fn();
       return result;
     } finally {
       if (lockBtn) {
         lockBtn.disabled = wasDisabled === true;
-        lockBtn.removeAttribute('aria-busy');
+        if (useLight) setTimeout(() => { try { lockBtn.removeAttribute('aria-busy'); } catch (e) {} }, 260);
+        else lockBtn.removeAttribute('aria-busy');
       }
       // 실행은 끝났으니 새 작업은 바로 받을 수 있게 하고(그러면 새 작업이 오버레이를 이어서 표시),
       // 최소 노출 시간만큼은 로딩 화면을 유지한 뒤 이 세대가 아직 최신일 때만 닫는다.
       busyActive = 0;
-      const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-      const waitMs = BUSY_MIN_MS - (now - busyShownAt);
-      if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
-      if (busyGen === myGen) busyHide();
+      if (!useLight) {
+        const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        const waitMs = BUSY_MIN_MS - (now - busyShownAt);
+        if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
+        if (busyGen === myGen) busyHide();
+      }
     }
   }
 
@@ -2909,7 +2943,19 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     if (cellEdit) xlFinishCellEdit(true);
     xlRefreshSummaryRows(); // v21 TOP 1: 요약 행이 있으면 바뀐 데이터로 다시 계산
     xlRefreshShareColumns(); // v23 B5: 비중(%) 캐시도 새 합계로 동기화
-    resetDup();
+    // v25.5: 중복을 찾아 둔 상태라면 정렬·빈 행 삭제 뒤에도 노란색 중복 표시를 자동 재계산해 유지
+    //  (중복 행 삭제처럼 resetDup()으로 dupFound를 끈 작업은 그대로 해제 상태 유지)
+    if (xl.dupFound) {
+      const dm = xl.dupMode || 'row';
+      const dc = Number(xl.dupCol) || 0;
+      const dres = computeDuplicates(dm, dc);
+      xl.dupRows = dres.dupRowSet;
+      xl.dupRemove = dres.removeSet;
+      xl.dupCount = dres.removeSet.size;
+      xl.dupGroups = xlBuildDupGroups(dm, dc, dres.dupGroups);
+    } else {
+      resetDup();
+    }
     cmp.result = null;
     renderExcel();
     renderCmpResult();
@@ -2983,6 +3029,9 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
 
   function renderFileBar() {
     $('xlFileName').textContent = xl.fileName || '문서.xlsx';
+    // v25.5: '원본 파일' 열 체크박스는 파일 2개 이상을 합칠 때만 크게 보이게 (1개일 땐 존재·상태 유지한 채 작게)
+    const mw = $('xlMergeOrigWrap');
+    if (mw) mw.classList.toggle('merge-single', !(xl.srcFiles && xl.srcFiles.length > 1));
     const sheetNote = xl.merged ? '병합' : (xl.sheetNames.length > 1 ? '시트 ' + xl.sheetNames.length + '개' : '시트 1개');
     $('xlFileSub').textContent = sheetNote + ' · ' + xl.data.length + '행 × ' + xl.headers.length + '열';
     $('xlSheetWrap').hidden = xl.sheetNames.length <= 1;
@@ -3088,7 +3137,15 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
       : '전체 ' + xl.data.length + '행 표시';
     $('xlLegend').hidden = xl.dupRows.size === 0 && xl.edited.size === 0;
     const eh = $('xlEditHint');
-    if (eh) eh.hidden = xl.data.length === 0;
+    if (eh) {
+      eh.hidden = xl.data.length === 0;
+      if (!eh.hidden) {
+        // v25.5: 모바일(터치)에는 Esc·두 번 누르면 같은 PC용 문구를 빼고 짧게 안내
+        eh.innerHTML = window.innerWidth <= 640
+          ? '✏️ 칸을 <b>한 번 탭</b>해 바로 고치세요 · 바꾼 칸은 노란색으로 표시됩니다.'
+          : '✏️ 표의 칸을 <b>두 번 누르면</b>(휴대폰은 한 번 탭) 그 자리에서 바로 고칠 수 있어요. <b>Enter</b> 저장 · <b>Esc</b> 취소 · 고친 칸은 노란색으로 표시됩니다.';
+      }
+    }
   }
 
   function renderCalc() {
@@ -3149,6 +3206,23 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
 
   // v20: 가로 평균·합계에 섞이면 조용히 틀린 값이 나오는 열은 기본 체크에서 제외
   const ROWCALC_EXCLUDE_RE = /(단가|수량|할인|비중|비율|율|%|번호|코드|우편|전화|연락처|나이|연도|일수|차수|회차)/i;
+  // v25.5: 전화번호·식별자(앞자리 0으로 시작하는 8자리 이상 숫자 등)가 섞이면 3억~5억대 엉터리 평균이 나온다 — 수동 체크해도 계산에서 뺀다
+  const ROWCALC_ID_HEADER_RE = /(번호|코드|우편|전화|연락처|휴대|계좌|사업자|송장|주민)/i;
+  function rowCalcIsIdentifierCol(i) {
+    const h = String(xl.headers[i] == null ? '' : xl.headers[i]).replace(/\s+/g, '');
+    if (ROWCALC_ID_HEADER_RE.test(h)) return true;
+    let checked = 0, idLike = 0;
+    for (const row of xl.data) {
+      if (isSummaryLikeRow(row)) continue;
+      const v = row[i];
+      if (isBlankCell(v)) continue;
+      const str = cleanInvisible(toHalfWidth(String(v))).trim();
+      checked++;
+      if (/^0\d{7,}$/.test(str)) idLike++;
+      if (checked >= 20) break;
+    }
+    return checked > 0 && idLike >= Math.ceil(checked * 0.4);
+  }
   function rowCalcDefaultChecked(i) {
     if (rowCalcIsResultCol(i)) return false;
     const h = String(xl.headers[i] == null ? '' : xl.headers[i]).replace(/\s+/g, '');
@@ -3208,7 +3282,10 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     const plan = rowCalcPlan();
     const zero = $('rowCalcZeroChk').checked;
     const parts = [];
+    const idCols = plan.src.filter((c) => rowCalcIsIdentifierCol(c));
+    const calcCols = plan.src.filter((c) => !rowCalcIsIdentifierCol(c));
     if (!plan.src.length) parts.push('계산할 숫자 열을 1개 이상 체크해 주세요.');
+    else if (!calcCols.length) parts.push('⚠ 체크한 열이 전화번호·식별자 열뿐이라 계산할 수 없어요. 금액 등 숫자 열을 체크해 주세요.');
     if (!plan.wantAvg && !plan.wantSum) parts.push('평균이나 합계 중 하나 이상 체크해 주세요.');
     let nextIdx = cols;
     if (plan.wantAvg) {
@@ -3222,7 +3299,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     // v18: ‘빈칸·0’ 안내를 한 줄(#rowCalcNote)로 통합 — 예전 #rowCalcEasyNote와 같은 말을 두 번 쓰지 않는다
     // v20: 체크한 열에 숫자로 못 읽은 값(‘무료’ 등)이 있으면 몇 칸인지 경고
     let badCells = 0;
-    for (const c of plan.src) {
+    for (const c of calcCols) {
       for (const row of xl.data) {
         const v = row[c];
         if (isBlankCell(v)) continue;
@@ -3231,6 +3308,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     }
     parts.push(zero ? '빈칸은 빼고 계산합니다. 0도 숫자로 셉니다.' : '빈칸은 빼고 계산합니다. 0은 빼고 셉니다.');
     if (badCells) parts.push('숫자가 아닌 값 ' + badCells + '칸은 제외됩니다.');
+    if (idCols.length) parts.push('⚠ 전화번호·식별자 열 의심 ' + idCols.length + '개는 체크해도 계산에서 빠집니다.');
     note.textContent = parts.join(' ');
   }
 
@@ -3252,11 +3330,14 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
       const isResult = rowCalcIsResultCol(i);
       const filledResult = isResult && !rowCalcColEmpty(i);
       if (filledResult) hasFilledResult = true;
-      const checked = rowCalc.sel[i] === undefined ? (isResult ? false : rowCalcDefaultChecked(i)) : !!rowCalc.sel[i];
+      const isId = !isResult && rowCalcIsIdentifierCol(i); // v25.5: 전화번호·식별자 열은 기본 미체크 + 경고 배지
+      const checked = rowCalc.sel[i] === undefined ? ((isResult || isId) ? false : rowCalcDefaultChecked(i)) : !!rowCalc.sel[i];
       const h = String(xl.headers[i] == null ? '' : xl.headers[i]).trim();
       const label = (h || colLetter(i) + '열') + ' (' + colLetter(i) + '열)';
-      const title = filledResult ? label + ' — 이미 계산해 채운 결과 열입니다. 자동으로 체크되지 않으며, 다시 계산할 때만 직접 체크하세요.' : label;
-      html += '<label class="check" title="' + escapeHtml(title) + '"><input type="checkbox" data-rowcalc-col="' + i + '"' + (isResult ? ' data-rowcalc-result="1"' : '') + (checked ? ' checked' : '') + '> <span>' + escapeHtml(label) + (filledResult ? ' <span class="rc-result-tag">계산 결과</span>' : '') + '</span></label>';
+      const title = filledResult ? label + ' — 이미 계산해 채운 결과 열입니다. 자동으로 체크되지 않으며, 다시 계산할 때만 직접 체크하세요.'
+        : isId ? label + ' — 전화번호·식별자 열로 의심됩니다. 체크해도 계산에서 빠집니다.'
+        : label;
+      html += '<label class="check" title="' + escapeHtml(title) + '"><input type="checkbox" data-rowcalc-col="' + i + '"' + (isResult ? ' data-rowcalc-result="1"' : '') + (isId ? ' data-rowcalc-id="1"' : '') + (checked ? ' checked' : '') + '> <span>' + escapeHtml(label) + (filledResult ? ' <span class="rc-result-tag">계산 결과</span>' : '') + (isId ? ' <span class="rc-result-tag rc-id-tag">⚠ 식별자 제외</span>' : '') + '</span></label>';
     }
     box.innerHTML = html;
     if (resultHint) resultHint.hidden = !hasFilledResult;
@@ -3276,6 +3357,10 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     const plan = rowCalcPlan();
     if (!plan.src.length) { toast('계산할 숫자 열을 1개 이상 체크해 주세요.', 'error'); return; }
     if (!plan.wantAvg && !plan.wantSum) { toast('평균이나 합계 중 하나 이상 체크해 주세요.', 'error'); return; }
+    // v25.5: 수동으로 체크해도 전화번호·식별자 열은 계산에서 원천 제외 (0으로 시작하는 8자리+ 숫자 원천 차단)
+    const excludedIdCols = plan.src.filter((c) => rowCalcIsIdentifierCol(c));
+    const safeSrc = plan.src.filter((c) => !rowCalcIsIdentifierCol(c));
+    if (!safeSrc.length) { toast('전화번호·식별자 열만 선택되어 계산을 멈췄어요. 금액 등 숫자 열을 체크해 주세요.', 'error'); return; }
     const zeroCounts = $('rowCalcZeroChk').checked;
     const decMode = $('rowCalcDecSel').value;
     const n = xl.data.length;
@@ -3285,7 +3370,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
       const row = xl.data[r];
       if (isSummaryLikeRow(row)) { avgVals[r] = ''; sumVals[r] = ''; continue; } // v21 TOP 1 · v23 B4: 📊·일반 요약 행은 가로 계산 제외
       let sum = 0, cnt = 0;
-      for (const c of plan.src) {
+      for (const c of safeSrc) {
         const v = row[c];
         if (isBlankCell(v)) continue;
         const num = parseIntLike(v);
@@ -3321,8 +3406,8 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     xlPushHistory('가로 평균·합계 열 추가');
     // v22 TOP 3 (#34): 가로 합계·평균 결과 열을 진짜 엑셀 수식(SUM/AVERAGE)으로 내보내도록 메타 기록
     // v24 TOP 5 (N6): 옵션(zero·dec)을 수식 메타에 저장 — Excel 재계산 값이 캐시와 같아지게
-    if (avgIdx >= 0) xl.formulaCols[avgIdx] = { type: 'rowavg', cols: plan.src.slice(), zero: zeroCounts, dec: decMode };
-    if (sumIdx >= 0) xl.formulaCols[sumIdx] = { type: 'rowsum', cols: plan.src.slice(), dec: decMode };
+    if (avgIdx >= 0) xl.formulaCols[avgIdx] = { type: 'rowavg', cols: safeSrc.slice(), zero: zeroCounts, dec: decMode };
+    if (sumIdx >= 0) xl.formulaCols[sumIdx] = { type: 'rowsum', cols: safeSrc.slice(), dec: decMode };
     // v18: 가로 계산으로 새로 채운 칸은 노란색으로 표시
     if (avgIdx >= 0) for (let r = 0; r < data.length; r++) if (avgVals[r] !== '') xlMarkEdited(r, avgIdx);
     if (sumIdx >= 0) for (let r = 0; r < data.length; r++) if (sumVals[r] !== '') xlMarkEdited(r, sumIdx);
@@ -3333,7 +3418,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     if (avgIdx >= 0) for (let r = 0; r < data.length; r++) if (avgVals[r] !== '') rcFilled++;
     if (sumIdx >= 0) for (let r = 0; r < data.length; r++) if (sumVals[r] !== '') rcFilled++;
     xl.editCount.rowCalc += rcFilled;
-    xlLogStep('가로 ' + [plan.wantAvg ? '평균' : '', plan.wantSum ? '합계' : ''].filter(Boolean).join('·') + ' 열 추가', rcFilled + '칸' + (avgIdx >= 0 ? ' · 평균 ' + colLetter(avgIdx) + '열' : '') + (sumIdx >= 0 ? ' · 합계 ' + colLetter(sumIdx) + '열' : ''));
+    xlLogStep('가로 ' + [plan.wantAvg ? '평균' : '', plan.wantSum ? '합계' : ''].filter(Boolean).join('·') + ' 열 추가', rcFilled + '칸' + (avgIdx >= 0 ? ' · 평균 ' + colLetter(avgIdx) + '열' : '') + (sumIdx >= 0 ? ' · 합계 ' + colLetter(sumIdx) + '열' : '') + (excludedIdCols.length ? ' · 식별자 열 ' + excludedIdCols.length + '개 제외' : ''));
     // 새로 채운 결과 열은 다시 계산할 원본 열로 자동 체크되지 않게 끔
     if (avgIdx >= 0) rowCalc.sel[avgIdx] = false;
     if (sumIdx >= 0) rowCalc.sel[sumIdx] = false;
@@ -3342,7 +3427,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     const labels = [];
     if (avgIdx >= 0) labels.push('평균 → ' + colLetter(avgIdx) + '열');
     if (sumIdx >= 0) labels.push('합계 → ' + colLetter(sumIdx) + '열');
-    toast('가로 ' + labels.join(' · ') + '을 ' + n + '행에 채웠습니다.' + (blankRows ? ' 숫자가 없는 ' + blankRows + '행은 비워 뒀습니다.' : '') + ' (실행 취소 가능)');
+    toast('가로 ' + labels.join(' · ') + '을 ' + n + '행에 채웠습니다.' + (blankRows ? ' 숫자가 없는 ' + blankRows + '행은 비워 뒀습니다.' : '') + (excludedIdCols.length ? ' (전화번호·식별자 열 ' + excludedIdCols.length + '개는 계산에서 뺐어요)' : '') + ' (실행 취소 가능)');
   }
 
   // ===================== v20: 열 계산기 (단가×수량 · 비중% · 할인율) + 세로 합계·평균 행 =====================
@@ -3399,6 +3484,8 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
   // 행별 사칙연산: A열 op B열 → 결과 열(빈 열 자동 매칭 또는 새 열). 0으로 나누기는 빈칸.
   function rowCalcApplyFormula(colA, op, colB, targetIdx) {
     if (!xl.headers.length || !xl.data.length) { toast('먼저 파일을 불러와 주세요.', 'error'); return null; }
+    // v25.5: 빈 선택('')이 Number('')=0(A열)로 바뀌지 않게 먼저 막는다
+    if (colA === '' || colA == null || colB === '' || colB == null) { toast('계산할 두 열을 골라 주세요.', 'error'); return null; }
     colA = Number(colA); colB = Number(colB);
     if (!(colA >= 0) || !(colB >= 0) || colA >= xl.headers.length || colB >= xl.headers.length) { toast('계산할 두 열을 골라 주세요.', 'error'); return null; }
     if (!COLCALC_OP_SYM[op]) { toast('계산 방법을 골라 주세요.', 'error'); return null; }
@@ -3646,13 +3733,16 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     xl.colCalcFresh = false;
     if (fresh && $('colCalcModeSel')) $('colCalcModeSel').value = 'formula';
     if (fresh && $('colCalcOpSel')) $('colCalcOpSel').value = '*';
-    const defA = colCalcPickByRegex(/(단가|금액|매출|총액)/, 0);
-    const defB = colCalcPickByRegex(/(수량)/, cols > 1 ? 1 : 0);
+    // v25.5: 헤더에 '단가'가 없으면 금액×수량 자동 기본 매칭 금지 — 총액에 수량을 또 곱하는 과대계산 방지
+    const unitPriceCol = colCalcPickByRegex(/단가/, -1);
+    const defA = unitPriceCol >= 0 ? unitPriceCol : '';
+    const defB = unitPriceCol >= 0 ? colCalcPickByRegex(/수량/, '') : '';
     const defShare = colCalcPickByRegex(/(합계|매출|금액|총액)/, defaultNumericCol());
     const defAmt = colCalcPickByRegex(/(단가×수량|단가\*수량|총액|금액|매출)/, defaultNumericCol());
     const defRate = colCalcPickByRegex(/(할인|율|%)/, 0);
-    setSelectOptions(selA, entries, fresh ? String(defA) : selA.value);
-    setSelectOptions(selB, entries, fresh ? String(defB) : selB.value);
+    const entriesWithEmpty = [['', '— 열을 선택하세요 —']].concat(entries);
+    setSelectOptions(selA, entriesWithEmpty, fresh ? String(defA) : selA.value);
+    setSelectOptions(selB, entriesWithEmpty, fresh ? String(defB) : selB.value);
     const selShare = $('pctShareSel'); if (selShare) setSelectOptions(selShare, entries, fresh ? String(defShare) : selShare.value);
     const selAmt = $('pctAmtSel'); if (selAmt) setSelectOptions(selAmt, entries, fresh ? String(defAmt) : selAmt.value);
     const selRate = $('pctRateSel'); if (selRate) setSelectOptions(selRate, entries, fresh ? String(defRate) : selRate.value);
@@ -3665,8 +3755,15 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     const mode = $('colCalcModeSel') ? $('colCalcModeSel').value : 'formula';
     const parts = [];
     if (mode === 'formula') {
-      const a = Number($('colCalcASel').value), b = Number($('colCalcBSel').value), op = $('colCalcOpSel').value;
-      if (isNaN(a) || isNaN(b)) { note.textContent = '계산할 두 열을 골라 주세요.'; return; }
+      const rawA = $('colCalcASel').value, rawB = $('colCalcBSel').value, op = $('colCalcOpSel').value;
+      const a = rawA === '' ? NaN : Number(rawA), b = rawB === '' ? NaN : Number(rawB);
+      if (rawA === '' || rawB === '' || isNaN(a) || isNaN(b)) {
+        const noUnit = colCalcPickByRegex(/단가/, -1) < 0;
+        note.textContent = noUnit
+          ? '헤더에 ‘단가’가 없어 자동으로 고르지 않았어요. 계산할 두 열(A·B)을 직접 골라 주세요. (금액×수량처럼 총액에 수량을 또 곱하지 않게요)'
+          : '계산할 두 열을 골라 주세요.';
+        return;
+      }
       const sym = COLCALC_OP_SYM[op] || '×';
       const na = String(xl.headers[a] == null ? '' : xl.headers[a]).trim() || colLetter(a) + '열';
       const nb = String(xl.headers[b] == null ? '' : xl.headers[b]).trim() || colLetter(b) + '열';
@@ -3724,8 +3821,15 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     const more = xl.dupGroups.length > 12 ? '<li class="hint">…외 ' + (xl.dupGroups.length - 12) + '묶음</li>' : '';
     box.innerHTML =
       '<p class="dup-summary bad">중복 ' + xl.dupCount + '건 · ' + xl.dupGroups.length + '묶음 <span class="dup-sub">(' + escapeHtml(base) + ' · 노란색 ' + xl.dupRows.size + '행 표시)</span></p>' +
+      '<div class="btn-row" style="margin:8px 0 6px"><button class="btn soft" id="dupJumpBtn" type="button" style="min-height:40px">🔍 표에서 보기 ↑</button></div>' +
       '<ul class="dup-list">' + items + more + '</ul>' +
       '<p class="hint">‘중복 행 삭제’를 누르면 각 묶음의 <b>첫 번째 행만 남기고</b> 나머지를 삭제합니다. 실행 취소로 되돌릴 수 있어요.</p>';
+    const jb = $('dupJumpBtn');
+    if (jb) jb.addEventListener('click', () => {
+      const first = document.querySelector('#xlPreviewTable tr.dup-row');
+      if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); dismissToast(); }
+      else toast('미리보기 맨 위 ' + XL_PREVIEW_LIMIT + '행 밖에 중복 행이 있어요.');
+    });
     delBtn.disabled = false;
   }
 
@@ -3902,6 +4006,17 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
         + (picked.merge && xl.merged && xl.srcFiles && xl.srcFiles.length > 1 ? '  (지금 ' + xl.srcFiles.length + '개 파일이 합쳐져 있어요 — ▶ 한 번에 실행을 누르면 바로 적용됩니다)' : '')
         : '아직 저장한 레시피가 없습니다. 정리 작업을 한 뒤 ‘💾 이 작업 저장’을 누르면 다음 파일에서 버튼 한 번으로 실행됩니다.';
       note.textContent = [savedText, curText].filter(Boolean).join('  ·  ');
+    }
+    // v25.5: 저장한 레시피 0개(그리고 아직 기록한 단계 0개)일 때는 넓은 영역 대신 1줄 접힘 바로 축소
+    const bar = $('recipeBar');
+    const tog = $('recipeToggleBtn');
+    if (bar && tog) {
+      const isEmpty = !list.length && !recipeState.current.length;
+      if (!isEmpty) bar.classList.remove('recipe-collapsed');
+      else if (bar.dataset.userExpanded !== '1') bar.classList.add('recipe-collapsed');
+      const collapsed = bar.classList.contains('recipe-collapsed');
+      tog.hidden = !(isEmpty || collapsed);
+      tog.textContent = collapsed ? '저장한 레시피 없음 · 펼치기' : '접기';
     }
   }
   function recipeSave() {
@@ -4486,6 +4601,20 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     return parts.slice(0, 4).join(' / ') + (parts.length > 4 ? ' …' : '');
   }
 
+  // v25.5: 중복 묶음 표시 문구 만들기 — 중복 찾기와 자동 재계산(xlChanged)이 같은 규칙을 쓴다
+  function xlBuildDupGroups(mode, col, groups) {
+    return groups.map((g) => {
+      let display;
+      if (mode === 'col') display = normKey(xl.data[g.idxs[0]][col]);
+      else if (mode === 'addr') {
+        const variants = [];
+        g.idxs.forEach((i) => { const v = normKey(xl.data[i][col]); if (v && variants.indexOf(v) === -1) variants.push(v); });
+        display = variants.length > 1 ? variants[0] + '  ↔  ' + variants[1] : (variants[0] || '');
+      } else display = rowPreview(g.sample);
+      return { count: g.idxs.length, display: display };
+    });
+  }
+
   function xlFindDups() {
     if (!xl.headers.length) return;
     const mode = $('dupModeSel').value;
@@ -4497,16 +4626,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     xl.dupMode = mode;
     xl.dupCol = col;
     xl.dupCount = res.removeSet.size;
-    xl.dupGroups = res.dupGroups.map((g) => {
-      let display;
-      if (mode === 'col') display = normKey(xl.data[g.idxs[0]][col]);
-      else if (mode === 'addr') {
-        const variants = [];
-        g.idxs.forEach((i) => { const v = normKey(xl.data[i][col]); if (v && variants.indexOf(v) === -1) variants.push(v); });
-        display = variants.length > 1 ? variants[0] + '  ↔  ' + variants[1] : (variants[0] || '');
-      } else display = rowPreview(g.sample);
-      return { count: g.idxs.length, display: display };
-    });
+    xl.dupGroups = xlBuildDupGroups(mode, col, res.dupGroups);
     renderDupResult();
     renderXlPreview();
     if (xl.dupCount > 0) toast('중복 ' + xl.dupCount + '건을 찾았습니다. 미리보기의 노란색 행을 확인하세요.');
@@ -4746,16 +4866,16 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     return (rows || []).filter((r) => Array.isArray(r) && !isSummaryLikeRow(r)).length;
   }
   function xlColumnNumericInfo(rows, c) {
-    let sum = 0, n = 0, filled = 0;
+    let sum = 0, n = 0, filled = 0, maxAbs = 0;
     for (const row of rows || []) {
       if (!Array.isArray(row) || isSummaryLikeRow(row)) continue;
       const v = row[c];
       if (isBlankCell(v)) continue;
       filled++;
       const num = parseIntLike(v);
-      if (num !== null) { sum += num; n++; }
+      if (num !== null) { sum += num; n++; if (Math.abs(num) > maxAbs) maxAbs = Math.abs(num); }
     }
-    return { sum: cleanFloat(sum), n: n, filled: filled };
+    return { sum: cleanFloat(sum), n: n, filled: filled, max: maxAbs };
   }
   // 금액 열 자동 감지: 이름이 금액·매출·정산…총액·수수료…이거나, 이름이 번호·수량 등이 아니면서 값의 60% 이상이 숫자인 열만 후보로 삼아 안전하게 합계를 비교합니다
   function xlDetectMoneyColumns(before, after) {
@@ -4812,7 +4932,30 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
       const deltaTxt = Math.abs(diffAmt) > 0.000001 ? ' (' + (diffAmt > 0 ? '▲' : '▼') + fmtNum(Math.abs(diffAmt)) + '원)' : ' (변동 없음)';
       details.push('금액 열 ‘' + m.header + '’: ' + xlMoneyText(m.before.sum) + ' → ' + xlMoneyText(m.after.sum) + deltaTxt);
     });
-    if (xl.steps && xl.steps.length) details.push('적용한 정리: ' + xl.steps.map((s) => s.label).join(' → '));
+    // v25.5: '적용한 정리'는 실행 스택(Undo history) 라벨을 단일 소스로 — 정렬처럼 xlLogStep이 없는 작업도 빠지지 않는다
+    const historySteps = (xl.history || []).map((h) => h.label).filter(Boolean);
+    const stepLabels = historySteps.length ? historySteps : (xl.steps || []).map((s) => s.label);
+    if (stepLabels.length) details.push('적용한 정리: ' + stepLabels.join(' → '));
+    // v25.5: 새로 생긴 평균·합계 등 결과 열의 최소·최대 + 이상치 경고 (전화번호가 섞여 3억~5억대가 나오는 오염을 저장 전에 잡는다)
+    const baseMaxMoney = moneyCols.reduce((mx, m) => Math.max(mx, Math.abs((m.before && m.before.max) || 0), Math.abs((m.after && m.after.max) || 0)), 0);
+    const baseColCount = (base.headers || []).length;
+    for (let c = baseColCount; c < cur.headers.length; c++) {
+      let min = Infinity, max = -Infinity, cnt = 0;
+      for (const r of cur.data) {
+        if (!Array.isArray(r) || isSummaryLikeRow(r)) continue;
+        const v = parseIntLike(r[c]);
+        if (v === null) continue;
+        if (v < min) min = v;
+        if (v > max) max = v;
+        cnt++;
+      }
+      if (!cnt) continue;
+      const colName = String(cur.headers[c] || (colLetter(c) + '열')).trim();
+      details.push('새 열 ‘' + colName + '’ (' + colLetter(c) + '열): 최소 ' + fmtNum(min) + ' ~ 최대 ' + fmtNum(max));
+      if (baseMaxMoney > 0 && Math.abs(max) >= baseMaxMoney * 100) {
+        details.push('⚠️ 이상치 의심: ‘' + colName + '’ 최댓값(' + fmtNum(max) + ')이 원래 금액 최댓값보다 100배 이상 큽니다. 전화번호·식별자가 섞였는지 확인하세요.');
+      }
+    }
     return { hasChanges: changes, headline: headline || (moneyCols.length ? '금액 변동 없음 — 원본 그대로입니다.' : '바뀐 내용 없음'), details: details, rowBefore: beforeRows, rowAfter: afterRows, rowDelta: rowDelta, editedCells: editedCells, dupRemoved: dupRemoved, blankRemoved: blankRemoved, moneyCols: moneyCols, changedMoney: changedMoney };
   }
   function xlDiffSummaryText() {
@@ -6128,6 +6271,7 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     applySavedSettings();
     updateDupModeUI();
     xlInitDiffConfirm(); // v25 TOP 2: 저장 전 확인창 옵션 복원 (기본 OFF — 바로 저장)
+    document.addEventListener('pointerdown', dismissToast, { passive: true }); // v25.5: 토스트 탭 즉시 닫힘
 
     // 업로드
     $('xlFileBtn').addEventListener('click', (e) => { e.stopPropagation(); $('xlFileInput').click(); });
@@ -6294,6 +6438,13 @@ html.large-ui .dz-sub,html.large-ui .dz-or{font-size:14px}
     // v18: ✏️ 표에서 바로 고치기 · ⚡ 내 작업 레시피
     initCellEdit();
     recipeLoad();
+    if ($('recipeToggleBtn')) $('recipeToggleBtn').addEventListener('click', () => {
+      const bar = $('recipeBar'); const tog = $('recipeToggleBtn');
+      if (!bar || !tog) return;
+      const collapsed = bar.classList.toggle('recipe-collapsed');
+      bar.dataset.userExpanded = collapsed ? '' : '1';
+      tog.textContent = collapsed ? '저장한 레시피 없음 · 펼치기' : '접기';
+    });
     $('recipeSelect').addEventListener('change', () => {
       recipeState.selName = $('recipeSelect').value;
       const rec = recipeState.list.find((r) => r.name === recipeState.selName);

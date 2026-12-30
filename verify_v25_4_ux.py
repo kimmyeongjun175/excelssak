@@ -87,8 +87,8 @@ def static_checks():
           and 'rel="canonical" href="https://kimmyeongjun175.github.io/excelssak/"' in src
           and '"@type": "FAQPage"' in src and '"@type": "WebApplication"' in src
           and "all rights reserved" in lic.lower() and len(re.findall(r"run:\s*python\s+test_\w+\.py", yml)) == 16, "")
-    check("문서 — README v25.4 안내·배지(version-v25.4 · QA-16%20suites) · CHANGELOG '## v25.4' 최신 + v25.3 이력 유지",
-          "v25.4" in readme and "version-v25.4" in readme and "QA-16%20suites" in readme
+    check("문서 — README v25.4 이력·현재 배지(version-v25.4 또는 version-v25.5 · QA-16%20suites) · CHANGELOG '## v25.4'가 v25.3보다 최신",
+          "v25.4" in readme and ("version-v25.4" in readme or "version-v25.5" in readme) and "QA-16%20suites" in readme
           and "verify_v25_4_ux.py" in readme and "v25-4-after-firstview-pc.png" in readme
           and "## v25.4" in changelog and changelog.index("## v25.4") < changelog.index("## v25.3"), "")
 

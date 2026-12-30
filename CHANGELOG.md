@@ -3,6 +3,32 @@
 > 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/) 스타일 · 버전은 최신이 위.
 > 라이선스: **All Rights Reserved** — 무단 복제·수정·재배포·상업적 이용 금지 ([`LICENSE`](LICENSE) · [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
+## v25.5 — 화면 녹화 분석(제미나이 Plus) 수정: 전화번호 평균 오염 차단 · 저장 전 확인창 정합성 · 쉬운 UX (2026-12-30)
+
+### Fixed (🔴 치명)
+- **가로 합계·평균 전화번호 오염 차단** — `parseIntLike`가 앞자리 `0`으로 시작하는 8자리 이상 숫자(`01012345678`)를 숫자로 읽던 문제를 막았습니다. `rowCalcIsIdentifierCol`(헤더 `번호·코드·우편·전화·연락처·휴대·계좌·사업자·송장·주민` 또는 값 40% 이상이 `0` 시작 8자리+)로 식별자 열을 판별해 **목록에 `⚠ 식별자 제외` 배지**를 붙이고 **체크해도 계산에서 원천 제외**(`safeSrc`)합니다. 식별자 열만 체크하면 오류 토스트로 멈춥니다.
+- **저장 전 확인창 '적용한 정리' 누락 수정** — `xl.steps` 대신 실행 스택(`xl.history`) 라벨을 단일 소스로 사용해 `내림차순 정렬` 같은 작업도 빠지지 않습니다. **새로 생긴 평균·합계 열의 최소·최대**를 표시하고, 최댓값이 원래 금액 최댓값의 100배 이상이면 **`⚠️ 이상치 의심`** 경고를 띄웁니다(`xlColumnNumericInfo`에 `max` 추가).
+- **× 열 계산기 과대계산 차단** — 헤더에 `단가`가 없으면 `금액 × 수량`을 자동 기본 매칭하지 않고 A·B 열을 비워 둡니다(`— 열을 선택하세요 —`). 빈 선택으로 실행하면 '계산할 두 열을 골라 주세요' 오류로 멈춥니다. `단가` 헤더가 있으면 기존처럼 `단가 × 수량` 자동 선택.
+
+### Changed (🟠 불편)
+- **중복 찾기 [🔍 표에서 보기 ↑]** — 결과 박스에서 클릭 한 번으로 미리보기의 첫 중복 행으로 자동 스크롤.
+- **토스트 위치·닫힘** — 하단(입력창 가림) → **상단 헤더 아래**(PC top 76px · 모바일 58px) · **2초 자동 닫힘**(오류 3.5초) · **탭(pointerdown) 즉시 닫힘** · `pointer-events:none` 유지로 뒤 버튼 클릭 방해 없음.
+- **정렬·빈 행 삭제 후 중복 표시 유지** — `xlChanged()`가 `dupFound` 상태면 중복을 자동 재계산(`xlBuildDupGroups`)합니다.
+- **1,000행 이하 단순 작업 가벼운 로딩** — 빈 행 삭제·중복 찾기/삭제는 전체 차단 모달 대신 버튼 스피너(`aria-busy::after`). 공백 정리·정렬·세로 합계는 기존 전체 로딩 오버레이 유지(v25.2 검증 호환).
+
+### Changed (🟡 더 쉽게)
+- 모바일 뷰포트에서는 편집 안내를 **`칸을 한 번 탭해 바로 고치세요 · 바꾼 칸은 노란색`** 짧은 문구로 분기(PC 문구 유지).
+- **레시피 0개 접힘 바** — 저장·기록 0개일 때 `저장한 레시피 없음 · 펼치기` 1줄 바로 축소(저장 버튼·프리셋·병합·백업/불러오기는 유지), `[펼치기]`로 펼치고 정리 작업을 하면 자동 펼침.
+- **'원본 파일' 열 체크박스** — 파일 1개일 때 `.merge-single`로 작게(11px·opacity .55), 2개 이상 합칠 때 크게.
+- 고정 `#` 열 오른쪽 1px 구분선·그림자·본문 셀 `padding-left:14px` · 확인창 닫기 버튼 `44×44px`·배경 딤 `.80` · 모바일 탭 우측 `padding-right:30px`로 `›` 겹침 완화.
+
+### Docs & Tests
+- `verify_v25_5_screenrec_fixes.py`(신규) · `v25-5-after-pc.png` / `v25-5-after-mobile.png` · `fix-plan-gemini-v25-5.md`(제미나이 설계 원문).
+- **기존 16 suites + `check_seo_v12.py` + `verify_clarity_v25_1.py` + `verify_v25_2_loading.py` + `verify_v25_3_firstview.py` + `verify_v25_4_ux.py` + `verify_v25_5_screenrec_fixes.py` 전부 PASS**.
+
+### Unchanged
+- Clarity `1011bhy1skk`(Strict 마스킹) · GA4 `G-91T2HVEFFX` · SEO/canonical/FAQ/JSON-LD · `LICENSE = All Rights Reserved` · qa.yml 16 suites(기존 스위트 변경 0).
+
 ## v25.4 — 클로드 초보자 UX 2차 지적 반영: 이득형 제목 · 모바일 샘플 버튼 · keep-all · 로딩 보강 (2026-12-30)
 
 ### Changed
