@@ -3,6 +3,31 @@
 > 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/) 스타일 · 버전은 최신이 위.
 > 라이선스: **All Rights Reserved** — 무단 복제·수정·재배포·상업적 이용 금지 ([`LICENSE`](LICENSE) · [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
+## v25.7 — 이탈 지점·다운로드 완료 추적: 개인정보 0% 단계별 이벤트 + exit_stage 비콘 (2026-12-31)
+
+### Added (개인정보 0% 퍼널 추적)
+- **화이트리스트 `trackEvent`** — 이벤트별 허용 키(`GA_EVENT_FIELDS`)와 허용 값(`GA_VALUE_RULES`: 탭 5종·형식 xlsx/csv/copy/png·출처 real/sample·행 구간·동작 코드·오류 코드·단계 이름)만 통과시키는 `gaSanitize`를 모든 전송 앞에 둡니다. 정의되지 않은 이벤트·키·값은 통째로 버려져 **파일명·셀 내용·전화번호·금액·입력 문구·오류 문구 원문이 실릴 수 없습니다**. 파일은 여전히 브라우저 밖으로 나가지 않습니다.
+- **새 이벤트**
+  - `tab_switch` {tab} — 실제로 다른 탭으로 옮길 때 1번(같은 탭 재클릭 X).
+  - `file_upload` 기존 파라미터 + `row_bucket` (`0`/`1-50`/`51-500`/`501-5000`/`5000+` — 행 수 구간만, 파일명 금지). 다섯 탭 모두 파싱이 끝나 표가 실제로 생겼을 때만 발사.
+  - `action_apply` {tab, action_type} — 정리(trim)·빈 행 삭제·중복 찾기/삭제·정렬·찾아 바꾸기·빈칸 채우기·가로/열 계산·세로 합계·앞자리 0 보호·형식 통일·1904 보정·직접 수정·원클릭/레시피·두 파일 비교·글→엑셀 변환·셀러 정산·학원 청구/입금 매칭·매장 재고/급여 계산.
+  - `diff_confirm_cancel` {kind} — 저장 전 확인창을 닫기·취소·배경·Esc로 닫았을 때(저장 버튼 경로 제외).
+  - `download_click` {tab, format, source} · `download_complete` {tab, format, source, row_bucket} — 저장(.xlsx/.csv)은 물론 복사(copy: TSV·요약·학원 문자)와 보고용 그림(png)까지 클릭과 완료를 따로 기록. 확인창 ‘바로 저장’ 버튼은 클릭을 중복 집계하지 않음.
+  - `error_shown` {stage, error_code} — 오류 토스트가 뜨면 어느 단계에서 어떤 코드(`read_failed`·`no_data`·`missing_input`·`export_failed`·`lib_unavailable`·`other`)인지만.
+  - `exit_stage` {last_stage, max_stage, did_upload, did_download, last_tab, transport_type:'beacon'} — `pagehide`·`visibilitychange→hidden` 시 같은 상태 서명으로는 1번만, 한 페이지 최대 3번(폭주 방지).
+- **Clarity 커스텀 태그** — `window.clarity('set', 'last_stage'|'did_upload'|'did_download')`, 비민감 코드·예/아니오만(`typeof window.clarity === 'function'`일 때만). Strict 마스킹·`data-clarity-mask` 46곳 그대로.
+- **탭 이름 표준화** — 모든 이벤트의 `tab` 값을 `excel`/`seller`/`academy`/`store`/`text`로 통일(내부 id `general`은 그대로 두고 전송 시 `excel`로 매핑). 기존 GA4 `download` {file_ext, tab} 이벤트는 계속 유지.
+- **왜 12/30 `file_upload 7`인데 `download 0`이었나** — 코드 점검 결과 일반 탭 `.xlsx`/`.csv`·공용 `downloadAoaXlsx/Csv`(셀러·학원·매장·글→엑셀·피벗·비교) 모두 저장 직후 `trackEvent('download')`가 있었고 버튼에 이벤트가 빠진 곳은 없었습니다. 다만 ① 확인창을 켜고 닫기만 한 시도(그날 `diff_confirm_open 1`) ② 생성 중 예외로 실패한 경우 ③ 보고용 그림(png)은 기록할 이벤트가 없어 “클릭했는데 왜 저장 안 됐는지”를 구분할 수 없었습니다. v25.7의 click/complete/cancel/error 4종으로 이 구멍을 메웠습니다.
+
+### Unchanged
+- `LICENSE = All Rights Reserved` · GA4 `G-91T2HVEFFX` · Clarity `1011bhy1skk` Strict · SEO 메타 · v25.2 로딩 오버레이 · v25.3~v25.6 첫 화면 레이아웃(모바일 `[파일 선택]`·`[샘플 체험]` 스크롤 없이) · v25.5 식별자 평균 차단·확인창 단일 소스 · 보이는 UI 문구 변경 0.
+- `qa.yml` 16 suites 무변경.
+
+### Tests & Docs
+- `verify_v25_7_funnel.py`(신규) — Mock gtag로 ① 탭 이동 ② 샘플/파일 업로드(row_bucket) ③ 정리·중복 찾기 action_apply ④ 확인창 열기/취소/저장 ⑤ xlsx·csv·copy 다운로드 완료 ⑥ 오류 토스트 error_shown ⑦ pagehide exit_stage 1회·중복 가드 ⑧ 전 이벤트 화이트리스트·개인정보 0% 전수 검사. **34/34 PASS** · 리포트 `qa-v25-7-funnel-report.md`.
+- `test_v19_growth_pack.py`·`test_v19_evil_10.py`·`test_v22_boss_pack.py`는 달라진 계약(tab `excel` 표준화 · file_upload `row_bucket` · 새 이벤트 허용 목록)만 갱신.
+- 기존 16 suites + `verify_v25_2_loading.py` + `verify_v25_3_firstview.py` + `verify_v25_4_ux.py` + `verify_v25_5_screenrec_fixes.py` + `verify_v25_6_firstview.py` + `verify_clarity_v25_1.py` + `check_seo_v12.py` **전부 PASS**.
+
 ## v25.6 — 첫 화면 개편: 기능 범위 제목 · 고객 문제 3개 입구 · 전/후 비교 이미지 (2026-12-30)
 
 ### Changed (첫 화면)

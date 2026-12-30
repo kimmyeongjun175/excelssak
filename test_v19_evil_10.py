@@ -1118,9 +1118,18 @@ def sc08(page):
 # ================================================================
 @scenario(9, "?tab= XSS·이상 파라미터", "?tab=dup · ?tab=invalid · ?tab=clean&foo=<script>alert(1)</script> 등 · GA 이벤트 유출 0")
 def sc09(page):
-    ALLOWED_TABS = {"general", "seller", "academy", "store", "text"}
-    ALLOWED_EVENTS = {"file_upload": {"upload_mode", "tab", "file_count"}, "sample_load": {"tab"},
-                      "download": {"file_ext", "tab"}, "tsv_copy": {"tab"}}
+    ALLOWED_TABS = {"excel", "seller", "academy", "store", "text"}
+    # v25.7: 단계·이탈 추적 이벤트 허용 스키마(코드/구간 값만 · 개인정보 없음)
+    ALLOWED_EVENTS = {"file_upload": {"upload_mode", "tab", "file_count", "row_bucket"}, "sample_load": {"tab"},
+                      "download": {"file_ext", "tab"}, "tsv_copy": {"tab"},
+                      "tab_switch": {"tab"}, "action_apply": {"tab", "action_type"},
+                      "download_click": {"tab", "format", "source"},
+                      "download_complete": {"tab", "format", "source", "row_bucket"},
+                      "diff_confirm_open": {"kind"}, "diff_confirm_cancel": {"kind"},
+                      "error_shown": {"stage", "error_code"}, "quick_action": {"action"},
+                      "entry_click": {"entry"}, "result_share_copy": {"tab"},
+                      "recipe_export": {"count"}, "recipe_import": {"count"},
+                      "exit_stage": {"last_stage", "max_stage", "did_upload", "did_download", "last_tab", "transport_type"}}
 
     def dl_events():
         raw = page.evaluate("""() => (window.dataLayer || []).map(a => { try { return Array.from(a); } catch (e) { return null; } }).filter(Boolean)""")
@@ -1209,7 +1218,7 @@ def sc09(page):
             bad_params.append((nm, params))
         if "tab" in params and params["tab"] not in ALLOWED_TABS:
             bad_params.append((nm, params))
-    check("GA4 이벤트 파라미터 — 허용된 키(upload_mode·tab·file_count·file_ext)와 허용 탭 값만 사용",
+    check("GA4 이벤트 파라미터 — 허용된 키(upload_mode·tab·file_count·row_bucket·file_ext 등)와 허용 값만 사용",
           len(bad_params) == 0, bad_params)
     check("전체 9개 이상 파라미터 탐색 — 콘솔 오류 0 · pageerror 0 · alert/confirm 다이얼로그 0",
           total_ce == 0 and total_pe == 0 and total_dialogs == 0, {"console": total_ce, "pageerror": total_pe, "dialogs": total_dialogs})

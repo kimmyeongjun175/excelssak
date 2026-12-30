@@ -2314,6 +2314,8 @@ html.large-ui .ba-sub{font-size:14.5px}
   function toast(message, type) {
     const el = $('toast');
     if (!el) return;
+    // v25.7: 오류·경고 노출 지점 추적 — 문구 원문·사용자 데이터는 보내지 않고 단계 이름+오류 코드만
+    if (type === 'error') { try { trackEvent('error_shown', { stage: gaFunnel.last, error_code: gaErrorCode(message) }); } catch (e) {} }
     el.textContent = message;
     el.className = 'toast toast-show' + (type === 'error' ? ' toast-error' : '');
     clearTimeout(toastTimer);
@@ -2405,11 +2407,179 @@ html.large-ui .ba-sub{font-size:14.5px}
   }
 
   // ===================== v19: GA4 커스텀 이벤트 (파일 내용·파일명 절대 미전송) =====================
+  // ===================== v25.7: 개인정보 0% 단계·이탈 퍼널 추적 =====================
+  //  · 나가는 값은 전부 '정해진 목록'의 짧은 코드뿐(탭 이름·형식·행 수 구간·단계 이름·오류 코드).
+  //  · 아래 화이트리스트에 없는 이벤트·키·값은 trackEvent가 통째로 버려서 파일명·셀 내용·전화번호·금액·입력 문구가
+  //    실수로라도 섞여 나가지 못하게 막는다.
+  const GA_TAB_NAME = { general: 'excel', seller: 'seller', academy: 'academy', store: 'store', text: 'text' };
+  const GA_TAB_VALUES = ['excel', 'seller', 'academy', 'store', 'text'];
+  const GA_FUNNEL_STAGES = ['land', 'tab_switch', 'quick_action', 'data_loaded', 'action_apply', 'diff_confirm_open', 'download_click', 'download_complete'];
+  const GA_STAGE_OF_EVENT = { tab_switch: 'tab_switch', quick_action: 'quick_action', entry_click: 'quick_action', sample_load: 'data_loaded', file_upload: 'data_loaded', action_apply: 'action_apply', diff_confirm_open: 'diff_confirm_open', download_click: 'download_click', download_complete: 'download_complete' };
+  const GA_ACTION_TYPES = ['trim', 'blank_delete', 'dup_find', 'dup_delete', 'sort_asc', 'sort_desc', 'replace', 'fill_blanks', 'row_calc', 'col_calc', 'col_share', 'col_discount', 'col_totals', 'leading_zero', 'inline_edit', 'fix_1904', 'format_phone', 'format_date', 'preset_run', 'recipe_run', 'file_compare', 'text_to_rows', 'settle_calc', 'billing_calc', 'bank_match', 'inventory_calc', 'payroll_calc', 'other'];
+  const GA_ERROR_CODES = ['read_failed', 'no_data', 'lib_unavailable', 'export_failed', 'missing_input', 'process_failed', 'other'];
+  const GA_VALUE_RULES = {
+    tab: GA_TAB_VALUES,
+    last_tab: GA_TAB_VALUES,
+    format: ['xlsx', 'csv', 'copy', 'png'],
+    file_ext: ['xlsx', 'csv'],
+    kind: ['xlsx', 'csv'],
+    upload_mode: ['single', 'multiple'],
+    source: ['real', 'sample'],
+    row_bucket: ['0', '1-50', '51-500', '501-5000', '5000+'],
+    action: ['merge', 'dup', 'sum'],
+    entry: ['text', 'dup', 'biz'],
+    action_type: GA_ACTION_TYPES,
+    stage: GA_FUNNEL_STAGES,
+    last_stage: GA_FUNNEL_STAGES,
+    max_stage: GA_FUNNEL_STAGES,
+    did_upload: ['yes', 'no'],
+    did_download: ['yes', 'no'],
+    error_code: GA_ERROR_CODES,
+    transport_type: ['beacon']
+  };
+  const GA_EVENT_FIELDS = {
+    tab_switch: ['tab'],
+    quick_action: ['action'],
+    entry_click: ['entry'],
+    sample_load: ['tab'],
+    file_upload: ['upload_mode', 'tab', 'file_count', 'row_bucket'],
+    action_apply: ['tab', 'action_type'],
+    diff_confirm_open: ['kind'],
+    diff_confirm_cancel: ['kind'],
+    download: ['file_ext', 'tab'],
+    download_click: ['tab', 'format', 'source'],
+    download_complete: ['tab', 'format', 'source', 'row_bucket'],
+    tsv_copy: ['tab'],
+    result_share_copy: ['tab'],
+    recipe_export: ['count'],
+    recipe_import: ['count'],
+    error_shown: ['stage', 'error_code'],
+    exit_stage: ['last_stage', 'max_stage', 'did_upload', 'did_download', 'last_tab', 'transport_type']
+  };
+  const GA_NUMERIC_FIELDS = ['file_count', 'count'];
+  function gaSanitize(name, params) {
+    const fields = GA_EVENT_FIELDS[name];
+    if (!fields) return null; // 정의되지 않은 이벤트는 보내지 않음
+    const out = {};
+    if (!params || typeof params !== 'object') return out;
+    fields.forEach((k) => {
+      if (!Object.prototype.hasOwnProperty.call(params, k)) return;
+      const v = params[k];
+      if (GA_NUMERIC_FIELDS.indexOf(k) !== -1) {
+        const n = Number(v);
+        if (Number.isFinite(n) && n >= 0 && n <= 1000000) out[k] = Math.round(n);
+        return;
+      }
+      const s = String(v == null ? '' : v);
+      if ((k === 'tab' || k === 'last_tab') && GA_TAB_NAME[s]) { out[k] = GA_TAB_NAME[s]; return; }
+      const rule = GA_VALUE_RULES[k];
+      if (!rule || rule.indexOf(s) === -1) return;
+      out[k] = s;
+    });
+    return out;
+  }
+  const gaFunnel = { last: 'land', max: 'land', maxIdx: 0, didUpload: false, didDownload: false, exitSent: {}, exitCount: 0 };
+  const gaDataSource = { general: 'real', seller: 'real', academy: 'real', store: 'real', text: 'real' };
+  function clarityTag(k, v) {
+    try { if (typeof window.clarity === 'function') window.clarity('set', k, String(v)); } catch (e) {}
+  }
+  function gaFunnelStage(stage) {
+    const i = GA_FUNNEL_STAGES.indexOf(stage);
+    if (i < 0) return;
+    gaFunnel.last = stage;
+    if (i > gaFunnel.maxIdx) { gaFunnel.maxIdx = i; gaFunnel.max = stage; }
+    // Clarity 비민감 커스텀 태그(단계 이름·예/아니오만)
+    clarityTag('last_stage', gaFunnel.max);
+    clarityTag('did_upload', gaFunnel.didUpload ? 'yes' : 'no');
+    clarityTag('did_download', gaFunnel.didDownload ? 'yes' : 'no');
+  }
+  function rowBucket(n) {
+    const v = Number(n) || 0;
+    if (v <= 0) return '0';
+    if (v <= 50) return '1-50';
+    if (v <= 500) return '51-500';
+    if (v <= 5000) return '501-5000';
+    return '5000+';
+  }
   function trackEvent(name, params) {
     try {
-      if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+      const p = params || {};
+      // v25.7: 퍼널 단계·데이터 출처는 로컬 상태로만 갱신(개인정보 없음)
+      if (name === 'sample_load' && p.tab) gaDataSource[p.tab] = 'sample';
+      if (name === 'file_upload') { gaFunnel.didUpload = true; if (p.tab) gaDataSource[p.tab] = 'real'; }
+      if (name === 'download_complete') gaFunnel.didDownload = true;
+      const stage = GA_STAGE_OF_EVENT[name];
+      if (stage) gaFunnelStage(stage);
+      if (typeof window.gtag !== 'function') return;
+      const clean = gaSanitize(name, p);
+      if (!clean) return;
+      window.gtag('event', name, clean);
     } catch (e) { /* 통계 호출이 실패해도 앱에는 영향 없음 */ }
   }
+  function gaSourceOf(tabId) { return gaDataSource[tabId] === 'sample' ? 'sample' : 'real'; }
+  function trackFileUpload(tabId, mode, count, rows) {
+    trackEvent('file_upload', { upload_mode: mode, tab: tabId, file_count: count, row_bucket: rowBucket(rows) });
+  }
+  function trackDownloadClick(tabId, format) {
+    const id = tabId || activeTabId();
+    trackEvent('download_click', { tab: id, format: format, source: gaSourceOf(id) });
+  }
+  function trackDownloadComplete(tabId, format, rows) {
+    const id = tabId || activeTabId();
+    trackEvent('download_complete', { tab: id, format: format, source: gaSourceOf(id), row_bucket: rowBucket(rows) });
+  }
+  function gaRowCount(tabId) {
+    if (tabId === 'general') return xl.data.length;
+    if (tabId === 'seller') return seller.orders.length;
+    if (tabId === 'academy') return academy.students.length;
+    if (tabId === 'store') return store.invRows.length || store.payWorkers.length;
+    if (tabId === 'text') return textState.rows.length;
+    return 0;
+  }
+  function gaActionType(label) {
+    const s = String(label || '');
+    if (s.indexOf('가로 평균') === 0) return 'row_calc';
+    if (s.indexOf('열 계산') === 0) return 'col_calc';
+    if (s.indexOf('비중') === 0) return 'col_share';
+    if (s.indexOf('할인율') === 0) return 'col_discount';
+    if (s.indexOf('세로 합계') === 0) return 'col_totals';
+    if (s.indexOf('송장번호 앞자리') === 0) return 'leading_zero';
+    if (s === '셀 직접 수정') return 'inline_edit';
+    if (s === '중복 행 삭제') return 'dup_delete';
+    if (s === '앞뒤 공백 제거') return 'trim';
+    if (s === '빈 행 삭제') return 'blank_delete';
+    if (s === '오름차순 정렬') return 'sort_asc';
+    if (s === '내림차순 정렬') return 'sort_desc';
+    if (s === '찾아 바꾸기') return 'replace';
+    if (s === '빈칸 채우기') return 'fill_blanks';
+    if (s.indexOf('Mac(1904)') === 0) return 'fix_1904';
+    if (s === '전화번호 형식 통일') return 'format_phone';
+    if (s === '날짜 형식 통일') return 'format_date';
+    return 'other';
+  }
+  // 오류 문구 원문은 절대 보내지 않고, 미리 정한 코드로만 분류한다
+  function gaErrorCode(msg) {
+    const s = String(msg || '');
+    if (/라이브러리/.test(s)) return 'lib_unavailable';
+    if (/먼저 .*(불러와|붙여넣|올려|만들어)|내려받을 데이터가 없|복사할 데이터가 없|비교할 B 파일/.test(s)) return 'no_data';
+    if (/찾을 내용|골라 주세요|대상 열|열을 찾지 못|입력해 주세요|정렬할 행|정렬하지 않았/.test(s)) return 'missing_input';
+    if (/만들지 못했|복사하지 못|저장하지 못|저장.*못했/.test(s)) return 'export_failed';
+    if (/읽지 못했|읽을 수 있는|파일만 올려|표를 찾지 못|깨진|지원하지 않는|합치지 못|너무 큽|초과/.test(s)) return 'read_failed';
+    return 'other';
+  }
+  function sendExitStage() {
+    try {
+      const payload = { last_stage: gaFunnel.last, max_stage: gaFunnel.max, did_upload: gaFunnel.didUpload ? 'yes' : 'no', did_download: gaFunnel.didDownload ? 'yes' : 'no', last_tab: activeTabId(), transport_type: 'beacon' };
+      const sig = JSON.stringify(payload);
+      if (gaFunnel.exitSent[sig]) return; // 같은 상태로 hidden→pagehide가 연달아 와도 1번만
+      if (gaFunnel.exitCount >= 3) return; // 한 페이지에서 최대 3번(폭주 방지)
+      gaFunnel.exitSent[sig] = true;
+      gaFunnel.exitCount++;
+      trackEvent('exit_stage', payload);
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sendExitStage(); });
+  window.addEventListener('pagehide', sendExitStage);
   function activeTabId() {
     const p = document.querySelector('.tabpanel:not([hidden])');
     return p ? (p.getAttribute('data-panel') || 'general') : 'general';
@@ -2420,11 +2590,13 @@ html.large-ui .ba-sub{font-size:14.5px}
     const canonical = TAB_ALIASES[String(id || '').trim().toLowerCase()];
     if (!canonical) return false;
     if (cellEdit) xlFinishCellEdit(true); // v21 TOP 3 (#29): 편집 중 탭 이동 충돌 방지
+    const prevTab = activeTabId();
     const tabs = $$('.tab');
     const btn = tabs.find((b) => b.getAttribute('data-tab') === canonical);
     if (!btn) return false;
     tabs.forEach((b) => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     $$('.tabpanel').forEach((p) => { p.hidden = p.getAttribute('data-panel') !== canonical; });
+    if (prevTab !== canonical) trackEvent('tab_switch', { tab: canonical }); // v25.7: 탭 이동 퍼널
     return true;
   }
   function applyTabFromQuery() {
@@ -2957,6 +3129,13 @@ html.large-ui .ba-sub{font-size:14.5px}
       }
     });
     if (xl.history.length > HISTORY_LIMIT) xl.history.shift();
+    // v25.7: 실제 작업 실행 추적 — 레시피·원클릭은 한 번에 1건(preset_run/recipe_run), 나머지는 동작 코드
+    if (recipeBatch) {
+      const batchLabel = String(recipeBatch.label || '');
+      trackEvent('action_apply', { tab: 'general', action_type: batchLabel.indexOf('원클릭') === 0 ? 'preset_run' : 'recipe_run' });
+    } else {
+      trackEvent('action_apply', { tab: 'general', action_type: gaActionType(label) });
+    }
   }
 
   // v18: 바뀐 칸(노란 표시) 기록·이동
@@ -4722,6 +4901,7 @@ html.large-ui .ba-sub{font-size:14.5px}
     renderXlPreview();
     if (xl.dupCount > 0) toast('중복 ' + xl.dupCount + '건을 찾았습니다. 미리보기의 노란색 행을 확인하세요.');
     else toast('중복된 값이 없습니다.');
+    if (!recipeBatch) trackEvent('action_apply', { tab: 'general', action_type: 'dup_find' }); // v25.7
   }
 
   function xlDeleteDups() {
@@ -5081,6 +5261,7 @@ html.large-ui .ba-sub{font-size:14.5px}
   // 저장 전 확인창(모달) — 기본은 꺼져 있어 다운로드 버튼 1번이면 바로 저장됩니다(기존 흐름 유지)
   let pendingDiffKind = '';
   let xlDiffBypassOnce = false; // v25: 모달의 ‘바로 저장’ 버튼 한 번만 확인창 건너뛰기 (함수 시그니처 유지)
+  let xlDownloadFromModal = false; // v25.7: 확인창 ‘바로 저장’으로 들어온 다운로드는 download_click을 다시 세지 않음
   function xlDiffConfirmOn() { const c = $('xlDiffConfirmChk'); return !!(c && c.checked); }
   function xlInitDiffConfirm() {
     let on = false;
@@ -5105,16 +5286,21 @@ html.large-ui .ba-sub{font-size:14.5px}
     setTimeout(() => { const b = $('xlDiffSaveXlsx'); if (b && b.focus) { try { b.focus(); } catch (e) {} } }, 20);
     return true;
   }
-  function xlCloseDiffModal() {
+  function xlCloseDiffModal(bySave) {
     const modal = $('xlDiffModal');
+    const wasOpen = !!(modal && !modal.hidden);
+    const kind = pendingDiffKind;
     if (modal) modal.hidden = true;
     pendingDiffKind = '';
+    // v25.7: 저장하지 않고 닫기만 한 경우(닫기·취소·배경·Esc) — 저장 버튼 경로(bySave)는 제외
+    if (wasOpen && bySave !== true) trackEvent('diff_confirm_cancel', { kind: kind || 'xlsx' });
   }
   function xlDiffModalSave(kind) {
     const skip = $('xlDiffSkipChk');
     if (skip && skip.checked) xlSetDiffConfirm(false); // 다음부턴 바로 저장
-    xlCloseDiffModal();
+    xlCloseDiffModal(true);
     xlDiffBypassOnce = true;
+    xlDownloadFromModal = true;
     if (kind === 'csv') xlDownloadCsv(true);
     else xlDownloadXlsx(true);
   }
@@ -5423,6 +5609,8 @@ html.large-ui .ba-sub{font-size:14.5px}
 
   function xlDownloadXlsx() {
     if (cellEdit) xlFinishCellEdit(true); // v21 TOP 3 (#29): 편집 중 다운로드 충돌 방지
+    if (xlDownloadFromModal) xlDownloadFromModal = false;
+    else trackDownloadClick('general', 'xlsx'); // v25.7: 다운로드 버튼 클릭(확인창 저장 버튼 경로 제외)
     if (!ensureXlsx()) return;
     if (!xl.headers.length) { toast('내려받을 데이터가 없습니다.', 'error'); return; }
     // v25 TOP 2: ‘저장 전 확인창’ 옵션이 켜져 있으면 바뀐 내용 확인창을 먼저 띄웁니다 (기본 OFF — 바로 저장)
@@ -5481,6 +5669,7 @@ html.large-ui .ba-sub{font-size:14.5px}
       triggerDownload(blob, filename);
       toast('‘' + filename + '’ 파일을 내려받았습니다.' + (withReport ? ' (정리_리포트 시트 포함)' : '') + (formulaCells ? ' · 진짜 수식 ' + formulaCells + '칸(합계·평균 ' + summaryFormulaCells + ' + 가로·열 계산 ' + colFormulaCells + ')' : '') + (guardSkipped ? ' · 텍스트 숫자 ' + guardSkipped + '칸은 수식 대신 값으로 저장(Excel 재계산 오류 방지)' : '') + (zeroSkipped ? ' · 0 제외 평균 ' + zeroSkipped + '칸은 수식 대신 값(Excel AVERAGE는 0을 포함)' : '') + (mismatchCount ? ' · 합계 불일치 ' + mismatchCount + '칸은 원본 값 그대로 저장(데이터 합계와 달라 수식을 넣지 않음)' : '') + xlLargeSkipWarning());
       trackEvent('download', { file_ext: 'xlsx', tab: 'general' });
+      trackDownloadComplete('general', 'xlsx', xl.data.length); // v25.7
       markDownloaded('general');
     } catch (err) {
       console.error(err);
@@ -5490,6 +5679,8 @@ html.large-ui .ba-sub{font-size:14.5px}
 
   function xlDownloadCsv() {
     if (cellEdit) xlFinishCellEdit(true); // v21 TOP 3 (#29): 편집 중 다운로드 충돌 방지
+    if (xlDownloadFromModal) xlDownloadFromModal = false;
+    else trackDownloadClick('general', 'csv'); // v25.7
     if (!xl.headers.length) { toast('내려받을 데이터가 없습니다.', 'error'); return; }
     // v25 TOP 2: ‘저장 전 확인창’ 옵션(기본 OFF)
     const diffBypass = xlDiffBypassOnce;
@@ -5503,6 +5694,7 @@ html.large-ui .ba-sub{font-size:14.5px}
     triggerDownload(blob, filename);
     toast('‘' + filename + '’ 파일을 내려받았습니다.' + xlLargeSkipWarning());
     trackEvent('download', { file_ext: 'csv', tab: 'general' });
+    trackDownloadComplete('general', 'csv', xl.data.length); // v25.7
     markDownloaded('general');
   }
 
@@ -5522,6 +5714,7 @@ html.large-ui .ba-sub{font-size:14.5px}
   }
   async function xlCopyShareSummary() {
     if (!xl.headers.length) { toast('먼저 파일을 불러와 주세요.', 'error'); return false; }
+    trackDownloadClick('general', 'copy'); // v25.7
     const text = xlShareSummaryText();
     let ok = false;
     try {
@@ -5535,6 +5728,7 @@ html.large-ui .ba-sub{font-size:14.5px}
       return false;
     }
     trackEvent('result_share_copy', { tab: 'general' }); // v22: GA4 커스텀 이벤트 1개 추가
+    trackDownloadComplete('general', 'copy', xl.data.length); // v25.7
     if (note) note.textContent = text;
     toast('결과 요약을 복사했어요! 팀원·상사에게 붙여넣기만 하면 됩니다. (파일 내용·개인정보 없음)');
     return true;
@@ -5638,12 +5832,15 @@ html.large-ui .ba-sub{font-size:14.5px}
     } catch (e) { return false; }
   }
   async function copyTsvText(text) {
+    const dlTab = activeTabId();
+    const dlRows = Math.max(0, String(text || '').split(/\r?\n/).length - 1);
+    trackDownloadClick(dlTab, 'copy'); // v25.7: 복사도 '가져가기' 경로
     let ok = false;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; }
     } catch (e) { ok = false; }
     if (!ok) ok = legacyCopyText(text);
-    if (ok) { trackEvent('tsv_copy', { tab: activeTabId() }); toast('복사됐어요! 엑셀에서 Ctrl+V를 누르세요.'); return true; }
+    if (ok) { trackEvent('tsv_copy', { tab: dlTab }); trackDownloadComplete(dlTab, 'copy', dlRows); toast('복사됐어요! 엑셀에서 Ctrl+V를 누르세요.'); return true; }
     toast('복사하지 못했어요. 브라우저 주소창의 클립보드 권한을 허용한 뒤 다시 눌러 주세요.', 'error');
     return false;
   }
@@ -6041,6 +6238,7 @@ html.large-ui .ba-sub{font-size:14.5px}
         toast('‘' + name + '’은(는) 확장자만 .xls인 HTML 표 파일입니다. 읽기는 했지만 17자리 송장번호가 뭉개질 수 있어요. 엑셀에서 .xlsx로 다시 저장해 올리면 정확하게 처리됩니다.');
       } else if (xl.data.length > 50000) toast('행이 ' + xl.data.length.toLocaleString('ko-KR') + '개로 아주 많아요. 계산·다운로드가 느릴 수 있습니다.');
       else toast('‘' + name + '’ 파일을 불러왔습니다.');
+      return true;
     } catch (err) {
       console.error(err);
       if (fakeXls) {
@@ -6048,6 +6246,7 @@ html.large-ui .ba-sub{font-size:14.5px}
       } else {
         toast('파일을 읽지 못했습니다. 파일이 손상되었거나 지원하지 않는 형식일 수 있습니다.', 'error');
       }
+      return false;
     }
   }
 
@@ -6190,13 +6389,15 @@ html.large-ui .ba-sub{font-size:14.5px}
     const supported = list.filter(isSheetFileName);
     if (list.length === 1) {
       if (!supported.length) { toast('엑셀(.xlsx, .xls) 또는 엑셀표(.csv) 파일만 올려 주세요.', 'error'); return; }
-      trackEvent('file_upload', { upload_mode: 'single', tab: 'general', file_count: 1 });
-      return handleExcelFile(supported[0]);
+      const okSingle = await handleExcelFile(supported[0]);
+      if (okSingle) trackFileUpload('general', 'single', 1, xl.data.length); // v25.7: 행 수 구간 포함
+      return;
     }
     if (!supported.length) { toast('엑셀(.xlsx, .xls) 또는 엑셀표(.csv) 파일만 올려 주세요.', 'error'); return; }
     if (supported.length === 1) {
-      trackEvent('file_upload', { upload_mode: 'single', tab: 'general', file_count: 1 });
-      return handleExcelFile(supported[0]);
+      const okSingle2 = await handleExcelFile(supported[0]);
+      if (okSingle2) trackFileUpload('general', 'single', 1, xl.data.length); // v25.7
+      return;
     }
     if (!ensureXlsx()) return;
     try {
@@ -6229,7 +6430,7 @@ html.large-ui .ba-sub{font-size:14.5px}
         const dotNoteSingle = xlDotAmbiguousNotice();
         if (dotNoteSingle) xl.notices.push(dotNoteSingle);
         showWorkView(); renderExcel();
-        trackEvent('file_upload', { upload_mode: 'single', tab: 'general', file_count: 1 });
+        if (ok) trackFileUpload('general', 'single', 1, xl.data.length); // v25.7
         return;
       }
       const addOrig = !$('xlMergeOrigChk') || $('xlMergeOrigChk').checked;
@@ -6249,7 +6450,7 @@ html.large-ui .ba-sub{font-size:14.5px}
       if (dotNoteMerged) mNotices.push(dotNoteMerged);
       xl.notices = mNotices;
       renderFileBar();
-      trackEvent('file_upload', { upload_mode: 'multiple', tab: 'general', file_count: res.files });
+      trackFileUpload('general', 'multiple', res.files, res.rows); // v25.7
       toast(res.files + '개 파일 병합 완료 (총 ' + res.rows + '행)' + (res.skippedSummary ? ' · 합계 등 요약 행 ' + res.skippedSummary + '개 제외' : ''));
     } catch (err) {
       console.error(err);
@@ -6296,7 +6497,7 @@ html.large-ui .ba-sub{font-size:14.5px}
     $('xlFileInput').value = '';
     pendingQuickSection = '';
     xlQuickNote('파일을 올리면 ‘중복 지우기’는 중복 찾기 칸으로, ‘합계·평균 내기’는 계산 칸으로 바로 이동해요.');
-    xlCloseDiffModal();
+    xlCloseDiffModal(true);
     showUploadView();
     updateSteps();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -6523,8 +6724,8 @@ html.large-ui .ba-sub{font-size:14.5px}
     if ($('xlDiffPreviewBtn')) $('xlDiffPreviewBtn').addEventListener('click', () => { if (!xl.headers.length) { toast('먼저 파일을 불러와 주세요.', 'error'); return; } xlOpenDiffModal('xlsx'); });
     if ($('xlDiffSaveXlsx')) $('xlDiffSaveXlsx').addEventListener('click', (e) => withLoading('엑셀 파일 만드는 중…', () => xlDiffModalSave('xlsx'), e.currentTarget));
     if ($('xlDiffSaveCsv')) $('xlDiffSaveCsv').addEventListener('click', (e) => withLoading('CSV 파일 만드는 중…', () => xlDiffModalSave('csv'), e.currentTarget));
-    if ($('xlDiffClose')) $('xlDiffClose').addEventListener('click', xlCloseDiffModal);
-    if ($('xlDiffCancel')) $('xlDiffCancel').addEventListener('click', xlCloseDiffModal);
+    if ($('xlDiffClose')) $('xlDiffClose').addEventListener('click', () => xlCloseDiffModal());
+    if ($('xlDiffCancel')) $('xlDiffCancel').addEventListener('click', () => xlCloseDiffModal());
     if ($('xlDiffModal')) $('xlDiffModal').addEventListener('click', (e) => { if (e.target === $('xlDiffModal')) xlCloseDiffModal(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('xlDiffModal') && !$('xlDiffModal').hidden) xlCloseDiffModal(); });
 
@@ -6845,6 +7046,9 @@ html.large-ui .ba-sub{font-size:14.5px}
   }
 
   function downloadAoaXlsx(sheets, filename) {
+    const dlTab = activeTabId();
+    const dlRows = (sheets && sheets[0] && sheets[0].aoa) ? Math.max(0, sheets[0].aoa.length - 1) : 0;
+    trackDownloadClick(dlTab, 'xlsx'); // v25.7
     if (!ensureXlsx()) return false;
     try {
       const wb = XLSX.utils.book_new();
@@ -6858,7 +7062,8 @@ html.large-ui .ba-sub{font-size:14.5px}
       const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
       triggerDownload(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), filename);
       toast('‘' + filename + '’ 파일을 내려받았습니다.');
-      trackEvent('download', { file_ext: 'xlsx', tab: activeTabId() });
+      trackEvent('download', { file_ext: 'xlsx', tab: dlTab });
+      trackDownloadComplete(dlTab, 'xlsx', dlRows); // v25.7
       return true;
     } catch (err) {
       console.error(err);
@@ -6867,10 +7072,14 @@ html.large-ui .ba-sub{font-size:14.5px}
     }
   }
   function downloadAoaCsv(aoa, filename) {
+    const dlTab = activeTabId();
+    const dlRows = Math.max(0, (aoa ? aoa.length : 0) - 1);
+    trackDownloadClick(dlTab, 'csv'); // v25.7
     const csv = '﻿' + toCsvText(aoa);
     triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8' }), filename);
     toast('‘' + filename + '’ 파일을 내려받았습니다.');
-    trackEvent('download', { file_ext: 'csv', tab: activeTabId() });
+    trackEvent('download', { file_ext: 'csv', tab: dlTab });
+    trackDownloadComplete(dlTab, 'csv', dlRows); // v25.7
   }
 
   function firstTextCol() {
@@ -7076,6 +7285,7 @@ html.large-ui .ba-sub{font-size:14.5px}
     cmp.result = { aCol: aCol, bCol: bCol, common: common, aOnly: aOnly, bOnly: bOnly };
     cmp.filter = 'all';
     renderCmpResult();
+    trackEvent('action_apply', { tab: 'general', action_type: 'file_compare' }); // v25.7
     toast('공통 ' + common.length + '건 · A만 ' + aOnly.length + '건 · B만 ' + bOnly.length + '건');
   }
 
@@ -7168,6 +7378,7 @@ html.large-ui .ba-sub{font-size:14.5px}
   ].join('\n');
   const TEXT_MASK = '\u0000';
   const textState = { rows: [], fileText: '', fullText: null, filter: 'all' };
+  let textQuietParse = false; // v25.7: 샘플·파일 불러오기로 표가 생기는 경우는 action_apply로 세지 않음
   const TEXT_NAME_STOP = new Set(['빠른배송', '급하게', '문앞', '경비실', '부재시', '감사합니다', '부탁', '부탁드려요', '답장', '안녕하세요', '수고하세요', '주문', '메모', '요청', '요청사항', '배송', '결제', '완료', '취소', '변경', '교환', '환불', '선물', '포장', '주세요', '오늘', '내일', '어제', '선불', '착불', '현금', '카드', '문의', '주문해요', '주문할게요', '입금할게요', '부탁해요', '감사해요', '연락주세요', '전화주세요']);
   const TEXT_ADDR_STOP = new Set(['빠른배송', '급하게', '문앞', '경비실', '부재시', '배송메시지', '요청사항', '메모', '전화주세요', '연락주세요', '감사합니다', '선물포장', '포장', '부탁드려요', '부탁해요']);
   const TEXT_KV_MAP = {
@@ -7779,6 +7990,7 @@ html.large-ui .ba-sub{font-size:14.5px}
   function onTextInput() {
     if (textInputTimer) { clearTimeout(textInputTimer); textInputTimer = 0; }
     const ta = $('textInput');
+    const hadRows = textState.rows.length > 0;
     try {
       textState.rows = parseTextToRows(textState.fullText != null ? textState.fullText : (ta ? ta.value : ''));
     } catch (err) {
@@ -7786,6 +7998,8 @@ html.large-ui .ba-sub{font-size:14.5px}
       textState.rows = [];
     }
     renderTextTab();
+    // v25.7: 글 → 엑셀 변환 실행 — 빈 글에서 표가 처음 생길 때 1번만(타이핑마다 X)
+    if (!hadRows && textState.rows.length > 0 && !textQuietParse) trackEvent('action_apply', { tab: 'text', action_type: 'text_to_rows' });
   }
   function textDownload(kind) {
     // v15: 디바운스 대기 중에 눌러도 최신 입력을 먼저 파싱(flush)
@@ -7917,11 +8131,13 @@ html.large-ui .ba-sub{font-size:14.5px}
       ta.value = text;
       textState.fileText = ta.value;
     }
+    textQuietParse = true;
     onTextInput();
+    textQuietParse = false;
     const lineCount = text.replace(/\r\n?/g, '\n').split('\n').filter((l) => l.trim() !== '').length;
     const encLabel = textEncLabel(out.enc);
     setTextFileNote('📂 ' + name + ' 불러옴 · ' + encLabel + ' · ' + lineCount + '줄 → ' + textState.rows.length + '건 정리' + (textState.fullText != null ? ' · 파일이 커서 입력칸에는 표시하지 않았어요(표·다운로드에는 전체 반영)' : ''));
-    trackEvent('file_upload', { upload_mode: 'single', tab: 'text', file_count: 1 });
+    trackFileUpload('text', 'single', 1, textState.rows.length); // v25.7
     toast('📂 ' + name + ' 파일을 불러왔어요 (' + encLabel + ' · ' + lineCount + '줄). 표를 확인해 보세요.');
   }
   function initText() {
@@ -7932,7 +8148,9 @@ html.large-ui .ba-sub{font-size:14.5px}
       ta.value = TEXT_SAMPLE;
       textState.fileText = '';
       textState.fullText = null;
+      textQuietParse = true;
       onTextInput();
+      textQuietParse = false;
       setTextFileNote('');
       toast('카톡 주문 예시 4줄을 넣었습니다. 표가 바로 바뀌는지 보세요.');
       ta.focus();
@@ -8158,7 +8376,7 @@ html.large-ui .ba-sub{font-size:14.5px}
     $('sellerFileInput').addEventListener('change', (e) => {
       const files = e.target.files ? Array.from(e.target.files) : [];
       e.target.value = '';
-      if (files.length) { trackEvent('file_upload', { upload_mode: files.length > 1 ? 'multiple' : 'single', tab: 'seller', file_count: files.length }); withLoading('파일 읽는 중… (' + (files[0].name || '주문서') + (files.length > 1 ? ' 외 ' + (files.length - 1) + '개' : '') + ')', () => sellerAddFiles(files)); }
+      if (files.length) withLoading('파일 읽는 중… (' + (files[0].name || '주문서') + (files.length > 1 ? ' 외 ' + (files.length - 1) + '개' : '') + ')', () => sellerAddFiles(files));
     });
     $('sellerSampleBtn').addEventListener('click', sellerLoadSample);
     $('sellerSampleBtn').addEventListener('click', () => trackEvent('sample_load', { tab: 'seller' }));
@@ -8233,6 +8451,10 @@ html.large-ui .ba-sub{font-size:14.5px}
     }
     if (!seller.files.length) { toast('읽을 수 있는 주문서가 없습니다.', 'error'); return; }
     sellerRebuild(true);
+    if (seller.orders.length) {
+      trackFileUpload('seller', files.length > 1 ? 'multiple' : 'single', files.length, seller.orders.length); // v25.7
+      trackEvent('action_apply', { tab: 'seller', action_type: 'settle_calc' }); // v25.7
+    }
   }
 
   function sellerLoadSample() {
@@ -8874,7 +9096,7 @@ html.large-ui .ba-sub{font-size:14.5px}
     $('acadFileInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'academy', file_count: 1 }); withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => acadAddFile(f)); }
+      if (f) withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => acadAddFile(f));
     });
     $('acadSampleBtn').addEventListener('click', acadLoadSample);
     $('acadSampleBtn').addEventListener('click', () => trackEvent('sample_load', { tab: 'academy' }));
@@ -8883,7 +9105,7 @@ html.large-ui .ba-sub{font-size:14.5px}
     $('acadBankInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'academy', file_count: 1 }); withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => acadAddBank(f)); }
+      if (f) withLoading('파일 읽는 중… (' + (f.name || '파일') + ')', () => acadAddBank(f));
     });
     $('acadBankSampleBtn').addEventListener('click', acadLoadBankSample);
     const acadFields = { acadName: 'name', acadSessions: 'sessions', acadAbsentMode: 'absentMode', acadDiscount: 'discount', acadKeywords: 'keywords', acadAmountTol: 'amountTol' };
@@ -8978,6 +9200,8 @@ html.large-ui .ba-sub{font-size:14.5px}
       $('acadBankMapNote').textContent = '';
       busyUpdate('계산하는 중… (수강료 계산)');
       acadBuild();
+      trackFileUpload('academy', 'single', 1, academy.students.length); // v25.7
+      trackEvent('action_apply', { tab: 'academy', action_type: 'billing_calc' }); // v25.7
       toast('수강생 ' + academy.data.length + '명을 불러왔습니다.');
     } catch (err) {
       console.error(err);
@@ -9033,6 +9257,8 @@ html.large-ui .ba-sub{font-size:14.5px}
       $('acadBankMapNote').textContent = acadBankMapText(t.headers, map);
       busyUpdate('계산하는 중… (입금 매칭)');
       acadBuild();
+      trackFileUpload('academy', 'single', 1, academy.payments.length); // v25.7
+      trackEvent('action_apply', { tab: 'academy', action_type: 'bank_match' }); // v25.7
       toast('입금내역 ' + academy.payments.length + '건을 읽었습니다.');
     } catch (err) {
       console.error(err);
@@ -9568,6 +9794,7 @@ html.large-ui .ba-sub{font-size:14.5px}
 
   function acadCopy() {
     if (!academy.students.length) { toast('먼저 수강생을 불러와 주세요.', 'error'); return; }
+    trackDownloadClick('academy', 'copy'); // v25.7
     const text = acadMessages().map((m) => m.phone + '\t' + m.msg).join('\n');
     const fallback = () => {
       const ta = document.createElement('textarea');
@@ -9580,9 +9807,10 @@ html.large-ui .ba-sub{font-size:14.5px}
       try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       ta.remove();
       toast(ok ? '문자 발송 목록을 복사했습니다.' : '복사하지 못했습니다. .xlsx/.csv로 내려받아 주세요.', ok ? undefined : 'error');
+      if (ok) trackDownloadComplete('academy', 'copy', academy.students.length); // v25.7
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => toast('문자 발송 목록을 복사했습니다. (연락처 + 문구)')).catch(fallback);
+      navigator.clipboard.writeText(text).then(() => { toast('문자 발송 목록을 복사했습니다. (연락처 + 문구)'); trackDownloadComplete('academy', 'copy', academy.students.length); }).catch(fallback);
     } else fallback();
   }
 
@@ -9709,17 +9937,17 @@ html.large-ui .ba-sub{font-size:14.5px}
     $('storeSalesInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'store', file_count: 1 }); withLoading('파일 읽는 중… (' + (f.name || '판매내역') + ')', () => storeAddSales(f)); }
+      if (f) withLoading('파일 읽는 중… (' + (f.name || '판매내역') + ')', () => storeAddSales(f));
     });
     $('storeStockInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'store', file_count: 1 }); withLoading('파일 읽는 중… (' + (f.name || '재고현황') + ')', () => storeAddStock(f)); }
+      if (f) withLoading('파일 읽는 중… (' + (f.name || '재고현황') + ')', () => storeAddStock(f));
     });
     $('storeAttInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (f) { trackEvent('file_upload', { upload_mode: 'single', tab: 'store', file_count: 1 }); withLoading('파일 읽는 중… (' + (f.name || '출퇴근기록') + ')', () => storeAddAtt(f)); }
+      if (f) withLoading('파일 읽는 중… (' + (f.name || '출퇴근기록') + ')', () => storeAddAtt(f));
     });
     $('storeSampleBtn').addEventListener('click', storeLoadSample);
     $('storeSampleBtn').addEventListener('click', () => trackEvent('sample_load', { tab: 'store' }));
@@ -9900,6 +10128,8 @@ html.large-ui .ba-sub{font-size:14.5px}
       storeRefreshFileList();
       busyUpdate('계산하는 중… (발주 추천)');
       storeBuildInv();
+      trackFileUpload('store', 'single', 1, rows.length); // v25.7
+      trackEvent('action_apply', { tab: 'store', action_type: 'inventory_calc' }); // v25.7
       toast('판매 내역 ' + rows.length + '건을 불러왔습니다.' + daysNotice);
     } catch (err) {
       console.error(err);
@@ -9925,6 +10155,8 @@ html.large-ui .ba-sub{font-size:14.5px}
       storeRefreshFileList();
       busyUpdate('계산하는 중… (품절 예상)');
       storeBuildInv();
+      trackFileUpload('store', 'single', 1, rows.length); // v25.7
+      trackEvent('action_apply', { tab: 'store', action_type: 'inventory_calc' }); // v25.7
       toast('재고 ' + rows.length + '개 옵션을 불러왔습니다.');
     } catch (err) {
       console.error(err);
@@ -9956,6 +10188,8 @@ html.large-ui .ba-sub{font-size:14.5px}
       storeRefreshFileList();
       busyUpdate('계산하는 중… (급여 계산)');
       storeBuildPay();
+      trackFileUpload('store', 'single', 1, rows.length); // v25.7
+      trackEvent('action_apply', { tab: 'store', action_type: 'payroll_calc' }); // v25.7
       toast('출퇴근 기록 ' + rows.length + '건을 불러왔습니다.');
     } catch (err) {
       console.error(err);
@@ -10527,12 +10761,14 @@ html.large-ui .ba-sub{font-size:14.5px}
     try {
       const model = reportModel(tab);
       if (!model) { toast('먼저 데이터를 불러와 주세요.', 'error'); return; }
+      trackDownloadClick(tab, 'png'); // v25.7: 보고용 그림도 다운로드 경로
       const canvas = renderReportCanvas(model);
       const filename = reportFileName();
       if (canvas.toBlob) {
         canvas.toBlob((blob) => {
           if (!blob) { toast('리포트 카드를 만들지 못했습니다.', 'error'); return; }
           triggerDownload(blob, filename);
+          trackDownloadComplete(tab, 'png', gaRowCount(tab)); // v25.7
           markDownloaded(tab);
           toast('‘' + filename + '’ 리포트 카드를 내려받았습니다.');
         }, 'image/png');
@@ -10543,6 +10779,7 @@ html.large-ui .ba-sub{font-size:14.5px}
         document.body.appendChild(a);
         a.click();
         a.remove();
+        trackDownloadComplete(tab, 'png', gaRowCount(tab)); // v25.7
         markDownloaded(tab);
         toast('‘' + filename + '’ 리포트 카드를 내려받았습니다.');
       }

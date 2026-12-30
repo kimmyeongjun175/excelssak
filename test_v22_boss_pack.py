@@ -540,8 +540,8 @@ def sc05(page):
     check("버튼 클릭 — 클립보드에 요약 문구 복사 · 아래 안내에 문구 표시 · '결과 요약을 복사했어요' 토스트",
           copied == txt and note == txt and "결과 요약을 복사했어요" in toast_text(page) and "개인정보 없음" in toast_text(page),
           {"copied": copied, "toast": toast_text(page)})
-    check("GA4 이벤트 result_share_copy — 정확히 1회 · {tab:'general'} · 파일명·셀 값 없음",
-          len(ev) == 1 and ev[0][2] == {"tab": "general"} and not any(w in json.dumps(ev, ensure_ascii=False) for w in leaks), ev)
+    check("GA4 이벤트 result_share_copy — 정확히 1회 · {tab:'excel'} · 파일명·셀 값 없음",
+          len(ev) == 1 and ev[0][2] == {"tab": "excel"} and not any(w in json.dumps(ev, ensure_ascii=False) for w in leaks), ev)
     page.evaluate("() => { window.gtag = undefined; }")
     page.click("#xlShareSummaryBtn"); page.wait_for_timeout(180)
     check("gtag 없어도 복사 정상 · 콘솔 오류 0", "결과 요약을 복사했어요" in toast_text(page), toast_text(page))

@@ -625,14 +625,14 @@ def sc06(page):
     page.wait_for_timeout(300)
     ev1 = ga_events(page)
     fu_single = [e for e in ev1 if len(e) > 1 and e[0] == "event" and e[1] == "file_upload"]
-    check("file_upload(단일) — {upload_mode:'single', tab:'general', file_count:1}", len(fu_single) == 1 and fu_single[0][2] == {"upload_mode": "single", "tab": "general", "file_count": 1}, fu_single)
+    check("file_upload(단일) — {upload_mode:'single', tab:'excel', file_count:1, row_bucket:'1-50'} (v25.7 행 수 구간·탭 이름 표준화)", len(fu_single) == 1 and fu_single[0][2] == {"upload_mode": "single", "tab": "excel", "file_count": 1, "row_bucket": "1-50"}, fu_single)
 
     # 2) sample_load general
     reset_general(page)
     page.evaluate("() => { window.__ga = []; }")
     page.click("#xlSampleBtn"); page.wait_for_timeout(400)
     sl = [e for e in ga_events(page) if len(e) > 1 and e[0] == "event" and e[1] == "sample_load"]
-    check("sample_load — {tab:'general'}", len(sl) == 1 and sl[0][2] == {"tab": "general"}, sl)
+    check("sample_load — {tab:'excel'}", len(sl) == 1 and sl[0][2] == {"tab": "excel"}, sl)
 
     # 3) download xlsx + csv + tsv_copy (general)
     page.evaluate("() => { window.__ga = []; }")
@@ -643,8 +643,8 @@ def sc06(page):
     dl_x = [e for e in ev3 if e[1] == "download" and e[2].get("file_ext") == "xlsx"]
     dl_c = [e for e in ev3 if e[1] == "download" and e[2].get("file_ext") == "csv"]
     tc = [e for e in ev3 if e[1] == "tsv_copy"]
-    check("download — xlsx/csv 각각 {file_ext, tab:'general'}", len(dl_x) == 1 and dl_x[0][2] == {"file_ext": "xlsx", "tab": "general"} and len(dl_c) == 1 and dl_c[0][2] == {"file_ext": "csv", "tab": "general"}, ev3)
-    check("tsv_copy — {tab:'general'}", len(tc) == 1 and tc[0][2] == {"tab": "general"}, tc)
+    check("download — xlsx/csv 각각 {file_ext, tab:'excel'}", len(dl_x) == 1 and dl_x[0][2] == {"file_ext": "xlsx", "tab": "excel"} and len(dl_c) == 1 and dl_c[0][2] == {"file_ext": "csv", "tab": "excel"}, ev3)
+    check("tsv_copy — {tab:'excel'}", len(tc) == 1 and tc[0][2] == {"tab": "excel"}, tc)
 
     # 4) 다중 업로드 — multiple
     reset_general(page)
@@ -655,7 +655,7 @@ def sc06(page):
     page.wait_for_function("() => !document.getElementById('xlMergeBadge').hidden", timeout=10000)
     page.wait_for_timeout(200)
     fu_multi = [e for e in ga_events(page) if len(e) > 1 and e[0] == "event" and e[1] == "file_upload"]
-    check("file_upload(다중) — {upload_mode:'multiple', tab:'general', file_count:2}", len(fu_multi) == 1 and fu_multi[0][2] == {"upload_mode": "multiple", "tab": "general", "file_count": 2}, fu_multi)
+    check("file_upload(다중) — {upload_mode:'multiple', tab:'excel', file_count:2, row_bucket:'1-50'}", len(fu_multi) == 1 and fu_multi[0][2] == {"upload_mode": "multiple", "tab": "excel", "file_count": 2, "row_bucket": "1-50"}, fu_multi)
 
     # 5) 글 → 엑셀 탭 이벤트 — sample_load(text) · file_upload(text) · download(text) · tsv_copy(text)
     go_text_tab(page)

@@ -77,7 +77,7 @@ def static_checks():
           and '"@type": "FAQPage"' in src and '"@type": "WebApplication"' in src
           and "all rights reserved" in lic.lower() and len(re.findall(r"run:\s*python\s+test_\w+\.py", yml)) == 16, "")
     check("문서 — README v25.4 이력·현재 배지(version-v25.4·v25.5·v25.6 중 하나) · CHANGELOG '## v25.4'가 v25.3보다 최신",
-          "v25.4" in readme and any(v in readme for v in ("version-v25.4", "version-v25.5", "version-v25.6")) and "QA-16%20suites" in readme
+          "v25.4" in readme and any(v in readme for v in ("version-v25.4", "version-v25.5", "version-v25.6", "version-v25.7")) and "QA-16%20suites" in readme
           and "## v25.4" in changelog and changelog.index("## v25.4") < changelog.index("## v25.3"), "")
 
 

@@ -127,7 +127,7 @@ def static_checks():
           and "trackEvent('entry_click', { entry: kind })" in src
           and "pendingQuickSection = 'dup';" in src and "switchTab('text');" in src and "switchTab('seller');" in src, "")
     check("문서 — README v25.6(version-v25.6 · verify_v25_6_firstview.py · v25-6-after · v25-6-before-after.png) · CHANGELOG '## v25.6'가 v25.5보다 최신",
-          "v25.6" in readme and "version-v25.6" in readme and "verify_v25_6_firstview.py" in readme
+          "v25.6" in readme and ("version-v25.6" in readme or "version-v25.7" in readme) and "verify_v25_6_firstview.py" in readme
           and "v25-6-after" in readme and "v25-6-before-after.png" in readme and "QA-16%20suites" in readme
           and "## v25.6" in changelog and "## v25.5" in changelog
           and changelog.index("## v25.6") < changelog.index("## v25.5") < changelog.index("## v25.4"), "")

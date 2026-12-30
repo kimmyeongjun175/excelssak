@@ -2,6 +2,8 @@
 
 **엑셀·CSV 파일을 브라우저 안에서만 정리·계산하는 무료 웹 도구** — 업로드한 파일은 서버로 전송되지 않습니다(서버 전송 0%).
 
+> 🆕 **v25.7 (2026-12-31)** — **개인정보 0% 이탈 지점·다운로드 완료 추적**. ① `tab_switch`(탭 이동) · `file_upload`에 `row_bucket`(행 수 구간 1-50/51-500/501-5000/5000+) · `action_apply`(정리·중복 삭제·정렬·계산·글→엑셀 변환 등 실제 작업 실행) · `diff_confirm_cancel`(저장 전 확인창 취소) · `download_click`/`download_complete`(탭·형식 xlsx/csv/copy/png·real/sample·행 구간) · `error_shown`(단계+오류 코드만) · `exit_stage`(pagehide·hidden 시 최고 단계·업로드/다운로드 여부·마지막 탭을 beacon으로 1회·중복 가드) ② **화이트리스트로 파일명·셀 값·전화번호·금액·오류 문구 원문 전송을 구조적으로 차단** ③ Clarity 커스텀 태그 `last_stage`·`did_upload`·`did_download`(예/아니오만). 검증: `verify_v25_7_funnel.py` 34/34 · 기존 16 suites + `verify_v25_2`~`v25_6` + `verify_clarity_v25_1` + `check_seo_v12` 전부 PASS.
+>
 > 🆕 **v25.6 (2026-12-30)** — **첫 화면 개편(고객 피드백 반영)**. ① 제목을 기능 범위가 보이게 **`카톡 주문·중복 주소·셀러 정산, 엑셀 한 번에 정리`**로 교체(부제 `엑셀·CSV 정리·합계, 셀러 마진·학원 청구·매장 발주·급여까지`) ② **고객 문제 3개 입구** 한 줄 — `💬 카톡 주문→엑셀`(글→엑셀 탭) · `🧹 중복 주소·전화 삭제`(샘플로 중복 4건까지 바로) · `📦 셀러·학원·매장 계산`(셀러 탭) ③ **전/후 비교 이미지** `이렇게 바뀝니다 [예시]` — 실제 샘플(XL_SAMPLE)을 실제 앱으로 돌려 캡처(`v25-6-before-after.png` · 14행→8행 · 행 6건 삭제 · 597,000원→351,000원). 검증: `verify_v25_6_firstview.py` · `v25-6-after-pc.png` / `v25-6-after-mobile.png`.
 >
 > 🆕 **v25.5 (2026-12-30)** — **화면 녹화 분석(제미나이 Plus)에서 나온 🔴치명 3 · 🟠불편 4 · 🟡개선 수정**. ① 가로 합계·평균에서 **전화번호(`01012345678`) 같은 식별자 열을 체크해도 계산에서 제외**(`⚠ 식별자 제외` 배지 · 3억~5억대 엉터리 평균 원천 차단) ② 저장 전 확인창 **'적용한 정리'를 실행 스택과 일치**(내림차순 정렬 누락 수정) + **새 열 최소·최대·이상치 경고** ③ × 열 계산기는 **`단가` 헤더가 없으면 금액×수량을 자동 매칭하지 않음** ④ 중복 찾기 **[🔍 표에서 보기 ↑]** 자동 스크롤 ⑤ 토스트를 **상단 헤더 아래**로 옮기고 2초 자동 닫힘·탭 즉시 닫힘 ⑥ 정렬·빈 행 삭제 후에도 **노란색 중복 표시 유지** ⑦ 1,000행 이하 빈 행 삭제·중복 찾기는 **버튼 스피너(전체 모달 없음)** ⑧ 모바일 편집 안내 짧은 문구 ⑨ 레시피 0개일 때 **1줄 접힘 바** ⑩ 파일 1개일 때 '원본 파일' 체크박스 작게 ⑪ `#` 열 구분선·닫기 44px·배경 딤·탭 `›` 겹침 완화. 검증: `verify_v25_5_screenrec_fixes.py` · `v25-5-after-pc.png` / `v25-5-after-mobile.png` · `fix-plan-gemini-v25-5.md`.
@@ -16,13 +18,20 @@
 
 [![QA](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml/badge.svg)](https://github.com/kimmyeongjun175/excelssak/actions/workflows/qa.yml)
 [![QA suites](https://img.shields.io/badge/QA-16%20suites%20%C2%B7%20Playwright-0F766E.svg)](#-자동-테스트)
-[![Version](https://img.shields.io/badge/version-v25.6-0F766E.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v25.7-0F766E.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-C81E1E.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-kimmyeongjun175.github.io%2Fexcelssak-0F766E.svg)](https://kimmyeongjun175.github.io/excelssak/)
 
 [![엑셀싹 3초 데모 — 샘플 불러오기 → 가로 합계·평균 → 표에서 바로 고치기 → 카톡 한 줄 3명 분리 → 엑셀에 바로 붙여넣기](assets/demo-excelssak.gif)](https://kimmyeongjun175.github.io/excelssak/)
 
 ### [▶ 라이브 데모에서 바로 써보기](https://kimmyeongjun175.github.io/excelssak/) — 설치·회원가입·결제 0원
+
+| 📈 v25.7 이탈 지점·다운로드 완료 추적 — 개인정보 0% 단계별 이벤트 | 한 줄 설명 |
+|---|---|
+| 🧭 **단계 이벤트** | `tab_switch` · `file_upload`+`row_bucket` · `sample_load` · `quick_action` · `action_apply`(tab·action_type) · `diff_confirm_open`/`diff_confirm_cancel` · `download_click`(tab·format xlsx/csv/copy/png·source real/sample) · `download_complete`(+row_bucket) · `error_shown`(stage·error_code) · `exit_stage`(last_stage·max_stage·did_upload·did_download·last_tab·transport_type `beacon`) |
+| 🔒 **개인정보 0%** | 모든 이벤트가 `GA_EVENT_FIELDS` 화이트리스트 + 값 목록(탭·형식·구간·코드)만 통과 — 파일명·셀 내용·전화번호·금액·입력 문구·오류 원문은 실려도 버려짐 · 기존 GA4 `download` 이벤트·Clarity Strict 마스킹 유지 |
+| 📊 **Clarity 태그** | `clarity('set','last_stage',…)` · `did_upload` yes/no · `did_download` yes/no (비민감 코드만) |
+| ✅ **검증** | `verify_v25_7_funnel.py` 34/34 PASS (탭·샘플·다운로드·복사·업로드·정리·확인창 취소/저장·글→엑셀·오류·exit_stage·중복 가드·개인정보 0% 전수 검사) · 기존 16 suites + `verify_v25_2`~`v25_6` + `verify_clarity_v25_1` + `check_seo_v12` 전부 PASS |
 
 | 🧭 v25.6 첫 화면 개편 — 기능 범위 제목 · 고객 문제 3개 입구 · 전/후 비교 이미지 | 한 줄 설명 |
 |---|---|---|
